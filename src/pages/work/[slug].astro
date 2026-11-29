@@ -11,6 +11,8 @@ import Flow from '../../components/story/Flow.astro';
 import Tries from '../../components/story/Tries.astro';
 import Phones from '../../components/story/Phones.astro';
 import Results from '../../components/story/Results.astro';
+import ScrollStory from '../../components/story/ScrollStory.astro';
+import { films } from '../../data/film';
 import { stories } from '../../data/stories';
 import { projects } from '../../data/projects';
 
@@ -45,6 +47,8 @@ const md = (t: string) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
   <section class="wide" data-reveal="scale">
     <CoverPh label={`Cover · ${proj?.name ?? story.slug}`} ratio="21 / 9" src={proj?.cover} />
   </section>
+
+  {films[slug!] && <ScrollStory slug={slug!} />}
 
   <!-- The arc: v1 → learn → v2 → ship -->
   <section class="sec-in arc" data-stagger="120">

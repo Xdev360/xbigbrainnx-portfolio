@@ -6,9 +6,9 @@ import Logo from '../components/Logo.astro';
 import CoverPh from '../components/CoverPh.astro';
 import WinPh from '../components/WinPh.astro';
 import Intro from '../components/Intro.astro';
-import MyloKingdom from '../components/hero/MyloKingdom.astro';
-import DeviceShow from '../components/hero/DeviceShow.astro';
-import { heroShows } from '../data/heroShows';
+import HeroFilm from '../components/hero/HeroFilm.astro';
+import BrainSection from '../components/BrainSection.astro';
+import { heroFilms } from '../data/film';
 import { projects, heroReel, caseHref } from '../data/projects';
 
 const steps = [
@@ -60,13 +60,12 @@ const devices = [
   <section class="hero" data-reel>
     <div class="reel" aria-hidden="true">
       {heroReel.map((p, i) => (
-        <div class:list={['frame', { on: i === 0 }]} data-dur={p.slug === 'mylo' ? 14000 : heroShows[p.slug]?.T ?? 7000}>
-          {p.slug === 'mylo' && <MyloKingdom />}
-          {heroShows[p.slug] && <DeviceShow {...heroShows[p.slug]} />}
+        <div class:list={['frame', { on: i === 0 }]} data-dur={heroFilms[p.slug] ? 13800 : 7000}>
+          {heroFilms[p.slug] && <HeroFilm slug={p.slug} eager={i === 0} />}
           {p.scene && <img class="scene" src={p.scene} alt="" loading={i === 0 ? 'eager' : 'lazy'} />}
           {p.reel && <video src={p.reel} poster={p.scene} muted loop playsinline preload="none" />}
           {p.rive && <canvas class="rive-scene" data-rive={p.rive} width="2880" height="1800" aria-hidden="true"></canvas>}
-          {!p.scene && !p.reel && !p.rive && p.slug !== 'mylo' && !heroShows[p.slug] && <span class="mono-tag c-subtle reel-label">Hero scene · 2880 × 1800 · /work/{p.slug}/hero.webp</span>}
+          {!p.scene && !p.reel && !p.rive && !heroFilms[p.slug] && <span class="mono-tag c-subtle reel-label">Hero scene · 2880 × 1800 · /work/{p.slug}/hero.webp</span>}
         </div>
       ))}
       <div class="fade"></div>
@@ -104,6 +103,8 @@ const devices = [
       </aside>
     </div>
   </section>
+
+  <BrainSection />
 
   <!-- ============ HOW I WORK ============ -->
   <section class="sec bg-alt" id="how-i-work">
@@ -631,6 +632,7 @@ const devices = [
       f.classList.toggle('on', k === i);
       const v = f.querySelector('video'); if (v) k === i ? v.play().catch(() => {}) : v.pause();
       const r = rives.get(f); if (r && !reduce) k === i ? r.play() : r.pause();
+      f.querySelector('[data-film]')?.dispatchEvent(new Event(k === i ? 'film:play' : 'film:stop'));
     });
     items.forEach((f, k) => f.classList.toggle('on', k === i));
     segs.forEach((s, k) => s.style.setProperty('--p', k < i ? '1' : '0'));
