@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Typewriter from '../components/play/Typewriter.astro';
+import Cups from '../components/play/Cups.astro';
+---
+<Base title="Playground · Ibraheem Oladele">
+  <section class="sec">
+    <div class="sec-in">
+      <div class="hd">
+        <span class="label c-accent" data-reveal>Playground</span>
+        <h1 class="display-l c-heading" data-split>Things you can<br />play with</h1>
+        <p class="lede c-secondary" data-reveal style="--d:150ms;max-width:560px">Small builds where I try out motion, sound and touch. Turn your sound up. On a phone, you will feel them too.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec pg" id="interactions">
+    <div class="sec-in">
+      <div class="ph" id="sound">
+        <span class="eyebrow c-muted">Interaction · sound and touch</span>
+        <h2 class="h2s c-heading">Typewriter journal</h2>
+        <p class="small c-muted">Tap the paper and write. The lamp follows every letter, the paper rolls up as you go, and two exclamation marks leave flowers. Your page stays here when you come back.</p>
+      </div>
+      <Typewriter />
+    </div>
+  </section>
+
+  <section class="sec pg" id="games">
+    <div class="sec-in">
+      <div class="ph">
+        <span class="eyebrow c-muted">Game</span>
+        <h2 class="h2s c-heading">Find the ball</h2>
+        <p class="small c-muted">Watch the ball go under a cup, follow the shuffle, then pick. Every win adds swaps and speeds it up.</p>
+      </div>
+      <Cups />
+    </div>
+  </section>
+</Base>
+<style>
+  .hd { display:flex; flex-direction:column; gap:20px; }
+  .pg { border-top:1px solid var(--border-default); }
+  .ph { display:flex; flex-direction:column; gap:10px; max-width:560px; margin:0 auto 32px; text-align:center; align-items:center; }
+  .ph h2, .ph p { margin:0; }
+</style>

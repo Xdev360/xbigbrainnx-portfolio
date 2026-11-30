@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { me } from '../data/me';
+import { projects } from '../data/projects';
+const work = projects.filter(p => p.published);
+---
+<Base title="CV · Ibraheem Oladele">
+  <section class="sec">
+    <div class="sec-in cv">
+      <div class="tools no-print" data-reveal>
+        <button class="btn btn-s btn-solid" id="print"><Icon name="download" size={12} /> Save as PDF</button>
+        <button class="btn btn-s btn-outline" data-copy={me.email}>Copy my email</button>
+      </div>
+      <header class="hd">
+        <h1 class="display-l c-heading">{me.name}</h1>
+        <p class="lede c-secondary">{me.role}. {me.place}</p>
+        <p class="small c-muted"><a class="u" href={`mailto:${me.email}`}>{me.email}</a> · <a class="u" href="https://xbigbrainnx.xyz">xbigbrainnx.xyz</a> · <a class="u" href="https://linkedin.com/in/ibraheem-oladele-302254333">LinkedIn</a> · <a class="u" href="https://behance.net/xbigbrainnx">Behance</a></p>
+      </header>
+      <div class="blk"><h2 class="eyebrow c-muted">Profile</h2><p class="body c-secondary">{me.intro[0]} {me.intro[2]}</p></div>
+      <div class="blk"><h2 class="eyebrow c-muted">Experience</h2>
+        {me.experience.map(x => <div class="row"><span class="small c-subtle">{x.when}</span><div><p class="body c-primary">{x.org} · <span class="c-muted">{x.role}</span></p><p class="small c-secondary">{x.what}</p></div></div>)}
+      </div>
+      <div class="blk"><h2 class="eyebrow c-muted">Selected work</h2>
+        {work.map(p => <div class="row"><span class="small c-subtle">{p.year ?? ''}</span><div><p class="body c-primary"><a class="u" href={`/work/${p.slug}`}>{p.name}</a> · <span class="c-muted">{p.role}</span></p><p class="small c-secondary">{p.short}</p></div></div>)}
+      </div>
+      <div class="blk"><h2 class="eyebrow c-muted">Skills</h2>
+        {me.skills.map(([k, v]) => <div class="row"><span class="small c-subtle">{k}</span><p class="small c-secondary">{v}</p></div>)}
+      </div>
+      <div class="blk"><h2 class="eyebrow c-muted">Education</h2>
+        {me.education.map(x => <div class="row"><span class="small c-subtle">{x.when}</span><p class="body c-primary">{x.org} · <span class="c-muted">{x.role}</span></p></div>)}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .cv { max-width:820px; display:flex; flex-direction:column; gap:40px; }
+  .tools { display:flex; gap:10px; }
+  .hd { display:flex; flex-direction:column; gap:12px; }
+  .blk { display:flex; flex-direction:column; gap:14px; padding-top:24px; border-top:1px solid var(--border-default); }
+  .blk h2 { margin:0 0 4px; }
+  .row { display:grid; grid-template-columns:160px 1fr; gap:24px; }
+  .row p { margin:0; }
+  @media (max-width:640px){ .row { grid-template-columns:1fr; gap:4px; } }
+  @media print {
+    :global(.nav), :global(.ft), :global(.mmenu), .no-print { display:none !important; }
+    :global(body) { background:#fff !important; color:#000 !important; }
+    .cv * { color:#000 !important; }
+    .cv { gap:18px; }
+  }
+</style>
+<script>
+  document.getElementById('print')?.addEventListener('click', () => window.print());
+</script>

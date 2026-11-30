@@ -40,6 +40,12 @@ const {
     import '../lib/motion';
     // Any element with data-sfx plays that sound on click (only if sound is on)
     document.addEventListener('click', e => { const el = (e.target as HTMLElement).closest('[data-sfx]') as HTMLElement | null; if (el) play(el.dataset.sfx as any); });
+    // Copy buttons anywhere on the site
+    document.addEventListener('click', async e => {
+      const b = (e.target as HTMLElement).closest('[data-copy]') as HTMLElement | null; if (!b) return;
+      try { await navigator.clipboard.writeText(b.dataset.copy!); } catch {}
+      const old = b.innerHTML; b.textContent = 'Copied'; play('success'); setTimeout(() => (b.innerHTML = old), 1400);
+    });
   </script>
 </body>
 </html>

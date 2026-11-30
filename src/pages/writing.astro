@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Cover from '../components/Cover.astro';
+import { stories } from '../data/stories';
+import { projects } from '../data/projects';
+const posts = stories.map(s => ({ s, p: projects.find(p => p.slug === s.slug)! })).filter(x => x.p);
+---
+<Base title="Writing · Ibraheem Oladele">
+  <section class="sec">
+    <div class="sec-in">
+      <div class="hd">
+        <span class="label c-accent" data-reveal>Writing</span>
+        <h1 class="display-l c-heading" data-split>Notes on design,<br />the brain and building</h1>
+        <p class="lede c-secondary" data-reveal style="--d:150ms;max-width:560px">Every case study here is written as a story: how version one started, what broke, the psychology behind the redesign and what changed after.</p>
+      </div>
+      <ol class="list" data-stagger="80">
+        {posts.map(({ s, p }) => (
+          <li data-reveal>
+            <a href={`/work/${s.slug}`} class="post" data-sfx="click">
+              <div class="th"><Cover slug={s.slug} ratio="16 / 10" /></div>
+              <div class="tx">
+                <span class="eyebrow c-subtle">Case study · {p.name}</span>
+                <span class="h3 c-heading">{s.title.replace(/\n/g, ' ')}</span>
+                <span class="small c-muted">{p.short}</span>
+                <span class="small c-primary rd">Read the story <Icon name="arrow-right" size={12} /></span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div class="br" data-reveal>
+        <span class="eyebrow c-muted">The Brain Room</span>
+        <p class="h3 c-heading">Where I write about how the brain shapes what we design.</p>
+        <a href="/#newsletter" class="btn btn-s btn-outline">Get new posts by email</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .hd { display:flex; flex-direction:column; gap:20px; }
+  .list { list-style:none; padding:0; margin:56px 0 0; display:flex; flex-direction:column; gap:16px; }
+  .post { display:grid; grid-template-columns:320px 1fr; gap:32px; align-items:center; padding:16px; border:1px solid var(--border-default); border-radius:16px; transition:border-color 200ms var(--ease), background 200ms var(--ease); }
+  .post:hover { border-color:var(--border-strong); background:var(--bg-surface); }
+  .tx { display:flex; flex-direction:column; gap:10px; }
+  .rd { display:inline-flex; align-items:center; gap:6px; }
+  .br { margin-top:56px; padding:32px; border-radius:16px; border:1px solid var(--border-default); display:flex; flex-direction:column; gap:14px; align-items:flex-start; }
+  .br p { margin:0; max-width:620px; }
+  @media (max-width:767px){ .post { grid-template-columns:1fr; } }
+</style>

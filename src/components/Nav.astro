@@ -3,9 +3,22 @@
 // Left 320 (logo), centred links gap 28, right 320 (sound, theme, CV, Get in touch) gap 20.
 import Icon from './Icon.astro';
 const path = Astro.url.pathname;
-const links = [
-  { href: '/work', label: 'Work', menu: true },
-  { href: '/about', label: 'About', menu: true },
+const links: { href: string; label: string; menu?: [string, string, string][] }[] = [
+  { href: '/work', label: 'Work', menu: [
+    ['Virelle Store', '/work/virelle-store', 'The wellness store customers shop'],
+    ['Virelle CRM', '/work/virelle-crm', 'The tool the team runs it on'],
+    ['Mylo', '/work/mylo', 'Goal app you do with friends'],
+    ['Goalden', '/work/goalden', 'Your year, broken into today'],
+    ['ChatGrow', '/work/chatgrow', 'Hotel management system'],
+    ['All case studies', '/work', ''],
+  ] },
+  { href: '/about', label: 'About', menu: [
+    ['About me', '/about', 'Who I am and how I got here'],
+    ['Experience', '/about#experience', 'Where I have worked'],
+    ['How I work', '/#how-i-work', 'From the brief to launch'],
+    ['CV', '/cv', 'Open or print my CV'],
+    ['Contact', '/contact', 'Start a project'],
+  ] },
   { href: '/writing', label: 'Writing' },
   { href: '/playground', label: 'Playground' },
 ];
@@ -16,9 +29,16 @@ const on = (h: string) => path === h || path.startsWith(h + '/');
 
   <nav class="links" aria-label="Main">
     {links.map(l => (
-      <a href={l.href} class:list={['link eyebrow', { on: on(l.href) }]} data-sfx="tick">
-        {l.label}{l.menu && <Icon name="chevron-down" size={12} class="chev" />}
-      </a>
+      <div class:list={['item', { dd: l.menu }]}>
+        <a href={l.href} class:list={['link eyebrow', { on: on(l.href) }]} data-sfx="tick">
+          {l.label}{l.menu && <Icon name="chevron-down" size={12} class="chev" />}
+        </a>
+        {l.menu && (
+          <div class="drop"><div class="drop-in">
+            {l.menu.map(([t, h, d]) => <a href={h} class="di" data-sfx="tick"><span class="small c-primary">{t}</span>{d && <span class="caption c-muted">{d}</span>}</a>)}
+          </div></div>
+        )}
+      </div>
     ))}
   </nav>
 
@@ -38,6 +58,7 @@ const on = (h: string) => path === h || path.startsWith(h + '/');
 </header>
 <div class="mmenu" id="mmenu" hidden>
   {links.map(l => <a href={l.href} class="h2s">{l.label}</a>)}
+  <a href="/contact" class="h2s">Contact</a>
   <a href="/cv" class="h2s">CV</a>
   <a href="/contact" class="btn btn-solid">Get in touch</a>
 </div>
@@ -51,7 +72,14 @@ const on = (h: string) => path === h || path.startsWith(h + '/');
   .links { display:flex; align-items:center; gap:28px; }
   .link { display:flex; align-items:center; gap:4px; color:var(--text-secondary); transition:color 150ms var(--ease); }
   .link:hover, .link.on { color:var(--text-primary); }
-  .link :global(.chev) { color:var(--text-muted); }
+  .link :global(.chev) { color:var(--text-muted); transition:transform 200ms var(--ease); }
+  .item { position:relative; display:flex; align-items:center; height:64px; }
+  .drop { position:absolute; top:52px; left:50%; translate:-50% 0; padding-top:8px; opacity:0; visibility:hidden; transform:translateY(-6px); transition:opacity 180ms var(--ease), transform 220ms var(--ease-dec), visibility 0s 220ms; }
+  .drop-in { min-width:280px; padding:8px; border-radius:12px; background:var(--bg-page); border:1px solid var(--border-default); box-shadow:0 20px 40px rgba(0,0,0,.35); display:flex; flex-direction:column; }
+  .di { display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:8px; transition:background 150ms var(--ease); }
+  .di:hover, .di:focus-visible { background:var(--bg-alt); }
+  .dd:hover .drop, .dd:focus-within .drop { opacity:1; visibility:visible; transform:none; transition:opacity 180ms var(--ease), transform 220ms var(--ease-dec), visibility 0s; }
+  .dd:hover :global(.chev) { transform:rotate(180deg); }
   .sound { display:flex; padding:6px 7px; border:1px solid var(--border-default); border-radius:4px; background:none; color:var(--text-muted); cursor:pointer; }
   .sound:hover { color:var(--text-primary); }
   .onn { display:none; } :global(html[data-sound="on"]) .onn { display:block; } :global(html[data-sound="on"]) .off { display:none; }

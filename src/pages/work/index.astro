@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import CoverPh from '../../components/CoverPh.astro';
+import Cover from '../../components/Cover.astro';
+const hasCover = ['virelle-store','virelle-crm','mylo','goalden','chatgrow'];
 import { projects, caseHref } from '../../data/projects';
 const tabs = [['all','All'],['product','Product design'],['team-tools','Team tools'],['brand','Brand and graphics'],['mascots','Mascots'],['own','Own products']];
 ---
@@ -17,9 +19,9 @@ const tabs = [['all','All'],['product','Product design'],['team-tools','Team too
         {tabs.map(([k, l], i) => <button role="tab" class:list={['tab label', { on: i === 0 }]} data-f={k} data-sfx="tick">{l}</button>)}
       </div>
       <div class="grid" data-stagger="90">
-        {projects.map((p, i) => (
+        {projects.filter(p => p.published).map((p, i) => (
           <a href={caseHref(p)} class:list={['card', { big: i === 0 }]} data-tags={p.tags.join(' ')} data-reveal data-spot>
-            <CoverPh label={`Cover · ${p.name}`} ratio={i === 0 ? '21 / 9' : '16 / 10'} src={p.cover} />
+            {hasCover.includes(p.slug) ? <Cover slug={p.slug} ratio={i === 0 ? '21 / 9' : '16 / 10'} /> : <CoverPh label={`Cover · ${p.name}`} ratio={i === 0 ? '21 / 9' : '16 / 10'} src={p.cover} />}
             <div class="cap">
               <span class="eyebrow c-primary ttl">{p.name}<Icon name="arrow-up-right" size={14} class="go" /></span>
               <span class="caption c-muted">{p.short}</span>

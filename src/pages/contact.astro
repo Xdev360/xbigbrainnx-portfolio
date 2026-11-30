@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { me } from '../data/me';
+const needs = ['An app', 'A store or website', 'A team tool or CRM', 'Brand and launch', 'Motion', 'Something else'];
+---
+<Base title="Contact · Ibraheem Oladele">
+  <section class="sec">
+    <div class="sec-in ct">
+      <div class="l">
+        <span class="label c-accent" data-reveal>Contact</span>
+        <h1 class="display-l c-heading" data-split>Tell me what<br />you are building</h1>
+        <p class="lede c-secondary" data-reveal style="--d:150ms">A few lines is enough. What it is, who uses it, and what is not working yet. I reply within a day.</p>
+        <div class="direct" data-reveal style="--d:250ms">
+          <a href={`mailto:${me.email}`} class="body c-primary u">{me.email}</a>
+          <button class="btn btn-s btn-outline" data-copy={me.email}>Copy</button>
+        </div>
+        <p class="small c-muted" data-reveal style="--d:300ms">{me.place}</p>
+      </div>
+      <form class="f" id="cf" data-reveal style="--d:200ms">
+        <label><span class="eyebrow c-muted">Your name</span><input name="name" required autocomplete="name" /></label>
+        <label><span class="eyebrow c-muted">Your email</span><input name="email" type="email" required autocomplete="email" /></label>
+        <fieldset><legend class="eyebrow c-muted">What do you need</legend>
+          <div class="chips">{needs.map((n, i) => <label class="chip"><input type="radio" name="need" value={n} checked={i === 0} /><span class="small">{n}</span></label>)}</div>
+        </fieldset>
+        <label><span class="eyebrow c-muted">About the project</span><textarea name="msg" rows="5" required></textarea></label>
+        <button class="btn btn-solid" type="submit" data-sfx="click">Send <Icon name="arrow-right" size={14} /></button>
+        <p class="small c-subtle">This opens your email app with everything filled in.</p>
+      </form>
+    </div>
+  </section>
+</Base>
+<style>
+  .ct { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+  .l { display:flex; flex-direction:column; gap:20px; }
+  .direct { display:flex; align-items:center; gap:12px; }
+  .f { display:flex; flex-direction:column; gap:20px; padding:28px; border:1px solid var(--border-default); border-radius:16px; background:var(--bg-surface); }
+  .f label { display:flex; flex-direction:column; gap:8px; }
+  .f input:not([type=radio]), .f textarea { font:400 15px/22px var(--f-body); color:var(--text-primary); background:var(--bg-page); border:1px solid var(--border-default); border-radius:8px; padding:10px 12px; resize:vertical; }
+  .f input:focus, .f textarea:focus { outline:none; border-color:var(--border-active); }
+  fieldset { border:0; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { flex-direction:row !important; cursor:pointer; }
+  .chip input { position:absolute; opacity:0; pointer-events:none; }
+  .chip span { padding:7px 12px; border:1px solid var(--border-default); border-radius:99px; color:var(--text-secondary); transition:all 150ms var(--ease); }
+  .chip input:checked + span { background:var(--btn-solid-bg); color:var(--btn-solid-text); border-color:var(--btn-solid-bg); }
+  .f .btn { align-self:flex-start; }
+  @media (max-width:1023px){ .ct { grid-template-columns:1fr; gap:40px; } }
+</style>
+<script>
+  const f = document.getElementById('cf') as HTMLFormElement;
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const d = new FormData(f);
+    const sub = `${d.get('need')} · ${d.get('name')}`;
+    const body = `${d.get('msg')}\n\n${d.get('name')}\n${d.get('email')}`;
+    location.href = `mailto:xbigbrainnx@gmail.com?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+  });
+</script>

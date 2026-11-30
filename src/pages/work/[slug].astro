@@ -4,6 +4,8 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import CoverPh from '../../components/CoverPh.astro';
+import Cover from '../../components/Cover.astro';
+const hasCover = ['virelle-store','virelle-crm','mylo','goalden','chatgrow'];
 import Compare from '../../components/Compare.astro';
 import Build from '../../components/story/Build.astro';
 import Zoom from '../../components/story/Zoom.astro';
@@ -45,7 +47,7 @@ const md = (t: string) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
 
   <!-- Hero media -->
   <section class="wide" data-reveal="scale">
-    <CoverPh label={`Cover · ${proj?.name ?? story.slug}`} ratio="21 / 9" src={proj?.cover} />
+    {hasCover.includes(story.slug) ? <Cover slug={story.slug} ratio="21 / 9" /> : <CoverPh label={`Cover · ${proj?.name ?? story.slug}`} ratio="21 / 9" src={proj?.cover} />}
   </section>
 
   {films[slug!] && <ScrollStory slug={slug!} />}
@@ -128,7 +130,7 @@ const md = (t: string) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
       <div class="more" data-stagger="120">
         {others.map(o => (
           <a href={`/work/${o.slug}`} class="mcard" data-reveal data-spot>
-            <CoverPh label={`Cover · ${projects.find(p => p.slug === o.slug)?.name ?? o.slug}`} h={260} />
+            {hasCover.includes(o.slug) ? <Cover slug={o.slug} h={260} /> : <CoverPh label={`Cover · ${projects.find(p => p.slug === o.slug)?.name ?? o.slug}`} h={260} />}
             <span class="eyebrow c-subtle">{o.label}</span>
             <span class="card-title c-heading">{o.title.replace('\n', ' ')}</span>
           </a>

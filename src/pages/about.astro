@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Cover from '../components/Cover.astro';
+import { me } from '../data/me';
+---
+<Base title="About · Ibraheem Oladele">
+  <section class="sec">
+    <div class="sec-in ab">
+      <div class="l">
+        <span class="label c-accent" data-reveal>About</span>
+        <h1 class="display-l c-heading" data-split>The team I<br />never had</h1>
+        {me.intro.map((p, i) => <p class="lede c-secondary" data-reveal style={`--d:${150 + i * 80}ms`}>{p}</p>)}
+        <div class="btns" data-reveal style="--d:450ms">
+          <a href="/cv" class="btn btn-s btn-solid">Open my CV <Icon name="arrow-right" size={12} /></a>
+          <a href="/contact" class="btn btn-s btn-outline">Get in touch</a>
+          <button class="btn btn-s btn-outline" data-copy={me.email}>Copy my email</button>
+        </div>
+      </div>
+      <div class="r" data-reveal style="--d:200ms">
+        <Cover slug="mylo" ratio="4 / 5" />
+      </div>
+    </div>
+  </section>
+
+  <section class="sec bt" id="experience">
+    <div class="sec-in">
+      <span class="eyebrow c-muted" data-reveal>Experience</span>
+      <h2 class="h2 c-heading" style="margin-top:16px" data-split>Where I have worked</h2>
+      <ol class="xp" data-stagger="80">
+        {me.experience.map(x => (
+          <li data-reveal>
+            <span class="eyebrow c-subtle">{x.when}</span>
+            <div><p class="body c-primary">{x.org}</p><p class="small c-muted">{x.role}</p></div>
+            <p class="small c-secondary">{x.what}</p>
+          </li>
+        ))}
+        {me.education.map(x => (
+          <li data-reveal>
+            <span class="eyebrow c-subtle">{x.when}</span>
+            <div><p class="body c-primary">{x.org}</p><p class="small c-muted">{x.role}</p></div>
+            <p class="small c-secondary">Education</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec bt">
+    <div class="sec-in">
+      <span class="eyebrow c-muted" data-reveal>What I do</span>
+      <div class="sk" data-stagger="70">
+        {me.skills.map(([k, v]) => <div class="ski" data-reveal><span class="eyebrow c-primary">{k}</span><span class="small c-secondary">{v}</span></div>)}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .bt { border-top:1px solid var(--border-default); }
+  .ab { display:grid; grid-template-columns:1.1fr .9fr; gap:80px; align-items:center; }
+  .l { display:flex; flex-direction:column; gap:20px; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+  .xp { list-style:none; margin:40px 0 0; padding:0; border-top:1px solid var(--border-default); }
+  .xp li { display:grid; grid-template-columns:160px 1fr 1.2fr; gap:24px; padding:24px 0; border-bottom:1px solid var(--border-default); align-items:start; }
+  .xp p { margin:0; }
+  .sk { display:grid; grid-template-columns:repeat(5, 1fr); gap:16px; margin-top:24px; }
+  .ski { display:flex; flex-direction:column; gap:8px; padding:18px; border:1px solid var(--border-default); border-radius:12px; background:var(--bg-surface); }
+  @media (max-width:1023px){ .ab { grid-template-columns:1fr; gap:40px; } .xp li { grid-template-columns:1fr; gap:6px; } .sk { grid-template-columns:1fr 1fr; } }
+</style>

@@ -1,9 +1,18 @@
 ---
-// R/Window Placeholder: radius 10, 36px bar with title and path, note at 24/56.
-interface Props { title: string; path: string; note: string; style?: string; class?: string }
-const { title, path, note, style = '', class: cls = '' } = Astro.props;
+// Window frame: 36px bar with title and path. Shows a real screen (src), code lines (code),
+// or a short note if neither is given.
+interface Props { title: string; path: string; note?: string; src?: string; code?: string[]; pos?: string; style?: string; class?: string }
+const { title, path, note = '', src, code, pos = 'top left', style = '', class: cls = '' } = Astro.props;
 ---
-<div class:list={['win-ph', cls]} style={style}>
+<div class:list={['win-ph', cls, { has: src || code }]} style={style}>
   <div class="bar"><span class="small c-secondary">{title}</span><span class="mono-tag c-subtle">{path}</span></div>
-  <span class="note meta c-subtle"><slot>{note}</slot></span>
+  {src ? <img class="shot" src={src} alt="" loading="lazy" decoding="async" style={`object-position:${pos}`} /> :
+   code ? <div class="code"><pre class="mono c-subtle">{code.map((_, i) => i + 1).join('\n')}</pre><pre class="mono c-secondary">{code.join('\n')}</pre></div> :
+   <span class="note meta c-subtle"><slot>{note}</slot></span>}
 </div>
+<style>
+  .win-ph.has { display:flex; flex-direction:column; overflow:hidden; }
+  .shot { flex:1; min-height:0; width:100%; object-fit:cover; display:block; }
+  .code { flex:1; display:flex; gap:16px; padding:16px; overflow:hidden; }
+  .code pre { margin:0; font-size:12px; line-height:20px; }
+</style>

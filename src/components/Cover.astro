@@ -1,0 +1,71 @@
+---
+// Project cover. Built from the real screens, on each product's own colour.
+// Sizes use container units so the same cover works at 21:9, 16:10 or a fixed height.
+interface Props { slug: string; h?: number; ratio?: string; class?: string }
+const { slug, h, ratio, class: cls = '' } = Astro.props;
+const style = ratio ? `aspect-ratio:${ratio}` : h ? `height:${h}px` : 'aspect-ratio:16 / 10';
+
+type Dev = { kind: 'ph' | 'bw'; src: string; ar: number; size: number; x: number; y: number; r?: number; z?: number; crop?: boolean; pos?: string };
+type C = { bg: string; devs: Dev[]; mark?: string };
+// x / y: centre of the device in % of the cover. size: device height in % of cover height.
+const P = 786 / 1704;
+const covers: Record<string, C> = {
+  'virelle-store': { bg: 'radial-gradient(80% 90% at 50% 20%, #46B886 0%, #1E6E4D 45%, #0E3A2B 100%)', devs: [
+    { kind: 'ph', src: '/work/virelle-store/home.webp', ar: P, size: 74, x: 32, y: 56, r: -7 },
+    { kind: 'ph', src: '/work/virelle-store/checkout.webp', ar: P, size: 74, x: 68, y: 56, r: 7 },
+    { kind: 'ph', src: '/work/virelle-store/product.webp', ar: P, size: 86, x: 50, y: 52, z: 2 },
+  ] },
+  'virelle-crm': { bg: 'radial-gradient(80% 90% at 30% 10%, #2D6E54 0%, #12291F 50%, #070D0A 100%)', devs: [
+    { kind: 'bw', src: '/work/real/crm-home.webp', ar: 2880 / 1800, size: 66, x: 44, y: 46 },
+    { kind: 'bw', src: '/work/real/crm-money-dispute.webp', ar: 2880 / 1800, size: 46, x: 70, y: 66, z: 2 },
+  ] },
+  mylo: { bg: 'radial-gradient(80% 100% at 50% 15%, #A66BEA 0%, #6A2FB0 45%, #2C1150 100%)', mark: 'mylo', devs: [
+    { kind: 'ph', src: '/work/real/mylo-today.webp', ar: P, size: 74, x: 32, y: 57, r: -7 },
+    { kind: 'ph', src: '/work/real/mylo-chat.webp', ar: P, size: 74, x: 68, y: 57, r: 7 },
+    { kind: 'ph', src: '/work/real/mylo-level.webp', ar: P, size: 86, x: 50, y: 52, z: 2 },
+  ] },
+  goalden: { bg: 'radial-gradient(80% 100% at 50% 15%, #2F8E5F 0%, #2C453D 50%, #14231E 100%)', devs: [
+    { kind: 'ph', src: '/work/goalden/plan.webp', ar: P, size: 74, x: 32, y: 57, r: -7 },
+    { kind: 'ph', src: '/work/goalden/focus.webp', ar: P, size: 74, x: 68, y: 57, r: 7 },
+    { kind: 'ph', src: '/work/goalden/today.webp', ar: P, size: 86, x: 50, y: 52, z: 2 },
+  ] },
+  chatgrow: { bg: 'radial-gradient(80% 100% at 55% 10%, #4B63F2 0%, #2638A8 45%, #0B1240 100%)', devs: [
+    { kind: 'bw', src: '/work/real/cg-dashboard.webp', ar: 3062 / 2000, size: 70, x: 55, y: 47, crop: true },
+    { kind: 'ph', src: '/work/real/cg-qr-phone.webp', ar: 744 / 1584, size: 62, x: 22, y: 60, r: -6, z: 2, pos: 'center' },
+  ] },
+};
+const c = covers[slug];
+---
+{c && (
+  <div class:list={['cov', cls]} style={`${style};background:${c.bg}`} aria-hidden="true">
+    <div class="ci">
+    <div class="grid"></div>
+    {c.devs.map(d => (
+      <div class:list={['dv', d.kind, { raw: d.pos, crop: d.crop }]} style={`--ar:${d.ar.toFixed(4)};--h:${d.size}cqh;--w:calc(${d.size}cqh * ${d.ar.toFixed(4)});left:${d.x}%;top:${d.y}%;--r:${d.r ?? 0}deg;z-index:${d.z ?? 1}`}>
+        {d.kind === 'bw' && !d.crop && <span class="bar"><i></i><i></i><i></i></span>}
+        <div class="sc"><img src={d.src} alt="" loading="lazy" decoding="async" style={d.pos ? `object-position:${d.pos};object-fit:contain` : ''} /></div>
+      </div>
+    ))}
+    </div>
+  </div>
+)}
+<style>
+  .cov { position:relative; width:100%; overflow:hidden; border-radius:var(--radius-card, 16px); isolation:isolate; }
+  .ci { position:absolute; inset:0; container-type:size; }
+  .grid { position:absolute; inset:0; background-image:linear-gradient(to right, rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.04) 1px, transparent 1px); background-size:40px 40px; mask:radial-gradient(70% 70% at 50% 40%, #000, transparent); }
+  .dv { position:absolute; height:var(--h); width:var(--w); translate:-50% -50%; rotate:var(--r); transition:transform 700ms var(--ease-dec, cubic-bezier(.05,.7,.1,1)); }
+  .sc { position:absolute; overflow:hidden; background:#0E0E12; }
+  .sc img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
+  .ph { border-radius:calc(var(--h) * .07); background:#0B0B10; border:1px solid rgba(255,255,255,.22); box-shadow:0 30px 60px rgba(0,0,0,.45); }
+  .ph .sc { inset:2.4%; border-radius:calc(var(--h) * .058); }
+  .ph.raw { background:none; border:0; box-shadow:none; filter:drop-shadow(0 24px 40px rgba(0,0,0,.5)); }
+  .ph.raw .sc { inset:0; background:none; border-radius:0; }
+  .bw { width:var(--w); max-width:86cqw; height:auto; border-radius:10px; background:#15161C; border:1px solid rgba(255,255,255,.18); box-shadow:0 30px 70px rgba(0,0,0,.5); padding-top:14px; }
+  .bw .sc { position:relative; inset:auto; width:100%; aspect-ratio:var(--ar, 1.6); border-radius:0 0 9px 9px; }
+  .bw .sc img { height:100%; }
+  .bw.crop { padding-top:0; } .bw.crop .sc { border-radius:9px; }
+  .bar { position:absolute; top:4px; left:8px; display:flex; gap:4px; }
+  .bar i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.2); }
+  :global(a:hover) .cov .dv { transform:translateY(-1.5cqh); }
+  :global(a:hover) .cov .dv[style*="z-index:2"] { transform:translateY(-3cqh) scale(1.02); }
+</style>

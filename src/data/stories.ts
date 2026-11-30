@@ -68,17 +68,16 @@ export const stories: Story[] = [
         id: 'v1', step: 'Version 1', kicker: '02 · Version 1', title: 'We vibe coded it first',
         body: ['The first version was vibe coded. We needed the store live and taking real orders before spending weeks on design, so we built it fast and put it in front of customers.',
                'It did its job. But the spacing was off from page to page, product images were cropped badly and every category looked the same. It worked, it just wasn\'t a place you\'d enjoy shopping.'],
-        media: { kind: 'compare', before: 'Old design', after: 'New design', caption: 'Drag to compare the vibe coded version with the redesign.' },
       },
       {
         id: 'system', step: 'The design system', kicker: '03 · The redesign', title: 'Take what we had and finish it properly',
         body: ['We didn\'t throw the first version away. We took the vibe coded design, rebuilt it in Figma and turned it into components and a design system, so every page uses the same parts and the same spacing.',
                'Then the colour. Health shopping makes people anxious, so I made the colours easy on the eye: calm shades, a clear green for trust and one colour per category so you can find skincare or supplements at a glance. Less noise, less to read, easier to decide. Easier to decide means more people get to checkout.'],
-        media: { kind: 'zoom', label: 'Virelle · new store', stops: [
+        media: { kind: 'zoom', label: 'Virelle · new store', src: '/work/virelle-store/desktop-home.webp', stops: [
           { x: 50, y: 50, scale: 1, title: 'The whole store', text: 'Minimal, calm and easy to scan.' },
-          { x: 30, y: 35, scale: 2.2, title: 'Colour per category', text: 'Each category has its own calm shade, so you know where you are without reading.' },
-          { x: 70, y: 60, scale: 2.4, title: 'Product cards', text: 'Clean images, the price, the expiry date. Nothing you don\'t need to decide.' },
-          { x: 80, y: 20, scale: 2.6, title: 'Ask Vira', text: 'The AI product finder answers at any time and adds products to the bag.' },
+          { x: 28, y: 52, scale: 2.2, title: 'Pick a shelf, the banner follows', text: 'Skincare, supplements, whole foods, fragrance. One tap changes what the banner shows.' },
+          { x: 50, y: 66, scale: 2.4, title: 'Trust, said up front', text: 'Authentic stock, expiry on every item, delivery time and bank transfer, before you scroll.' },
+          { x: 50, y: 92, scale: 2.2, title: 'Colour per category', text: 'Each category has its own calm shade, so you know where you are without reading.' },
         ] },
       },
       {
@@ -140,7 +139,7 @@ export const stories: Story[] = [
         id: 'roles', step: 'Roles', kicker: '03 · Roles', title: 'Everyone sees what their job needs',
         body: ['Three people run Virelle day to day, and each one sees only what their job needs. Fewer things on screen means fewer mistakes, and the sensitive parts stay with the founder.'],
         table: { head: ['Who', 'What they see'], rows: [['Founder', 'Everything, and the only one who can change bank details'], ['Developer', 'Invites, activity logs, limited access'], ['Orders', 'Orders only']] },
-        media: { kind: 'pair', items: [{ label: 'CRM · Orders' }, { label: 'CRM · Mobile' }] },
+        media: { kind: 'pair', items: [{ label: 'CRM · To do', src: '/work/real/crm-home.webp' }, { label: 'CRM · Roles', src: '/work/real/crm-roles.webp' }] },
       },
       {
         id: 'delivery', step: 'Delivery', kicker: '04 · Delivery', title: 'No more calling around for a rider',
@@ -264,20 +263,19 @@ export const stories: Story[] = [
         id: 'smart', step: 'Smart Suggest', kicker: '02 · Smart Suggest', title: 'When you miss, it adjusts instead of judging',
         body: ['Smart Suggest is an AI that watches how you show up. If you keep missing something, it helps you change the plan instead of letting you quit.',
                'Miss your morning gym session five days in a row and it says so, then offers to move it to the evening, or cut it from 30 minutes to 10. Smaller steps you\'ll actually do.'],
-        media: { kind: 'cover', label: 'Goalden · Smart Suggest', caption: 'Smart Suggest noticing a pattern and offering a smaller step.' },
+        media: { kind: 'cover', label: 'Goalden · Smart Suggest', src: '/work/goalden/cover-smart.webp', caption: 'Smart Suggest noticing a pattern and offering a smaller step.' },
       },
       {
         id: 'v1', step: 'Version 1', kicker: '03 · Version 1', title: '100 testers, and most of them dropped',
         body: ['Version 1 went to 100 testers. The UI was okay and it did what it was supposed to do. But between day 1 and day 20, people dropped the app.',
                'The structure was rigid. There was nothing with a personality, nothing pulling you back.'],
-        media: { kind: 'compare', before: 'Version 1', after: 'Version 2', caption: 'Drag to compare version 1 with the coach-led version 2.' },
       },
       {
         id: 'coaches', step: 'Coaches', kicker: '04 · Version 2', title: 'Give the app characters people come back to',
         body: ['We studied Duolingo. Its characters give the app a personality, and that personality is a big part of why people keep opening it every day.',
                'So version 2 has coaches: career, fitness, finance, relationship, reflection, productivity, mindfulness and spirituality. Each has its own personality and body type. They check in, give advice and make the app feel personal, so following the plan feels less like a chore.',
                'Once the coaches were in, things started going right with testers.'],
-        media: { kind: 'pair', items: [{ label: 'Goalden · coaches' }, { label: 'Goalden · check-in' }] },
+        media: { kind: 'pair', items: [{ label: 'Goalden · areas and today', src: '/work/goalden/v2-areas-today.webp' }, { label: 'Goalden · plan and focus', src: '/work/goalden/v2-plan-focus.webp' }] },
       },
       {
         id: 'lesson', step: 'What it taught me', kicker: '05 · What it taught me', title: 'Productivity apps are where retention gets tested',

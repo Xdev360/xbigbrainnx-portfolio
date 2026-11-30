@@ -4,22 +4,24 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
 import CoverPh from '../components/CoverPh.astro';
+import Cover from '../components/Cover.astro';
 import WinPh from '../components/WinPh.astro';
 import Intro from '../components/Intro.astro';
 import HeroFilm from '../components/hero/HeroFilm.astro';
 import { heroFilms } from '../data/film';
 import { projects, heroReel, caseHref } from '../data/projects';
 
-const steps = [
+const pcode = ['---','const { p } = Astro.props;','---','<a href={`/p/${p.slug}`} class="card">','  <img src={p.img} alt={p.name} />','  <span class="exp">EXP {p.expiry}</span>','  <h3>{p.name}</h3>','  <p class="price">{naira(p.price)}</p>','</a>'];
+const steps: any[] = [
   { n:'01', t:'Start with the brief', d:'A first call with the founder and the people who use it. I write the real problem in one line before any screen.',
     note:'Customers can’t tell real products from fakes, delivery dates are a guess, and nobody replies at night. Build one store they can trust, and one place for three staff to run it.' },
   { n:'02', t:'Design it in Figma', d:'Flows first, then every screen and state, light and dark. Customer side and team side in the same file.',
-    wins:[{ title:'Figma · Virelle', path:'store + crm', note:'Custom visual: the Figma file', x:0, y:0, w:420, h:300 }, { title:'Review link', path:'shared with the team', note:'Custom visual: the review page', x:302, y:140, w:320, h:240 }] },
+    wins:[{ title:'Figma · Virelle CRM', path:'store + crm', src:'/work/real/crm-home.webp', x:0, y:0, w:420, h:300 }, { title:'Review link', path:'shared with the team', src:'/work/virelle-store/desktop-home.webp', x:302, y:140, w:320, h:240 }] },
   { n:'03', t:'Get notes from the team', d:'The team reviews from a link and sends notes in the group chat. Each round becomes a short list of changes.',
-    cover:'Visual · a review round', note:'Show the courier wallet balance to everyone, keep Lagos and Abuja as separate delivery queues, and let staff add walk-in orders by hand.' },
+    shot:{ title:'Round 2 · after the notes', path:'crm / book courier', src:'/work/real/crm-book-courier.webp' }, note:'Show the courier wallet balance to everyone, keep Lagos and Abuja as separate delivery queues, and let staff add walk-in orders by hand.' },
   { n:'04', t:'Build it in code', d:'Same colors, type and spacing as the Figma file. I check every screen on real phones before it ships.',
-    wins:[{ title:'ProductCard.astro', path:'~/virelle', note:'Custom visual: the code', x:0, y:0, w:380, h:300 }, { title:'Preview', path:'localhost:4321', note:'Custom visual: the live preview', x:282, y:120, w:340, h:260 }] },
-  { n:'05', t:'Ship it, then measure', d:'Launch, then watch what changed: return rate for customers, time per task for the team.', cover:'Visual · launch and numbers' },
+    wins:[{ title:'ProductCard.astro', path:'~/virelle', code:pcode, x:0, y:0, w:380, h:300 }, { title:'Preview', path:'localhost:4321', src:'/work/virelle-store/desktop-product.webp', x:282, y:120, w:340, h:260 }] },
+  { n:'05', t:'Ship it, then measure', d:'Launch, then watch what changed: return rate for customers, time per task for the team.', shot:{ title:'Live', path:'virellewellnesshub.com', src:'/work/virelle-store/desktop-mobile.webp' } },
 ];
 const duo = ['virelle-store', 'virelle-crm'].map(sl => projects.find(p => p.slug === sl)!);
 const grid = ['mylo', 'goalden', 'chatgrow'].map(sl => projects.find(p => p.slug === sl)!);
@@ -45,12 +47,12 @@ const lines = [
   { x:114, y:209, w:385, h:2,   d:'M0 1C192.25 1 192.25 1 384.5 1' },
 ];
 const devices = [
-  { n:'Mobile app',   x:40,  y:140, w:74,  h:140, r:14, bars:[[11,42,41],[11,54,31],[11,66,21]], lx:39,  ly:290 },
-  { n:'Store · web',  x:200, y:30,  w:170, h:110, r:8,  bars:[[26,33,94],[26,45,84],[26,57,74]], lx:243, ly:150 },
-  { n:'Social posts', x:220, y:280, w:110, h:110, r:6,  bars:[[17,33,61],[17,45,51],[17,57,41]], lx:229, ly:400 },
-  { n:'Team CRM',     x:830, y:20,  w:220, h:140, r:8,  bars:[[33,42,121],[33,54,111],[33,66,101]], lx:910, ly:170 },
-  { n:'Packaging',    x:860, y:270, w:120, h:100, r:4,  bars:[[18,30,66],[18,42,56],[18,54,46]], lx:886, ly:380 },
-  { n:'Email',        x:1080,y:170, w:110, h:80,  r:6,  bars:[[17,24,61],[17,36,51],[17,48,41]], lx:1116,ly:260 },
+  { img:'/work/virelle-store/product.webp', n:'Mobile app',   x:40,  y:140, w:74,  h:140, r:14, bars:[[11,42,41],[11,54,31],[11,66,21]], lx:39,  ly:290 },
+  { img:'/work/virelle-store/desktop-home.webp', n:'Store · web',  x:200, y:30,  w:170, h:110, r:8,  bars:[[26,33,94],[26,45,84],[26,57,74]], lx:243, ly:150 },
+  { img:'/work/virelle-store/social.webp', n:'Social posts', x:220, y:280, w:110, h:110, r:6,  bars:[[17,33,61],[17,45,51],[17,57,41]], lx:229, ly:400 },
+  { img:'/work/real/crm-home.webp', n:'Team CRM',     x:830, y:20,  w:220, h:140, r:8,  bars:[[33,42,121],[33,54,111],[33,66,101]], lx:910, ly:170 },
+  { img:'/work/virelle-store/box.webp', n:'Packaging',    x:860, y:270, w:120, h:100, r:4,  bars:[[18,30,66],[18,42,56],[18,54,46]], lx:886, ly:380 },
+  { img:'/work/virelle-store/thank-you-card.webp', n:'Thank-you card', x:1090,y:150, w:84, h:118,  r:6,  bars:[[17,24,61],[17,36,51],[17,48,41]], lx:1074,ly:282 },
 ];
 ---
 <Base>
@@ -129,10 +131,10 @@ const devices = [
             <p class="lede c-muted" style="margin-top:12px;max-width:600px" data-reveal>{s.d}</p>
             {s.wins && (
               <div class="wins" style="margin-top:24px" data-reveal>
-                {s.wins.map((w, k) => <div class="wwrap" style={`position:absolute;${pos(w.x,w.y,w.w,w.h)}`}><WinPh title={w.title} path={w.path} note={w.note} style="width:100%;height:100%" /></div>)}
+                {s.wins.map((w, k) => <div class="wwrap" style={`position:absolute;${pos(w.x,w.y,w.w,w.h)}`}><WinPh title={w.title} path={w.path} src={w.src} code={w.code} style="width:100%;height:100%" /></div>)}
               </div>
             )}
-            {s.cover && <div data-reveal style="margin-top:24px"><CoverPh label={s.cover} h={320} /></div>}
+            {s.shot && <div data-reveal style="margin-top:24px"><WinPh title={s.shot.title} path={s.shot.path} src={s.shot.src} style="height:340px" /></div>}
             {s.note && (
               <div class="notebox spectrum" style="margin-top:24px" data-reveal="blur">
                 <p class="nb-text">{s.note}</p>
@@ -163,7 +165,7 @@ const devices = [
       <div class="duo" data-stagger="120">
         {duo.map((p, i) => (
           <a href={caseHref(p)} class="work" data-sfx="click" data-reveal data-spot>
-            <CoverPh label={`Cover · ${p.name}`} h={520} src={p.cover} class="big" />
+            <Cover slug={p.slug} h={520} class="big" />
             <div class="cap"><span class="label c-accent">{i === 0 ? 'What customers see' : 'What the team runs on'}</span><span class="eyebrow c-primary ttl">{p.name}<Icon name="arrow-up-right" size={14} class="go" /></span><span class="caption c-muted" style="max-width:420px">{p.short}</span></div>
           </a>
         ))}
@@ -171,7 +173,7 @@ const devices = [
       <div class="wgrid" style="margin-top:56px" data-stagger="110">
         {grid.map(p => (
           <a href={caseHref(p)} class="work" data-sfx="click" data-reveal data-spot>
-            <CoverPh label={`Cover · ${p.name}`} h={280} src={p.cover} />
+            <Cover slug={p.slug} h={280} />
             <div class="cap"><span class="eyebrow c-primary ttl">{p.name}<Icon name="arrow-up-right" size={14} class="go" /></span><span class="caption c-muted">{p.short}</span></div>
           </a>
         ))}
@@ -201,7 +203,7 @@ const devices = [
             <div class="cbar"><span class="small c-secondary">tokens.css</span><span class="mono-tag c-subtle">~/portfolio</span></div>
             <div class="code"><pre class="mono c-subtle">{codeLines.map((_, i) => i + 1).join('\n')}</pre><pre class="mono c-secondary" data-type>{codeLines.join('\n')}</pre></div>
           </div>
-          <div style={`position:absolute;${pos(600,110,460,300)}--d:250ms`} data-reveal><div style="width:100%;height:100%"><WinPh title="Live preview" path="localhost:4321" note="Custom visual: the page updating" style="width:100%;height:100%" /></div></div>
+          <div style={`position:absolute;${pos(600,110,460,300)}--d:250ms`} data-reveal><div style="width:100%;height:100%"><WinPh title="Live preview" path="localhost:4321" src="/work/virelle-store/desktop-home.webp" style="width:100%;height:100%" /></div></div>
           <div class="watch" style={pos(862,370) + "--d:600ms"} data-reveal="scale"><span class="dot"></span><span class="mono-tag c-muted">Watching for changes</span></div>
         </div>
       </div>
@@ -229,11 +231,8 @@ const devices = [
           <span class="eyebrow c-subtle abs" style={pos(0,0)}>Before</span><span class="title c-heading abs" style={pos(62,-2)}>Screens in Figma</span>
           <div class="box" style={pos(0,28,420,370)} data-reveal="left">
             <span class="mono-tag c-subtle abs" style={pos(16,24)}>Store · Product · Bag</span>
-            {[16,148,280].map(x => (
-              <div class="scr" style={pos(x,60,116,250)}>
-                {[[24,84],[46,60],[68,84],[90,60],[112,84]].map(([y,w]) => <span class="bar6" style={pos(14,y,w,6)}></span>)}
-                <span class="cta" style={pos(14,210,88,22)}></span>
-              </div>
+            {[[16,'home'],[148,'product'],[280,'checkout']].map(([x, k]) => (
+              <div class="scr" style={pos(x as number,60,116,250)}><img class="devimg" src={`/work/virelle-store/${k}.webp`} alt="" loading="lazy" /></div>
             ))}
           </div>
           <span class="arrow grow" style={pos(430,224,50,2) + "--d:400ms"} data-reveal="fade"></span>
@@ -247,8 +246,7 @@ const devices = [
           <div class="box after" style={pos(780,28,420,370) + "--d:900ms"} data-reveal>
             <span class="mono-tag c-muted abs" style={pos(16,170)}>Live components</span>
             <div class="phone" style={pos(135,40,150,300)}>
-              <span class="pb" style={pos(20,30,110,60)}></span>
-              {[110,150,190].map(y => <span class="pr" style={pos(20,y,110,28)}></span>)}
+              <img class="devimg ph-in" src="/work/real/store-product.webp" alt="" loading="lazy" />
             </div>
           </div>
         </div>
@@ -274,7 +272,7 @@ const devices = [
           </svg>
           {devices.map(d => (
             <>
-              <div class="dev" style={pos(d.x,d.y,d.w,d.h) + `border-radius:${d.r}px;--d:${devices.indexOf(d) * 90}ms`} data-reveal="scale" data-hover-sfx>{d.bars.map(([x,y,w]) => <span class="bar5" style={pos(x,y,w,5)}></span>)}</div>
+              <div class="dev" style={pos(d.x,d.y,d.w,d.h) + `border-radius:${d.r}px;--d:${devices.indexOf(d) * 90}ms`} data-reveal="scale" data-hover-sfx>{(d as any).img ? <img class="devimg" src={(d as any).img} alt="" loading="lazy" /> : d.bars.map(([x,y,w]) => <span class="bar5" style={pos(x,y,w,5)}></span>)}</div>
               <span class="mono-tag c-subtle abs" style={pos(d.lx,d.ly)}>{d.n}</span>
             </>
           ))}
@@ -342,9 +340,10 @@ const devices = [
         <div class="wcell" data-reveal>
           <div class="dg panel" data-w="584" data-h="290"><div class="dg-in" style="width:584px;height:290px">
             <div class="tool" style={pos(40,60,150,170)}><span class="small c-secondary abs" style={pos(10,8)}>Figma</span>
-              {[[40,110],[52,90],[64,70]].map(([y,w]) => <span class="bar4" style={pos(12,y,w,4)}></span>)}</div>
+              <img class="devimg tin" src="/work/real/crm-roles.webp" alt="" loading="lazy" /></div>
             <span class="hl" style={pos(190,145,40,1)}></span>
-            <div class="tool" style={pos(230,60,314,170)}><span class="small c-secondary abs" style={pos(10,8)}>Code</span></div>
+            <div class="tool" style={pos(230,60,314,170)}><span class="small c-secondary abs" style={pos(10,8)}>Code</span>
+              <pre class="mono c-secondary tcode">{pcode.slice(3).join('\n')}</pre></div>
           </div></div>
           <div class="cap"><span class="eyebrow c-primary">Designer speed, builder control</span><span class="caption c-muted" style="max-width:520px">I sketch fast in Figma, then shape the details in code: states, motion, sound and real data.</span></div>
         </div>
@@ -404,6 +403,7 @@ const devices = [
 
 <style>
   .abs, .dg-in > * { position:absolute; }
+  .dg-in > .mono-tag { white-space:nowrap; }
   /* Hero */
   .hero { position:relative; height:836px; overflow:hidden; }
   .reel { position:absolute; inset:-64px 0 0 0; background:var(--bg-alt); }
@@ -457,6 +457,10 @@ const devices = [
   @media (max-width:1279px){ .hiw { gap:64px; } .sticky { width:360px; } .steps { flex:1; width:auto; } .wins { height:auto; display:flex; flex-direction:column; gap:16px; } .wwrap { position:relative!important; left:auto!important; top:auto!important; width:100%!important; height:240px!important; translate:none!important; } }
   @media (max-width:1023px){ .hiw { flex-direction:column; } .sticky { position:static; width:100%; } .notebox { padding-right:16px; padding-bottom:56px; } .nb-copy { top:auto; bottom:14px; } }
 
+  .devimg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top; border-radius:inherit; }
+  .ph-in { inset:6px; width:calc(100% - 12px); height:calc(100% - 12px); border-radius:18px; }
+  .tin { inset:32px 8px 8px; width:calc(100% - 16px); height:calc(100% - 40px); border-radius:4px; object-position:top left; }
+  .tcode { position:absolute; left:12px; top:30px; margin:0; font-size:10.5px; line-height:16px; }
   /* Selected work */
   .work { display:flex; flex-direction:column; }
   .cap { display:flex; flex-direction:column; gap:8px; padding-top:16px; }
@@ -485,16 +489,16 @@ const devices = [
   @keyframes blink { 50% { opacity:.3; } }
   .box { background:var(--bg-alt); border:1px solid var(--border-default); border-radius:10px; }
   .box > * { position:absolute; }
-  .scr { background:var(--bg-page); border:1px solid var(--border-default); border-radius:8px; }
+  .scr { background:var(--bg-page); border:1px solid var(--border-default); border-radius:8px; overflow:hidden; }
   .scr > * { position:absolute; }
   .bar6 { background:var(--border-strong); border-radius:3px; }
   .cta { background:var(--text-secondary); border-radius:4px; }
   .arrow { background:var(--spectrum-x); }
   .me { display:flex; flex-direction:column; gap:8px; padding:14px; background:var(--bg-alt); border:1px solid var(--border-strong); border-radius:8px; }
-  .phone { background:var(--bg-page); border:1px solid var(--border-strong); border-radius:22px; }
+  .phone { background:#0B0B10; border:1px solid var(--border-strong); border-radius:22px; overflow:hidden; }
   .phone > * { position:absolute; border-radius:6px; }
   .pb { background:var(--bg-alt); } .pr { background:var(--border-default); }
-  .dev { background:var(--bg-alt); border:1px solid var(--border-strong); }
+  .dev { background:var(--bg-alt); border:1px solid var(--border-strong); overflow:hidden; }
   .dev > * { position:absolute; }
   .bar5 { background:var(--border-strong); border-radius:2px; }
   .core { display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 16px; background:var(--bg-alt); border:1px solid var(--border-active); border-radius:6px; }
@@ -519,7 +523,7 @@ const devices = [
   .chip.fill { background:var(--border-strong); color:var(--text-primary); }
   .hl { background:var(--border-strong); }
   .dot8 { border-radius:50%; background:var(--text-primary); }
-  .tool { background:var(--bg-page); border:1px solid var(--border-strong); border-radius:6px; }
+  .tool { background:var(--bg-page); border:1px solid var(--border-strong); border-radius:6px; overflow:hidden; }
   .tool > * { position:absolute; }
   .bar4 { background:var(--border-strong); }
   .stat { font:900 40px/48px var(--f-display); color:var(--text-secondary); }
@@ -647,11 +651,6 @@ const devices = [
   show(0); requestAnimationFrame(tick);
   addEventListener('intro-done', () => show(0), { once: true });
 
-  // Copy buttons
-  document.querySelectorAll<HTMLElement>('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(b.dataset.copy!); } catch {}
-    const old = b.innerHTML; b.textContent = 'Copied'; play('success'); setTimeout(() => (b.innerHTML = old), 1400);
-  }));
 
   // How I work: the step in the middle of the screen lights up in the list.
   const links = new Map([...document.querySelectorAll<HTMLElement>('[data-step]')].map(a => [a.dataset.step!, a]));

@@ -1,0 +1,162 @@
+---
+// Typewriter journal. A sheet of paper in a dark room, lit by the lamp on the type head.
+// Every key strikes with sound and a small buzz on phones, the head follows the letter,
+// the paper rolls up as you write, and "!!" leaves a little bunch of flowers on the page.
+import '@fontsource/special-elite/400.css';
+import Icon from '../Icon.astro';
+---
+<div class="tw" data-tw>
+  <div class="top">
+    <span class="cnt" data-cnt>0 / 3,000</span>
+    <button class="ib" data-share aria-label="Share what you wrote"><Icon name="share" size={18} /></button>
+  </div>
+
+  <div class="desk" data-desk>
+    <div class="paper" data-paper>
+      <div class="sheet"><div class="txt" data-txt></div></div>
+      <div class="dark" data-dark></div>
+      <div class="glow" data-glow></div>
+      <p class="hint" data-hint>Tap the paper and start typing</p>
+    </div>
+    <div class="head" data-head><span class="caret"></span><span class="hammer"></span></div>
+    <div class="rail"><span class="cap l"></span><span class="cap r"></span><div class="car" data-car><i data-led></i><i></i><i></i></div></div>
+    <button class="more" data-more aria-label="Options"><Icon name="ellipsis" size={18} /></button>
+    <div class="menu" data-menu hidden>
+      <button data-act="sound"><Icon name="volume-2" size={14} /><span data-sl>Sound on</span></button>
+      <button data-act="new"><Icon name="file-plus" size={14} /><span>New page</span></button>
+    </div>
+  </div>
+  <textarea class="inp" data-in maxlength="3000" autocapitalize="sentences" autocomplete="off" spellcheck="false" aria-label="Type on the paper"></textarea>
+</div>
+
+<style>
+  .tw { position:relative; width:100%; max-width:760px; margin:0 auto; background:#1F1E1D; border-radius:28px; padding:22px 0 0; overflow:hidden; user-select:none; -webkit-user-select:none; }
+  .top { display:flex; align-items:center; justify-content:flex-end; gap:18px; padding:0 26px; height:40px; }
+  .cnt { font:400 13px/1 'Special Elite', monospace; color:#B9B2A6; letter-spacing:.04em; }
+  .ib, .more { background:none; border:0; color:#D9D2C6; cursor:pointer; display:flex; padding:6px; border-radius:8px; }
+  .ib:hover, .more:hover { background:rgba(255,255,255,.06); }
+
+  .desk { position:relative; height:520px; margin-top:24px; }
+  .paper { position:absolute; left:6%; right:6%; top:10px; bottom:74px; border-radius:48% 48% 0 0 / 46px 46px 0 0; background:#C9C2B6; overflow:hidden; cursor:text;
+           background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .15 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .sheet { position:absolute; inset:0; transform:perspective(700px) rotateX(16deg); transform-origin:50% 100%; -webkit-mask:linear-gradient(to bottom, transparent 0, rgba(0,0,0,.55) 18%, #000 42%); mask:linear-gradient(to bottom, transparent 0, rgba(0,0,0,.55) 18%, #000 42%); }
+  .txt { position:absolute; left:13%; right:11%; bottom:34px; font:400 20px/26px 'Special Elite', 'Courier New', monospace; color:#1C1A17; white-space:pre-wrap; word-break:break-word; transition:transform 160ms ease-out; }
+  .txt :global(span.c) { opacity:var(--o); display:inline; text-shadow:0 0 .6px rgba(28,26,23,.6); }
+  .txt :global(.fl) { float:right; width:46px; height:22px; margin:2px -8px 0 10px; animation:grow 500ms cubic-bezier(.34,1.56,.64,1); transform-origin:50% 100%; }
+  .txt :global(.end) { display:inline-block; width:0; height:1em; }
+  @keyframes grow { from { transform:scale(0); opacity:0; } }
+  .dark { position:absolute; inset:0; background:rgba(14,13,12,.66); pointer-events:none;
+          -webkit-mask:radial-gradient(ellipse 150px 190px at var(--lx, 50%) 100%, transparent 0, transparent 35%, rgba(0,0,0,.6) 62%, #000 82%); mask:radial-gradient(ellipse 150px 190px at var(--lx, 50%) 100%, transparent 0, transparent 35%, rgba(0,0,0,.6) 62%, #000 82%); }
+  .glow { position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen; background:radial-gradient(ellipse 130px 170px at var(--lx, 50%) 100%, rgba(255,244,214,.55), rgba(255,236,190,.12) 55%, transparent 75%); }
+  .hint { position:absolute; left:0; right:0; bottom:110px; margin:0; text-align:center; font:400 15px/1 'Special Elite', monospace; color:#2A2723; opacity:.7; transition:opacity 300ms; pointer-events:none; }
+  .tw.typing .hint { opacity:0; }
+
+  .head { position:absolute; bottom:70px; left:var(--hx, 50%); width:30px; translate:-50% 0; transition:left 90ms ease-out; pointer-events:none; }
+  .caret { display:block; width:14px; height:2px; margin:0 auto 6px; background:#E0453A; border-radius:1px; animation:blink 1s steps(1) infinite; }
+  .hammer { display:block; width:26px; height:34px; margin:0 auto; background:linear-gradient(#1A1918,#1A1918) 50% 0/26px 6px no-repeat, linear-gradient(#141312,#141312) 50% 0/7px 100% no-repeat, linear-gradient(#E9D9B5,#E9D9B5) 50% 100%/18px 3px no-repeat; transition:transform 70ms; }
+  .tw.hit .hammer { transform:translateY(-5px); }
+  @keyframes blink { 50% { opacity:0; } }
+
+  .rail { position:absolute; left:0; right:0; bottom:44px; height:14px; background:linear-gradient(#2A2928,#0E0E0D); box-shadow:0 2px 0 rgba(255,255,255,.04) inset, 0 6px 14px rgba(0,0,0,.5); }
+  .cap { position:absolute; top:-4px; width:22px; height:22px; border-radius:4px; background:#121211; }
+  .cap.l { left:4%; } .cap.r { right:4%; }
+  .car { position:absolute; top:-9px; left:var(--hx, 50%); translate:-50% 0; width:120px; height:32px; border-radius:16px; background:linear-gradient(#3A3836,#262523); box-shadow:0 6px 14px rgba(0,0,0,.5); display:flex; align-items:center; gap:7px; padding-left:22px; transition:left 90ms ease-out; }
+  .car i { width:7px; height:7px; border-radius:50%; background:#3A3633; }
+  .car i:nth-child(2) { background:#F08A24; box-shadow:0 0 6px #F08A24; }
+  .car i:first-child.on { background:#3BD16F; box-shadow:0 0 8px #3BD16F; }
+
+  .more { position:absolute; right:26px; bottom:0; width:40px; height:40px; justify-content:center; align-items:center; border-radius:50%; background:#C9C2B6; color:#1F1E1D; }
+  .more:hover { background:#DDD6CA; }
+  .menu { position:absolute; right:26px; bottom:48px; display:flex; flex-direction:column; padding:6px; border-radius:12px; background:#2B2A28; box-shadow:0 18px 40px rgba(0,0,0,.5); z-index:3; }
+  .menu[hidden] { display:none; }
+  .menu button { display:flex; align-items:center; gap:10px; background:none; border:0; color:#E8E2D7; font:400 14px/1 var(--f-body); padding:10px 14px; border-radius:8px; cursor:pointer; text-align:left; }
+  .menu button:hover { background:rgba(255,255,255,.07); }
+  .inp { position:absolute; left:0; bottom:0; width:1px; height:1px; opacity:0; font-size:16px; border:0; padding:0; resize:none; }
+
+  @media (max-width:640px){ .desk { height:460px; } .txt { font-size:16px; line-height:21px; left:10%; right:8%; } .paper { left:3%; right:3%; } .tw { border-radius:20px; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tw]').forEach(tw => {
+    const $ = <T extends HTMLElement>(s: string) => tw.querySelector<T>(s)!;
+    const inp = $<HTMLTextAreaElement>('[data-in]'), txt = $('[data-txt]'), paper = $('[data-paper]'), desk = $('[data-desk]');
+    const cnt = $('[data-cnt]'), led = $('[data-led]'), menu = $('[data-menu]'), sl = $('[data-sl]');
+    const KEY = 'tw-page';
+    let flowers = new Set<number>();
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { inp.value = s.t || ''; flowers = new Set(s.f || []); } } catch {}
+
+    // Sound: a little synth for the strike, the space bar, the return and the bell.
+    let ac: AudioContext | null = null, soundOn = true;
+    const ctx = () => (ac ??= new (window.AudioContext || (window as any).webkitAudioContext)());
+    const noise = (dur: number, f: number, q: number, g: number, t0 = 0) => {
+      const a = ctx(), n = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      const s = a.createBufferSource(); s.buffer = b; const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+      const gn = a.createGain(); gn.gain.value = g; s.connect(bp).connect(gn).connect(a.destination); s.start(a.currentTime + t0);
+    };
+    const tone = (f: number, dur: number, g: number, type: OscillatorType = 'sine', t0 = 0) => {
+      const a = ctx(), o = a.createOscillator(), gn = a.createGain(); o.type = type; o.frequency.value = f;
+      gn.gain.setValueAtTime(g, a.currentTime + t0); gn.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t0 + dur);
+      o.connect(gn).connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur);
+    };
+    const strike = () => { if (!soundOn) return; noise(.05, 2600 + Math.random() * 900, 1.2, .55); tone(140 + Math.random() * 30, .06, .25, 'triangle'); };
+    const space = () => { if (!soundOn) return; noise(.06, 900, .8, .35); };
+    const ret = () => { if (!soundOn) return; noise(.32, 1400, .5, .25); tone(1760, .9, .12, 'sine', .28); tone(2640, .6, .04, 'sine', .28); };
+    const back = () => { if (!soundOn) return; noise(.04, 1800, 1, .3); };
+    const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch {} };
+
+    // Each letter gets its own ink: a fixed, slightly uneven darkness, like a real ribbon.
+    const ink = (i: number) => (0.72 + ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * 0.28).toFixed(2);
+    const flower = `<svg class="fl" viewBox="0 0 46 22" aria-hidden="true"><g stroke="#6E8B4E" stroke-width="1.4" stroke-linecap="round"><path d="M9 21V12"/><path d="M23 21V9"/><path d="M37 21V13"/></g><g><circle cx="9" cy="9" r="4" fill="#E79AA8"/><circle cx="23" cy="6" r="4" fill="#8FB6E8"/><circle cx="37" cy="10" r="4" fill="#F2C14E"/></g><g fill="#FFF3C9"><circle cx="9" cy="9" r="1.4"/><circle cx="23" cy="6" r="1.4"/><circle cx="37" cy="10" r="1.4"/></g></svg>`;
+    const esc = (c: string) => c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c;
+
+    const render = () => {
+      const v = inp.value; let h = '';
+      for (let i = 0; i < v.length; i++) { h += `<span class="c" style="--o:${ink(i)}">${esc(v[i])}</span>`; if (flowers.has(i)) h += flower; }
+      txt.innerHTML = h + '<span class="end"></span>';
+      cnt.textContent = `${v.length.toLocaleString()} / 3,000`;
+      tw.classList.toggle('typing', v.length > 0);
+      place();
+      try { localStorage.setItem(KEY, JSON.stringify({ t: v, f: [...flowers] })); } catch {}
+    };
+    // Move the head, carriage and lamp to the letter that was just typed.
+    const place = () => {
+      const end = txt.querySelector('.end') as HTMLElement, pr = paper.getBoundingClientRect(), dr = desk.getBoundingClientRect(), er = end.getBoundingClientRect();
+      const x = er.left - dr.left; desk.style.setProperty('--hx', `${x}px`); tw.style.setProperty('--hx', `${x}px`);
+      paper.style.setProperty('--lx', `${er.left - pr.left}px`);
+    };
+    const hit = () => { tw.classList.add('hit'); led.classList.add('on'); setTimeout(() => { tw.classList.remove('hit'); led.classList.remove('on'); }, 90); };
+
+    let last = inp.value;
+    inp.addEventListener('input', () => {
+      const v = inp.value;
+      if (v.length > last.length) {
+        const added = v.slice(last.length), c = added[added.length - 1];
+        if (c === '\n') ret(); else if (c === ' ') space(); else strike();
+        // A run of two or more '!' grows a little bunch of flowers once the run ends.
+        if (c !== '!' && v.endsWith('!!' + c)) flowers.add(v.length - 2);
+        buzz(c === '\n' ? 18 : 7); hit();
+      } else if (v.length < last.length) { back(); buzz(5); flowers = new Set([...flowers].filter(i => i < v.length)); }
+      last = v; render();
+    });
+    // Writing only ever happens at the end, like a real typewriter.
+    const toEnd = () => { const n = inp.value.length; inp.setSelectionRange(n, n); };
+    inp.addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) e.preventDefault(); });
+    inp.addEventListener('select', toEnd);
+    paper.addEventListener('click', () => { inp.focus({ preventScroll: true }); toEnd(); ctx(); });
+
+    $('[data-share]').addEventListener('click', async () => {
+      const t = inp.value.trim(); if (!t) return;
+      try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); cnt.textContent = 'Copied'; setTimeout(render, 1200); } } catch {}
+    });
+    $('[data-more]').addEventListener('click', () => { menu.hidden = !menu.hidden; });
+    menu.addEventListener('click', e => {
+      const a = (e.target as HTMLElement).closest('button')?.dataset.act;
+      if (a === 'sound') { soundOn = !soundOn; sl.textContent = soundOn ? 'Sound on' : 'Sound off'; }
+      if (a === 'new') { inp.value = ''; last = ''; flowers.clear(); ret(); render(); inp.focus(); }
+      menu.hidden = true;
+    });
+    addEventListener('resize', place);
+    document.fonts?.ready.then(render); render();
+  });
+</script>

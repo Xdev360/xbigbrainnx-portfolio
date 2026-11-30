@@ -1,96 +1,26 @@
 ---
-// Preloader (Figma section 18). Once per visit on the home page:
-// 0.0s cursor blinks on a glitching grid, 0.3s the name glitches in at the centre,
-// 0.9s it locks and the subtitle fades in, 1.4s the screen splits open on the hero
-// and the name flies up toward the nav. Reduced motion: clean name, short fade.
-// The `intro` class is set in <head> before paint so nothing flashes.
+// Preloader. Plain black cover, the name in the middle, one smooth motion:
+// the letters rise into place one after another, hold for a beat, then the whole
+// black cover lifts away to show the page. Plays on every load of the home page.
 const name = 'IBRAHEEM OLADELE';
 ---
 <div class="pl" aria-hidden="true" data-intro>
-  <div class="sh top"></div><div class="sh bot"></div>
-  <div class="pl-bg">
-    <div class="grid"></div>
-    <div class="noise">{[...Array(14).keys()].map(i => <i style={`--y:${(i * 61) % 100}%;--w:${30 + (i * 37) % 70}%;--x:${(i * 23) % 40}%;--h:${2 + (i % 5) * 3}px;--c:${['#ffffff','#00E5FF','#FF2E63'][i % 3]};--d:${(i % 7) * 90}ms`}></i>)}</div>
-    <div class="scan"></div>
-  </div>
-  <div class="pl-mid">
-    <span class="cur"></span>
-    <div class="nm" data-nm>
-      <span class="ly r" data-l>{name}</span><span class="ly c" data-l>{name}</span><span class="ly w" data-l>{name}</span>
-    </div>
-    <span class="sub">Product designer who builds</span>
-  </div>
-  <div class="ui">
-    <span class="cnt" data-cnt>000%</span>
-    <span class="clk" data-clk>LAGOS · 00:00:00</span>
-    <span class="bar"><span data-bar></span></span>
-  </div>
+  <p class="nm">{[...name].map((c, i) => <span class="ch" style={`--i:${i}`}>{c === ' ' ? ' ' : c}</span>)}</p>
 </div>
 <style>
   .pl { display:none; }
-  :global(html.intro) .pl { display:block; position:fixed; inset:0; z-index:1000; pointer-events:none; }
-  .pl-bg, .pl-mid, .ui { position:absolute; inset:0; transition:opacity 400ms; }
-  .pl-bg { background:#000; }
-  .grid { position:absolute; inset:0; background-image:linear-gradient(to right, rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.045) 1px, transparent 1px); background-size:48px 48px; animation:gdrift 4s linear infinite; }
-  .grid::after { content:''; position:absolute; inset:0; background:radial-gradient(60% 50% at 50% 50%, rgba(91,75,255,.18), transparent 70%), radial-gradient(closest-side, transparent 60%, rgba(0,0,0,.85)); }
-  .scan { position:absolute; inset:0; background:repeating-linear-gradient(to bottom, rgba(255,255,255,.025) 0 1px, transparent 1px 4px); }
-  .noise i { position:absolute; left:var(--x); top:var(--y); width:var(--w); height:var(--h); background:var(--c); opacity:0; animation:nz 700ms steps(2) infinite; animation-delay:var(--d); }
-  @keyframes nz { 0% { opacity:.12; transform:translateX(0); } 50% { opacity:0; transform:translateX(30px); } 100% { opacity:.08; transform:translateX(-20px); } }
-  @keyframes gdrift { to { background-position:0 48px; } }
-  .pl-mid { display:grid; place-items:center; align-content:center; gap:22px; }
-  .cur { width:24px; height:80px; background:#fff; animation:blink 300ms steps(1) infinite; }
-  :global(html.intro.pl-name) .cur { display:none; }
-  @keyframes blink { 50% { opacity:0; } }
-  .nm { position:relative; display:none; font:900 clamp(26px, 5.8vw, 84px)/1 var(--f-display); letter-spacing:.04em; color:#fff; white-space:nowrap; transition:transform 700ms var(--ease-dec), opacity 500ms; }
-  :global(html.intro.pl-name) .nm { display:block; }
-  .ly { display:block; }
-  .ly.r, .ly.c { position:absolute; inset:0; mix-blend-mode:screen; }
-  .ly.r { color:#FF2E63; transform:translate(-6px, 0); }
-  .ly.c { color:#00E5FF; transform:translate(6px, 2px); }
-  :global(html.intro.pl-lock) .ly.r, :global(html.intro.pl-lock) .ly.c { transform:none; opacity:0; transition:transform 300ms, opacity 500ms 200ms; }
-  .nm.gl { animation:gl 240ms steps(1) 1; }
-  @keyframes gl { 0% { clip-path:inset(0 0 60% 0); transform:translateX(-4px); } 33% { clip-path:inset(40% 0 0 0); transform:translateX(5px); } 66% { clip-path:inset(20% 0 30% 0); transform:translateX(-2px); } 100% { clip-path:none; transform:none; } }
-  .sub { font:500 12px/1 var(--f-mono); letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.7); opacity:0; transition:opacity 500ms; }
-  :global(html.intro.pl-lock) .sub { opacity:1; }
-  .ui { font:500 12px/1 var(--f-mono); letter-spacing:.08em; color:rgba(255,255,255,.6); }
-  .cnt { position:absolute; left:40px; bottom:54px; } .clk { position:absolute; right:40px; bottom:54px; }
-  .bar { position:absolute; left:40px; right:40px; bottom:40px; height:1px; background:rgba(255,255,255,.15); }
-  .bar span { position:absolute; inset:0; background:#fff; transform:scaleX(0); transform-origin:left; }
-  .sh { position:absolute; left:0; right:0; height:50%; background:#000; z-index:-1; transition:transform 650ms var(--ease-dec); }
-  .sh.top { top:0; } .sh.bot { bottom:0; }
-  /* Open: background fades, two shutters part, the name flies up */
-  :global(html.intro.pl-open) .pl-bg, :global(html.intro.pl-open) .ui, :global(html.intro.pl-open) .sub { opacity:0; }
-  :global(html.intro.pl-open) .sh.top { transform:translateY(-101%); } :global(html.intro.pl-open) .sh.bot { transform:translateY(101%); }
-  :global(html.intro.pl-open) .nm { transform:translateY(-40vh) scale(.22); opacity:0; }
-  :global(html.intro.pl-open) .sh { z-index:0; }
-  :global(html.intro.pl-open) .pl-bg { background:transparent; }
-  @media (max-width:767px) { .cnt, .clk { bottom:34px; } .cnt { left:20px; } .clk { right:20px; } .bar { left:20px; right:20px; bottom:22px; } .cur { width:14px; height:32px; } }
+  :global(html.intro) .pl { display:grid; place-items:center; position:fixed; inset:0; z-index:1000; background:#000; pointer-events:none; transition:transform 900ms cubic-bezier(.76,0,.24,1); }
+  :global(html.intro.pl-open) .pl { transform:translateY(-100%); }
+  .nm { margin:0; display:flex; overflow:hidden; padding:4px 0; font:500 clamp(18px, 2.2vw, 28px)/1 var(--f-display); letter-spacing:.14em; color:#fff; white-space:nowrap; }
+  .ch { display:inline-block; transform:translateY(110%); opacity:0; transition:transform 700ms cubic-bezier(.22,1,.36,1) calc(var(--i) * 35ms), opacity 500ms ease calc(var(--i) * 35ms); }
+  :global(html.intro.pl-in) .ch { transform:none; opacity:1; }
+  :global(html.intro.pl-open) .nm { opacity:0; transform:translateY(-12px); transition:opacity 400ms ease, transform 600ms ease; }
 </style>
 <script>
-  import { play } from '../lib/sensory';
   const root = document.documentElement;
-  const pl = document.querySelector<HTMLElement>('[data-intro]');
-  if (root.classList.contains('intro') && pl) {
-    try { sessionStorage.setItem('intro-seen', '1'); } catch {}
-    const NAME = 'IBRAHEEM OLADELE', G = '#%&$@?!<>/=+*0123456789';
-    const layers = [...pl.querySelectorAll<HTMLElement>('[data-l]')];
-    const nm = pl.querySelector<HTMLElement>('[data-nm]')!;
-    const cnt = pl.querySelector<HTMLElement>('[data-cnt]')!, bar = pl.querySelector<HTMLElement>('[data-bar]')!, clk = pl.querySelector<HTMLElement>('[data-clk]')!;
-    const t0 = performance.now();
-    const tz = () => { try { return new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos', hour12: false }); } catch { return ''; } };
-    const loop = (now: number) => {
-      const p = Math.min(1, (now - t0) / 1300);
-      cnt.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%'; bar.style.transform = `scaleX(${p})`; clk.textContent = 'LAGOS · ' + tz();
-      if (p < 1) requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-    const scramble = (amt: number) => { const s = [...NAME].map(c => c === ' ' || Math.random() > amt ? c : G[Math.floor(Math.random() * G.length)]).join(''); layers.forEach(l => (l.textContent = s)); };
-    const glitch = () => { nm.classList.remove('gl'); void nm.offsetWidth; nm.classList.add('gl'); };
-    setTimeout(() => { root.classList.add('pl-name'); scramble(.8); glitch(); play('tick'); }, 300);
-    [380, 460, 540, 620, 700, 780, 850].forEach((t, k) => setTimeout(() => { scramble(.7 - k * .1); if (k % 2) glitch(); }, t));
-    setTimeout(() => { layers.forEach(l => (l.textContent = NAME)); root.classList.add('pl-lock'); glitch(); play('tick'); }, 900);
-    setTimeout(glitch, 1180);
-    setTimeout(() => root.classList.add('pl-open'), 1400);
-    setTimeout(() => { root.classList.remove('intro', 'pl-name', 'pl-lock', 'pl-open'); window.dispatchEvent(new Event('intro-done')); }, 2100);
+  if (root.classList.contains('intro')) {
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('pl-in')));
+    setTimeout(() => root.classList.add('pl-open'), 1500);
+    setTimeout(() => { root.classList.remove('intro', 'pl-in', 'pl-open'); window.dispatchEvent(new Event('intro-done')); }, 2400);
   }
 </script>
