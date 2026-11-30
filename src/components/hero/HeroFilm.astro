@@ -1,111 +1,69 @@
 ---
-// Hero film for one product, from Figma section "19 · Hero v2". A 1440×640 stage under the nav:
-// first the establish shot (devices showing real frames), then the camera zooms into four
-// features. Each zoom pushes in from the full screen to the feature while a caption types in.
-// Timeline is driven by the hero reel: it sends `film:play` / `film:stop` to this element.
+// Hero film for one product. Just the real screens: one device in the middle of the hero,
+// and the camera glides into four features one after another, like a screen recording
+// that's been edited. No captions, no labels, nothing spinning.
+// The hero reel sends `film:play` / `film:stop` to this element.
 import { heroFilms, shots, screenTop, type ShotKey, type Region } from '../../data/film';
-import { cover, imgCss } from '../../lib/cam';
+import { cover } from '../../lib/cam';
 interface Props { slug: string; eager?: boolean }
 const { slug, eager = false } = Astro.props;
 const f = heroFilms[slug];
-const load = eager ? 'eager' : 'lazy';
 const S = (k: ShotKey) => shots[k];
+const chrome = slug !== 'chatgrow'; // ChatGrow frames already include their own browser bar
 
-// Positioned element in stage coords, rotated around its centre.
-const at = (cx: number, cy: number, w: number, h: number, deg = 0) => `left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;transform:rotate(${deg}deg)`;
-const chrome = slug !== 'chatgrow'; // ChatGrow frames already include the browser bar
-const bwH = (k: ShotKey, w: number) => w * S(k).h / S(k).w + (chrome ? Math.round(w * 0.04) : 0);
-const phoneView = (k: ShotKey, vw: number, vh: number) => cover(screenTop(k), vw / vh, S(k).w, S(k).h, 't');
+// Device boxes in stage coords (stage is 1440 x 640, centred under the nav)
+// Everything stays in the band above the headline (stage y 0 to ~300).
+const BAND = 288;
+const BROWSER = { cx: 720, top: 14 };
+const PHONE = { w: 136, cx: 720, top: 10 };
 
-// Zoom beat geometry
-const beats = f.beats.map(b => {
-  const sh = S(b.shot), r = b.region;
-  let dev: { x: number; y: number; w: number; h: number }, vp: { x: number; y: number; w: number; h: number }, view: Region;
+const shotsOut = f.beats.map(b => {
+  const sh = S(b.shot);
   if (b.device === 'browser') {
-    const w = 300, ch = chrome ? 12 : 0, vh = w * sh.h / sh.w;
-    dev = { x: 260, y: 170 - (vh + ch) / 2, w, h: vh + ch }; vp = { x: 260, y: dev.y + ch, w, h: vh }; view = [0, 0, 1, 1];
-  } else {
-    dev = { x: 380, y: 40, w: 121, h: 250 }; vp = { x: 384, y: 44, w: 113, h: 242 }; view = phoneView(b.shot, 113, 242);
+    const ch = chrome ? 18 : 0;
+    const vh = BAND - ch - 2, vw = Math.round(vh * sh.w / sh.h);
+    const box = { x: BROWSER.cx - (vw + 2) / 2, y: BROWSER.top, w: vw + 2, h: BAND };
+    const base: Region = [0, 0, 1, 1];
+    return { b, box, vw, vh, ch, base, phone: false };
   }
-  const fx = (u: number) => vp.x + (u - view[0]) / (view[2] - view[0]) * vp.w;
-  const fy = (v: number) => vp.y + Math.min(1, Math.max(0, (v - view[1]) / (view[3] - view[1]))) * vp.h;
-  const ring = { x: fx(r[0]), y: fy(r[1]), w: fx(r[2]) - fx(r[0]), h: Math.max(12, fy(r[3]) - fy(r[1])) };
-  const a = ((r[2] - r[0]) * sh.w) / ((r[3] - r[1]) * sh.h);
-  let pw = 380, ph = pw / a; if (ph > 230) { ph = 230; pw = ph * a; }
-  const panel = { x: 620, y: 36, w: pw, h: ph };
-  const cy = (r[1] + r[3]) / 2;
-  const from = cover([0, cy, 1, cy], a, sh.w, sh.h);
-  const sx = ring.x + ring.w, sy = ring.y + Math.min(ring.h, 180) / 2, ex = panel.x, ey = panel.y + panel.h / 2;
-  return { ...b, dev, vp, view, ring, panel, from, to: r, path: `M ${sx} ${sy} C ${sx + 60} ${sy} ${ex - 60} ${ey} ${ex} ${ey}` };
+  const ph = Math.round(PHONE.w * 2.06);
+  const box = { x: PHONE.cx - PHONE.w / 2, y: PHONE.top, w: PHONE.w, h: ph };
+  const vw = Math.round(PHONE.w * 0.932), vh = Math.round(ph * 0.956);
+  const base = cover(screenTop(b.shot), vw / vh, sh.w, sh.h, 't');
+  return { b, box, vw, vh, ch: 0, base, phone: true };
+}).map(o => {
+  const sh = S(o.b.shot);
+  const W0 = o.vw / (o.base[2] - o.base[0]);
+  const H0 = W0 * sh.h / sh.w;
+  const tf = (v: Region) => {
+    const s = (o.base[2] - o.base[0]) / (v[2] - v[0]);
+    return `translate(${(-v[0] * W0 * s).toFixed(1)}px, ${(-v[1] * H0 * s).toFixed(1)}px) scale(${s.toFixed(4)})`;
+  };
+  // Camera target: centre on the feature and push in at least 1.7x so the zoom reads.
+  const r = o.b.region, bw = o.base[2] - o.base[0];
+  const fit = cover(r, o.vw / o.vh, sh.w, sh.h);
+  const z = Math.min(3, Math.max(1.7, bw / (fit[2] - fit[0])));
+  const tw = bw / z, th = tw * sh.w / sh.h * o.vh / o.vw;
+  const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+  const tx0 = Math.min(Math.max(cx - tw / 2, o.base[0]), o.base[2] - tw);
+  const ty0 = Math.min(Math.max(cy - th / 2, 0), 1 - th);
+  const target: Region = [tx0, ty0, tx0 + tw, ty0 + th];
+  return { ...o, W0: Math.round(W0), from: tf(o.base), to: tf(target) };
 });
-
-const mylo = `<svg viewBox="0 230 834 900" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M140.182 809.388C121.824 998.366 4.55921 938.286 95.1156 718.196C110.938 758.714 116.431 806.524 140.182 809.388Z" fill="#fff"/><path d="M694.643 830.453C727.817 1017.4 839.99 948.277 732.393 735.997C719.808 777.634 718.096 825.728 694.643 830.453Z" fill="#fff"/><path d="M558.611 261.825C583.529 274.852 572.546 298.06 560.917 322.472C548.273 349.2 534.892 377.375 567.655 395.033C604.172 414.741 636.642 441.318 663.55 473.219C670.432 471.992 677.66 469.176 684.725 466.421C700.092 460.389 714.701 454.69 723.453 466.212C723.016 469.889 722.496 473.547 721.891 477.141C718.498 497.423 712.474 516.363 704.516 533.912C736.221 593.834 750.129 661.826 744.677 729.652C739.224 797.477 714.657 862.092 674.08 915.319C671.167 919.141 668.175 922.888 665.118 926.566C655.827 957.339 646.945 988.322 638.127 1019.46C632.615 1038.93 625.243 1064.29 614.31 1080.53C587.478 1120.39 539.093 1068.39 516.432 1047.74C506.641 1046.74 491.7 1047.18 481.583 1047.15L383.293 1046.47C372.613 1063.28 363.909 1076.27 347.242 1086.69C310.784 1109.48 277.778 1056.01 270.941 1020.67C262.291 1032.6 236.184 1056.92 221.392 1048.36C205.208 1039 192.086 1014.73 185.466 996.001C177.404 973.198 171.27 949.55 166.708 925.386C123.213 870.938 96.8855 807.087 89.5793 739.452C82.2732 671.817 94.3175 603.436 124.184 542.956C173.562 442.942 313.479 298.88 535.676 264.915C543.213 263.757 550.89 262.726 558.611 261.825Z" fill="#fff"/><path d="M420 330C600 380 720 560 700 760C690 860 640 960 560 1040C650 900 680 760 640 620C600 480 520 390 420 330Z" fill="#D9D9E8" fill-opacity=".55"/><path d="M283.227 699.23L338.806 721.461L283.227 743.693" stroke-width="13.9" stroke-linecap="round" stroke-linejoin="round" stroke="#1C1C21"/><path d="M558.044 699.23L502.465 721.461L558.044 743.693" stroke-width="13.9" stroke-linecap="round" stroke-linejoin="round" stroke="#1C1C21"/><path d="M373.537 810.387C403.179 865.966 432.821 865.966 462.463 810.387H373.537Z" fill="#1C1C21"/><ellipse cx="272" cy="807.6" rx="38.9" ry="19.45" fill="#FFB4B4" fill-opacity=".75"/><ellipse cx="569" cy="807.6" rx="38.9" ry="19.45" fill="#FFB4B4" fill-opacity=".75"/></svg>`;
-const K = '/work/mylo/kingdom/';
 ---
-<div class="hf" data-film data-step="0" style={`--acc:${f.accent};--c1:${f.bg[0]};--c2:${f.bg[1]};--c3:${f.bg[2]}`}>
+<div class="hf" data-film style={`--c1:${f.bg[0]};--c2:${f.bg[1]};--c3:${f.bg[2]}`}>
   <div class="stage" data-stage>
     <div class="bg"></div>
-
-    {slug === 'mylo' && (
-      <div class="kg" data-par aria-hidden="true">
-        <img src={`${K}k1-sky.webp`} alt="" loading={load} />
-        <span class="tw-stars">{[...Array(14).keys()].map(i => <i style={`left:${(i * 97) % 1400 + 20}px;top:${(i * 53) % 260 + 10}px;animation-delay:${(i % 7) * 0.45}s`}></i>)}</span>
-        <img src={`${K}k2-far.webp`} alt="" loading={load} data-d="4" />
-        <img class="drift" src={`${K}k3-clouds.webp`} alt="" loading={load} data-d="8" />
-        <img src={`${K}k4-castle.webp`} alt="" loading={load} data-d="10" />
-        <img class="bob" src={`${K}k5-garden.webp`} alt="" loading={load} data-d="14" />
-        <img class="bob b2" src={`${K}k6-gym.webp`} alt="" loading={load} data-d="14" />
-        <img class="bob b3" src={`${K}k7-games.webp`} alt="" loading={load} data-d="16" />
-        <img class="bob b4" src={`${K}k8-egg.webp`} alt="" loading={load} data-d="12" />
-        <img src={`${K}k9-valley.webp`} alt="" loading={load} data-d="18" />
-        <img src={`${K}k10-village.webp`} alt="" loading={load} data-d="22" />
-        <span class="flies">{[...Array(22).keys()].map(i => <i style={`left:${(i * 131) % 1400 + 20}px;top:${(i * 37) % 300 + 420}px;animation-delay:${(i % 9) * 0.6}s;animation-duration:${5 + (i % 4)}s`}></i>)}</span>
-        <img src={`${K}k11-fore.webp`} alt="" loading={load} data-d="28" />
-      </div>
-    )}
-    {slug !== 'mylo' && <div class="grid"></div>}
-
-    <!-- Establish -->
-    <div class="est" data-est>
-      <span class="orbit o1"></span><span class="orbit o2"></span>
-      {slug === 'mylo' && <>
-        <div class="dv ph" style={at(540, 205, 130, 268, 9)}><div class="vp"><img src={S('mylo-today').src} style={imgCss(phoneView('mylo-today', 122, 259))} alt="" loading={load} /></div><span class="isl"></span></div>
-        <div class="dv ph" style={at(900, 205, 130, 268, -9)}><div class="vp"><img src={S('mylo-chat').src} style={imgCss(phoneView('mylo-chat', 122, 259))} alt="" loading={load} /></div><span class="isl"></span></div>
-        <div class="dv ph" style={at(720, 180, 154, 318, 0)}><div class="vp"><img src={S('mylo-level').src} style={imgCss(phoneView('mylo-level', 145, 309))} alt="" loading={load} /></div><span class="isl"></span></div>
-        <div class="mylo" style={at(840, 250, 139, 150, -10)} set:html={mylo}></div>
-      </>}
-      {slug === 'virelle-store' && <>
-        <div class="dv ph" style={at(520, 190, 141, 290, 8)}><div class="vp"><img src={S('store-product').src} style={imgCss(phoneView('store-product', 132, 281))} alt="" loading={load} /></div><span class="isl"></span></div>
-        <div class="dv bw" style={at(800, 185, 440, bwH('crm-home', 440), -3)}><div class="chrome"><i></i><i></i><i></i></div><div class="vp"><img src={S('crm-home').src} style="left:0;top:0;width:100%" alt="" loading={load} /></div></div>
-        <div class="card" style={at(1040, 250, 96, 128, 10)}><img src="/work/virelle-store/biotin.webp" alt="" loading={load} /><span>EXP AUG 2028</span></div>
-        <svg class="flow" viewBox="0 0 1440 640"><path d="M 590 150 C 620 110 640 110 660 130" /></svg>
-      </>}
-      {slug === 'chatgrow' && <>
-        <div class="dv bw nochrome" style={at(720, 180, 470, bwH('cg-dashboard', 470), -3)}><div class="vp"><img src={S('cg-dashboard').src} style="left:0;top:0;width:100%" alt="" loading={load} /></div></div>
-        <div class="qr" style={at(452, 236, 104, 221, -9)}><img src={S('cg-qr-phone').src} alt="" loading={load} /></div>
-        <div class="key" style={at(1000, 250, 140, 88, 12)}><span class="k1">ROOM</span><span class="k2">201</span><span class="chip"></span><span class="stripe"></span></div>
-      </>}
-      {f.pills.map(([t, x, y], i) => <span class="pill" style={`left:${x}px;top:${y}px;--i:${i}`}><i></i>{t}</span>)}
-      {slug === 'virelle-store' && <span class="pill dark" style="left:560px;top:96px;--i:5"><i class="y"></i>Order VRL-6A7QS · paid</span>}
-    </div>
-
-    <!-- Zoom beats -->
-    {beats.map((b, k) => (
-      <div class="beat" data-beat={k + 1}>
-        {b.device === 'browser'
-          ? <div class:list={['dv bw sm', { nochrome: !chrome }]} style={`left:${b.dev.x}px;top:${b.dev.y}px;width:${b.dev.w}px;height:${b.dev.h}px`}>{chrome && <div class="chrome"><i></i><i></i><i></i></div>}<div class="vp"><img src={S(b.shot).src} style="left:0;top:0;width:100%" alt="" loading="lazy" /></div></div>
-          : <div class="dv ph sm" style={`left:${b.dev.x}px;top:${b.dev.y}px;width:${b.dev.w}px;height:${b.dev.h}px`}><div class="vp"><img src={S(b.shot).src} style={imgCss(b.view)} alt="" loading="lazy" /></div><span class="isl"></span></div>}
-        <span class="ring" style={`left:${b.ring.x}px;top:${b.ring.y}px;width:${b.ring.w}px;height:${b.ring.h}px`}></span>
-        <svg class="link" viewBox="0 0 1440 640"><path d={b.path} pathLength="1" /></svg>
-        <span class="dot" style={`left:${b.panel.x - 4}px;top:${b.panel.y + b.panel.h / 2 - 4}px`}></span>
-        <div class="zoom" style={`left:${b.panel.x}px;top:${b.panel.y}px;width:${b.panel.w}px;height:${b.panel.h}px`}>
-          <img src={S(b.shot).src} alt={b.title} loading="lazy" style={imgCss(b.from)} data-from={imgCss(b.from)} data-to={imgCss(b.to)} />
-          <span class="mtitle"><i></i>{b.title}</span>
-        </div>
-        <div class="cap">
-          <h4>{[...b.title].map((c, i) => <span style={`--i:${i}`}>{c}</span>)}</h4>
-          {b.rows.map(([k2, v], i) => <div class="row" style={`--r:${i}`}><span>{k2}</span><p>{v}</p></div>)}
-          <div class="brain" style={`--r:${b.rows.length}`}><i></i>Brain · {b.brain}</div>
+    {slug === 'mylo' && <img class="kg" src="/work/mylo/kingdom.webp" alt="" loading={eager ? 'eager' : 'lazy'} />}
+    {shotsOut.map((o, k) => (
+      <div class:list={['shot', { on: k === 0 }]} data-shot={k} style={`left:${o.box.x}px;top:${o.box.y}px;width:${o.box.w}px;height:${o.box.h}px`}>
+        <div class:list={['dev', o.phone ? 'ph' : 'bw', { nochrome: !o.phone && !chrome }]}>
+          {!o.phone && chrome && <div class="chrome"><i></i><i></i><i></i></div>}
+          <div class="vp" style={o.phone ? '' : `top:${o.ch + 1}px`}>
+            <img src={S(o.b.shot).src} alt="" loading={eager && k === 0 ? 'eager' : 'lazy'} decoding="async"
+              style={`width:${o.W0}px;transform:${o.from}`} data-from={o.from} data-to={o.to} />
+          </div>
+          {o.phone && <span class="isl"></span>}
         </div>
       </div>
     ))}
@@ -115,135 +73,59 @@ const K = '/work/mylo/kingdom/';
 <style>
   .hf { position:absolute; inset:0; overflow:hidden; }
   .stage { position:absolute; top:64px; left:50%; width:1440px; height:640px; transform:translateX(-50%); transform-origin:0 0; }
-  .bg { position:absolute; inset:0; background:radial-gradient(60% 110% at 50% 22%, var(--c1) 0%, var(--c2) 35%, var(--c3) 75%, #000 100%); }
-  .grid { position:absolute; inset:0; background-image:linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px); background-size:48px 48px; }
+  .bg { position:absolute; inset:-64px 0 -400px; background:radial-gradient(55% 80% at 50% 20%, var(--c1) 0%, var(--c2) 40%, var(--c3) 78%, #000 100%); opacity:.9; }
+  .kg { position:absolute; left:0; top:-150px; width:1440px; height:810px; object-fit:cover; opacity:.85; }
   img { display:block; max-width:none; }
 
-  /* Mylo Kingdom, layered so each part can move */
-  .kg { position:absolute; left:0; top:-150px; width:1440px; height:810px; transition:transform 600ms var(--ease-dec); }
-  .kg > img { position:absolute; inset:0; width:100%; height:100%; }
-  .kg .drift { animation:drift 26s ease-in-out infinite alternate; }
-  .kg .bob { animation:bob 5s ease-in-out infinite; }
-  .kg .b2 { animation-duration:6s; animation-delay:-2s; } .kg .b3 { animation-duration:5.5s; animation-delay:-1s; } .kg .b4 { animation-duration:4.4s; animation-delay:-3s; }
-  .tw-stars i { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; box-shadow:0 0 6px #fff; animation:tw 3.2s ease-in-out infinite; }
-  .flies i { position:absolute; width:3px; height:3px; border-radius:50%; background:#FFF1A6; box-shadow:0 0 8px 2px rgba(255,224,102,.8); animation:fly 6s ease-in-out infinite; }
-  @keyframes drift { to { transform:translateX(-40px); } }
-  @keyframes bob { 50% { transform:translateY(-8px); } }
-  @keyframes tw { 50% { opacity:.2; transform:scale(.6); } }
-  @keyframes fly { 0%,100% { transform:translate(0,0); opacity:.2; } 50% { transform:translate(14px,-18px); opacity:1; } }
+  .shot { position:absolute; opacity:0; transform:translateY(10px) scale(.985); transition:opacity 700ms var(--ease-dec), transform 900ms var(--ease-dec); will-change:opacity, transform; }
+  .shot.on { opacity:1; transform:none; }
+  .dev { position:absolute; inset:0; }
+  .vp { position:absolute; overflow:hidden; background:#0E0E12; }
+  .vp img { position:absolute; left:0; top:0; height:auto; transform-origin:0 0; will-change:transform; backface-visibility:hidden; }
+  .vp img.move { transition:transform 2100ms cubic-bezier(.65,0,.35,1); }
 
-  /* Devices */
-  .dv { position:absolute; }
-  .vp { position:absolute; overflow:hidden; background:#111; }
-  .vp img { position:absolute; height:auto; }
-  .bw { background:#14161F; border:1px solid rgba(255,255,255,.16); border-radius:9px; box-shadow:0 24px 50px rgba(0,0,0,.55); }
-  .bw .chrome { height:4%; min-height:12px; display:flex; gap:4px; align-items:center; padding-left:8px; }
-  .bw .chrome i { width:5px; height:5px; border-radius:50%; background:#FF5F57; } .bw .chrome i:nth-child(2){ background:#FEBC2E; } .bw .chrome i:nth-child(3){ background:#28C840; }
-  .bw .vp { left:1px; right:1px; bottom:1px; top:calc(4% + 0px); border-radius:0 0 7px 7px; }
-  .bw.nochrome .vp { top:1px; border-radius:7px; }
-  .bw.sm .chrome { height:12px; min-height:12px; }
-  .bw.sm .vp { top:12px; } .bw.sm.nochrome .vp { top:1px; }
-  .ph { background:linear-gradient(#2A2A33,#0B0B10); border:1px solid rgba(255,255,255,.16); border-radius:16% / 7.6%; box-shadow:0 24px 50px rgba(0,0,0,.5); }
-  .ph .vp { inset:3.4%; border-radius:13% / 6%; }
-  .ph .isl { position:absolute; left:35%; width:30%; top:3.4%; margin-top:3%; height:3.6%; border-radius:99px; background:#000; }
-  .mylo { position:absolute; animation:hop 2.4s var(--ease) infinite; transform-origin:50% 100%; }
-  .mylo :global(svg) { width:100%; height:100%; }
-  @keyframes hop { 0%,100% { translate:0 0; } 45% { translate:0 -14px; } 60% { translate:0 0; scale:1.04 .96; } }
-  .card { position:absolute; background:#fff; border-radius:14px; padding:8px; box-shadow:0 16px 32px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:6px; }
-  .card img { width:100%; height:88px; object-fit:contain; background:#F3F1EC; border-radius:8px; }
-  .card span { font:600 8px/1 var(--f-body); color:#1E6E4D; letter-spacing:.06em; }
-  .qr { position:absolute; filter:drop-shadow(0 20px 30px rgba(0,0,0,.5)); }
-  .qr img { width:100%; height:100%; object-fit:contain; }
-  .key { position:absolute; border-radius:12px; background:linear-gradient(90deg,#fff,#C9D4FF); box-shadow:0 18px 36px rgba(0,0,0,.45); }
-  .key .k1 { position:absolute; left:14px; top:12px; font:600 9px/1 var(--f-body); color:#2638A8; letter-spacing:.1em; }
-  .key .k2 { position:absolute; left:14px; top:24px; font:600 28px/1 var(--f-body); color:#0F1944; }
-  .key .chip { position:absolute; right:12px; top:14px; width:24px; height:18px; border-radius:4px; background:linear-gradient(#F3D27A,#C99A2E); }
-  .key .stripe { position:absolute; left:0; right:0; top:66px; height:10px; background:rgba(15,25,68,.85); }
-  .flow { position:absolute; inset:0; width:1440px; height:640px; overflow:visible; }
-  .flow path { fill:none; stroke:var(--acc); stroke-width:1.5; stroke-dasharray:4 4; animation:dash 1.6s linear infinite; }
-  @keyframes dash { to { stroke-dashoffset:-16; } }
-  .orbit { position:absolute; border:1.5px solid rgba(255,255,255,.14); border-radius:50%; }
-  .o1 { left:250px; top:75px; width:940px; height:250px; transform:rotate(-6deg); }
-  .o2 { left:440px; top:-90px; width:560px; height:560px; border-color:rgba(255,255,255,.07); animation:spin 60s linear infinite; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .pill { position:absolute; display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border-radius:99px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(12px); color:#fff; font:500 12px/1 var(--f-body); white-space:nowrap; box-shadow:0 8px 20px rgba(0,0,0,.3); animation:float 6s ease-in-out infinite; animation-delay:calc(var(--i) * -1.1s); }
-  .pill i { width:7px; height:7px; border-radius:50%; background:var(--acc); box-shadow:0 0 6px var(--acc); }
-  .pill.dark { background:rgba(10,10,16,.7); } .pill i.y { background:#FFE27A; box-shadow:0 0 6px #FFE27A; }
-  @keyframes float { 50% { translate:0 -6px; } }
+  .bw { background:#16171D; border:1px solid rgba(255,255,255,.14); border-radius:12px; box-shadow:0 30px 70px rgba(0,0,0,.55); }
+  .bw .chrome { height:18px; display:flex; gap:6px; align-items:center; padding-left:12px; }
+  .bw .chrome i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.18); }
+  .bw .vp { left:1px; right:1px; bottom:1px; border-radius:0 0 11px 11px; }
+  .bw.nochrome .vp { top:1px !important; border-radius:11px; }
 
-  /* Timeline: establish, then each beat */
-  .est, .beat { position:absolute; inset:0; transition:opacity 700ms var(--ease-dec), transform 900ms var(--ease-dec); }
-  .est { opacity:1; }
-  .hf:not([data-step="0"]) .est { opacity:0; transform:scale(.94); pointer-events:none; }
-  .beat { opacity:0; pointer-events:none; }
-  .hf[data-step="1"] [data-beat="1"], .hf[data-step="2"] [data-beat="2"], .hf[data-step="3"] [data-beat="3"], .hf[data-step="4"] [data-beat="4"] { opacity:1; }
-  .beat .ring { position:absolute; border:1px solid rgba(255,255,255,.7); border-radius:4px; opacity:0; transition:opacity 400ms 300ms; }
-  .beat .link { position:absolute; inset:0; width:1440px; height:640px; overflow:visible; }
-  .beat .link path { fill:none; stroke:rgba(255,255,255,.45); stroke-width:1.5; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 700ms var(--ease-dec) 450ms; }
-  .beat .dot { position:absolute; width:8px; height:8px; border-radius:50%; background:#fff; opacity:0; transition:opacity 300ms 1000ms; }
-  .beat .zoom { position:absolute; overflow:hidden; border-radius:16px; border:1px solid rgba(255,255,255,.5); box-shadow:0 24px 48px rgba(0,0,0,.5); background:#111; opacity:0; transform:scale(.92); transition:opacity 500ms 500ms, transform 700ms var(--ease-dec) 500ms; }
-  .beat .zoom img { position:absolute; height:auto; transition:left 1400ms var(--ease-dec) 800ms, top 1400ms var(--ease-dec) 800ms, width 1400ms var(--ease-dec) 800ms; }
-  .beat.go .ring { opacity:1; } .beat.go .link path { stroke-dashoffset:0; } .beat.go .dot { opacity:1; } .beat.go .zoom { opacity:1; transform:none; }
-  .mtitle { display:none; }
-  .cap { position:absolute; left:1024px; top:14px; width:296px; padding:12px 14px; border-radius:16px; background:rgba(10,10,16,.72); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(20px); box-shadow:0 20px 40px rgba(0,0,0,.45); color:#fff; display:flex; flex-direction:column; gap:6px; }
-  .cap h4 { margin:0 0 2px; font:600 14px/1.3 var(--f-body); }
-  .cap h4 span { opacity:0; transition:opacity 60ms calc(600ms + var(--i) * 22ms); white-space:pre; }
-  .cap .row { display:flex; gap:8px; opacity:0; transform:translateY(6px); transition:opacity 400ms calc(1300ms + var(--r) * 260ms), transform 500ms var(--ease-dec) calc(1300ms + var(--r) * 260ms); }
-  .cap .row span { width:46px; flex:none; font:500 11px/1.45 var(--f-body); color:rgba(255,255,255,.45); }
-  .cap .row p { margin:0; font:400 11.5px/1.45 var(--f-body); color:rgba(255,255,255,.88); }
-  .cap .brain { display:flex; gap:6px; align-items:flex-start; padding:7px 10px; border-radius:10px; background:color-mix(in srgb, var(--acc) 14%, transparent); border:1px solid color-mix(in srgb, var(--acc) 40%, transparent); font:500 11px/1.4 var(--f-body); opacity:0; transition:opacity 400ms calc(1300ms + var(--r) * 260ms); }
-  .cap .brain i { width:6px; height:6px; margin-top:4px; flex:none; border-radius:50%; background:var(--acc); }
-  .beat.go .cap h4 span, .beat.go .cap .row, .beat.go .cap .brain { opacity:1; transform:none; }
+  .ph { background:#0B0B10; border:1px solid rgba(255,255,255,.18); border-radius:24px; box-shadow:0 30px 70px rgba(0,0,0,.55); }
+  .ph .vp { left:3.4%; right:3.4%; top:2.2%; bottom:2.2%; border-radius:19px; }
+  .ph .isl { position:absolute; left:36%; width:28%; top:3.6%; height:3.2%; border-radius:99px; background:#000; }
 
   @media (max-width:1023px) {
     .stage { left:0; transform:translateX(var(--tx, 0)) scale(var(--k, .5)); top:56px; }
-    .cap { display:none; }
-    .mtitle { display:inline-flex; position:absolute; left:12px; bottom:12px; align-items:center; gap:8px; padding:8px 14px; border-radius:99px; background:rgba(10,10,16,.8); color:#fff; font:500 20px/1 var(--f-body); }
-    .mtitle i { width:10px; height:10px; border-radius:50%; background:var(--acc); }
-    .pill { font-size:16px; }
   }
-  @media (prefers-reduced-motion: reduce) { .pill, .kg *, .mylo, .o2, .flow path { animation:none !important; } }
 </style>
 
 <script>
-  // One controller per film. The hero reel sends film:play / film:stop.
-  const STEPS = [0, 3200, 5900, 8600, 11300];
+  // Timeline per beat (ms): fade in at full screen, hold, glide into the feature, hold, next.
+  const BEAT = 3450, IN = 650;
   document.querySelectorAll<HTMLElement>('[data-film]').forEach(hf => {
+    const shotEls = [...hf.querySelectorAll<HTMLElement>('[data-shot]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let timers: number[] = [];
-    const beats = [...hf.querySelectorAll<HTMLElement>('.beat')];
-    const setStep = (s: number) => {
-      hf.dataset.step = String(s);
-      beats.forEach((b, k) => {
-        const img = b.querySelector<HTMLImageElement>('.zoom img')!;
-        if (k + 1 === s) {
-          b.classList.remove('go'); img.style.transition = 'none'; img.setAttribute('style', img.dataset.from!);
-          void img.offsetWidth; img.style.transition = '';
-          requestAnimationFrame(() => { b.classList.add('go'); img.setAttribute('style', img.dataset.to!); });
-        } else b.classList.remove('go');
-      });
+    const at = (t: number, fn: () => void) => timers.push(window.setTimeout(fn, t));
+    const reset = (el: HTMLElement) => { const img = el.querySelector('img')!; img.classList.remove('move'); img.style.transform = img.dataset.from!; };
+    const show = (k: number) => {
+      shotEls.forEach((el, n) => { el.classList.toggle('on', n === k); if (n !== k) at(800, () => !el.classList.contains('on') && reset(el)); });
+      const img = shotEls[k].querySelector('img')!;
+      if (reduce) return;
+      at(IN, () => { img.classList.add('move'); img.style.transform = img.dataset.to!; });
     };
     const stop = () => { timers.forEach(clearTimeout); timers = []; };
     hf.addEventListener('film:play', () => {
-      stop(); setStep(0);
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      STEPS.slice(1).forEach((t, k) => timers.push(window.setTimeout(() => setStep(k + 1), t)));
+      stop(); shotEls.forEach(reset);
+      shotEls.forEach((_, k) => k ? at(k * BEAT, () => show(k)) : show(0));
     });
     hf.addEventListener('film:stop', stop);
-    // Pointer parallax on the kingdom layers
-    const kg = hf.querySelector<HTMLElement>('[data-par]');
-    if (kg && matchMedia('(pointer:fine)').matches) {
-      const layers = [...kg.querySelectorAll<HTMLElement>('[data-d]')];
-      addEventListener('pointermove', e => {
-        const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-        layers.forEach(l => { const d = Number(l.dataset.d); l.style.transform = `translate(${-x * d}px, ${-y * d * 0.5}px)`; });
-      }, { passive: true });
-    }
   });
-  // Phones: scale the 1440 stage so the action sits in the middle of the screen.
+  // Phones: scale the 1440 stage so the device sits in the middle of the screen.
   const fitStages = () => document.querySelectorAll<HTMLElement>('[data-stage]').forEach(s => {
     const w = innerWidth;
     if (w >= 1024) { s.style.removeProperty('--k'); s.style.removeProperty('--tx'); return; }
-    const k = w / 760; s.style.setProperty("--k", String(k)); s.style.setProperty("--tx", `${w / 2 - 640 * k}px`);
+    const k = Math.min(1, w / 700); s.style.setProperty('--k', String(k)); s.style.setProperty('--tx', `${w / 2 - 720 * k}px`);
   });
   fitStages(); addEventListener('resize', fitStages);
 </script>

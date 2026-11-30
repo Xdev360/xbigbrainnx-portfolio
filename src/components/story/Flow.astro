@@ -48,7 +48,7 @@ const { steps, caption } = Astro.props;
   .pulse { position:absolute; left:50%; top:46%; width:10px; height:4px; border-radius:50%; background:var(--accent-label); transform:translate(-50%, -50%); opacity:.4; }
   .addr { position:absolute; left:10px; right:10px; bottom:12px; padding:6px; text-align:center; background:var(--bg-page); border:1px solid var(--border-default); color:var(--text-secondary); font-size:9px; }
   .st.in .pin { animation:drop 800ms var(--ease-dec) 900ms both; }
-  .st.in .pulse { animation:ping 1.6s ease-out 1.6s infinite; }
+  .st.in .pulse { }
   .st.in .addr { animation:up 500ms var(--ease-dec) 1.4s both; }
   @keyframes drop { from { transform:translate(-50%, -260%) rotate(-45deg); opacity:0; } to { transform:translate(-50%, -100%) rotate(-45deg); opacity:1; } }
   @keyframes ping { from { transform:translate(-50%,-50%) scale(1); opacity:.5; } to { transform:translate(-50%,-50%) scale(5); opacity:0; } }
