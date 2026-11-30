@@ -1,70 +1,96 @@
 ---
-// Name intro on first visit (once per session). Follows Figma "09 · Intro":
-// 0ms blank page, letters arrive one by one with a twitch, 700ms nav fades in,
-// 1300ms the name drifts up and fades, 1900ms the hero plays.
-// Skipped for reduced motion. The `intro` class is set in <head> before paint so nothing flashes.
+// Preloader (Figma section 18). Once per visit on the home page:
+// 0.0s cursor blinks on a glitching grid, 0.3s the name glitches in at the centre,
+// 0.9s it locks and the subtitle fades in, 1.4s the screen splits open on the hero
+// and the name flies up toward the nav. Reduced motion: clean name, short fade.
+// The `intro` class is set in <head> before paint so nothing flashes.
 const name = 'IBRAHEEM OLADELE';
 ---
-<div class="intro" aria-hidden="true" data-intro>
-  <div class="intro-in">
-    <span class="nm" data-nm>{[...name].map(c => <span class:list={['ch', { sp: c === ' ' }]} data-c={c}>{c === ' ' ? ' ' : c}</span>)}</span>
-    <span class="rule"></span>
+<div class="pl" aria-hidden="true" data-intro>
+  <div class="sh top"></div><div class="sh bot"></div>
+  <div class="pl-bg">
+    <div class="grid"></div>
+    <div class="noise">{[...Array(14).keys()].map(i => <i style={`--y:${(i * 61) % 100}%;--w:${30 + (i * 37) % 70}%;--x:${(i * 23) % 40}%;--h:${2 + (i % 5) * 3}px;--c:${['#ffffff','#00E5FF','#FF2E63'][i % 3]};--d:${(i % 7) * 90}ms`}></i>)}</div>
+    <div class="scan"></div>
+  </div>
+  <div class="pl-mid">
+    <span class="cur"></span>
+    <div class="nm" data-nm>
+      <span class="ly r" data-l>{name}</span><span class="ly c" data-l>{name}</span><span class="ly w" data-l>{name}</span>
+    </div>
+    <span class="sub">Product designer who builds</span>
+  </div>
+  <div class="ui">
+    <span class="cnt" data-cnt>000%</span>
+    <span class="clk" data-clk>LAGOS · 00:00:00</span>
+    <span class="bar"><span data-bar></span></span>
   </div>
 </div>
 <style>
-  .intro { display:none; }
-  :global(html.intro) .intro { display:block; position:fixed; inset:0; z-index:45; background:var(--bg-page); pointer-events:none; transition:opacity 600ms var(--ease-dec); }
-  :global(html.intro .nav) { opacity:0; transition:opacity 500ms var(--ease-dec); }
-  :global(html.intro.intro-nav .nav) { opacity:1; }
-  :global(html.intro.intro-out) .intro { opacity:0; }
-  .intro-in { position:absolute; left:max(var(--px, 24px), calc(50vw - 720px + 160px)); top:clamp(160px, 26vh, 300px); display:flex; flex-direction:column; gap:28px; transition:transform 600ms var(--ease-dec), opacity 500ms; }
-  :global(html.intro.intro-out) .intro-in { transform:translateY(-24px); opacity:.0; }
-  .nm { font:800 18px/24px var(--f-display); letter-spacing:.42em; color:var(--text-primary); white-space:nowrap; display:inline-flex; }
-  .ch { display:inline-block; opacity:0; }
-  .ch.on { opacity:1; }
-  .ch.scr { opacity:.55; }
-  /* The twitch: a few frames of offset, a sliced jump and back, like Rive's intro */
-  .nm.tw { animation:twitch 260ms steps(1) 1; }
-  .ch.tw { animation:chtw 180ms steps(1) 1; }
-  @keyframes twitch {
-    0% { transform:translateX(0); clip-path:none; }
-    20% { transform:translateX(-3px); clip-path:inset(0 0 55% 0); }
-    40% { transform:translateX(4px); clip-path:inset(40% 0 0 0); }
-    60% { transform:translateX(-1px); clip-path:inset(20% 0 30% 0); }
-    80% { transform:translateX(2px); clip-path:none; }
-    100% { transform:none; clip-path:none; }
-  }
-  @keyframes chtw { 0% { transform:translateY(-2px); } 33% { transform:translate(2px, 1px); opacity:.4; } 66% { transform:translateX(-1px); } 100% { transform:none; } }
-  .rule { width:160px; height:1px; background:var(--border-divider); transform:scaleX(0); transform-origin:left; transition:transform 900ms var(--ease-dec); }
-  :global(html.intro.intro-nav) .rule { transform:scaleX(1); }
-  @media (max-width:767px){ .nm { font-size:13px; letter-spacing:.3em; } }
+  .pl { display:none; }
+  :global(html.intro) .pl { display:block; position:fixed; inset:0; z-index:1000; pointer-events:none; }
+  .pl-bg, .pl-mid, .ui { position:absolute; inset:0; transition:opacity 400ms; }
+  .pl-bg { background:#000; }
+  .grid { position:absolute; inset:0; background-image:linear-gradient(to right, rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.045) 1px, transparent 1px); background-size:48px 48px; animation:gdrift 4s linear infinite; }
+  .grid::after { content:''; position:absolute; inset:0; background:radial-gradient(60% 50% at 50% 50%, rgba(91,75,255,.18), transparent 70%), radial-gradient(closest-side, transparent 60%, rgba(0,0,0,.85)); }
+  .scan { position:absolute; inset:0; background:repeating-linear-gradient(to bottom, rgba(255,255,255,.025) 0 1px, transparent 1px 4px); }
+  .noise i { position:absolute; left:var(--x); top:var(--y); width:var(--w); height:var(--h); background:var(--c); opacity:0; animation:nz 700ms steps(2) infinite; animation-delay:var(--d); }
+  @keyframes nz { 0% { opacity:.12; transform:translateX(0); } 50% { opacity:0; transform:translateX(30px); } 100% { opacity:.08; transform:translateX(-20px); } }
+  @keyframes gdrift { to { background-position:0 48px; } }
+  .pl-mid { display:grid; place-items:center; align-content:center; gap:22px; }
+  .cur { width:24px; height:80px; background:#fff; animation:blink 300ms steps(1) infinite; }
+  :global(html.intro.pl-name) .cur { display:none; }
+  @keyframes blink { 50% { opacity:0; } }
+  .nm { position:relative; display:none; font:900 clamp(26px, 5.8vw, 84px)/1 var(--f-display); letter-spacing:.04em; color:#fff; white-space:nowrap; transition:transform 700ms var(--ease-dec), opacity 500ms; }
+  :global(html.intro.pl-name) .nm { display:block; }
+  .ly { display:block; }
+  .ly.r, .ly.c { position:absolute; inset:0; mix-blend-mode:screen; }
+  .ly.r { color:#FF2E63; transform:translate(-6px, 0); }
+  .ly.c { color:#00E5FF; transform:translate(6px, 2px); }
+  :global(html.intro.pl-lock) .ly.r, :global(html.intro.pl-lock) .ly.c { transform:none; opacity:0; transition:transform 300ms, opacity 500ms 200ms; }
+  .nm.gl { animation:gl 240ms steps(1) 1; }
+  @keyframes gl { 0% { clip-path:inset(0 0 60% 0); transform:translateX(-4px); } 33% { clip-path:inset(40% 0 0 0); transform:translateX(5px); } 66% { clip-path:inset(20% 0 30% 0); transform:translateX(-2px); } 100% { clip-path:none; transform:none; } }
+  .sub { font:500 12px/1 var(--f-mono); letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.7); opacity:0; transition:opacity 500ms; }
+  :global(html.intro.pl-lock) .sub { opacity:1; }
+  .ui { font:500 12px/1 var(--f-mono); letter-spacing:.08em; color:rgba(255,255,255,.6); }
+  .cnt { position:absolute; left:40px; bottom:54px; } .clk { position:absolute; right:40px; bottom:54px; }
+  .bar { position:absolute; left:40px; right:40px; bottom:40px; height:1px; background:rgba(255,255,255,.15); }
+  .bar span { position:absolute; inset:0; background:#fff; transform:scaleX(0); transform-origin:left; }
+  .sh { position:absolute; left:0; right:0; height:50%; background:#000; z-index:-1; transition:transform 650ms var(--ease-dec); }
+  .sh.top { top:0; } .sh.bot { bottom:0; }
+  /* Open: background fades, two shutters part, the name flies up */
+  :global(html.intro.pl-open) .pl-bg, :global(html.intro.pl-open) .ui, :global(html.intro.pl-open) .sub { opacity:0; }
+  :global(html.intro.pl-open) .sh.top { transform:translateY(-101%); } :global(html.intro.pl-open) .sh.bot { transform:translateY(101%); }
+  :global(html.intro.pl-open) .nm { transform:translateY(-40vh) scale(.22); opacity:0; }
+  :global(html.intro.pl-open) .sh { z-index:0; }
+  :global(html.intro.pl-open) .pl-bg { background:transparent; }
+  @media (max-width:767px) { .cnt, .clk { bottom:34px; } .cnt { left:20px; } .clk { right:20px; } .bar { left:20px; right:20px; bottom:22px; } .cur { width:14px; height:32px; } }
 </style>
 <script>
   import { play } from '../lib/sensory';
   const root = document.documentElement;
-  const nm = document.querySelector<HTMLElement>('[data-nm]');
-  if (root.classList.contains('intro') && nm) {
+  const pl = document.querySelector<HTMLElement>('[data-intro]');
+  if (root.classList.contains('intro') && pl) {
     try { sessionStorage.setItem('intro-seen', '1'); } catch {}
-    const chars = [...nm.querySelectorAll<HTMLElement>('.ch')];
-    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/+';
-    const rnd = () => glyphs[Math.floor(Math.random() * glyphs.length)];
-    const step = 620 / chars.length;
-    chars.forEach((ch, i) => {
-      const real = ch.dataset.c!;
-      if (real === ' ') { setTimeout(() => ch.classList.add('on'), i * step); return; }
-      // Each letter flickers through two random glyphs, then lands with a small twitch.
-      setTimeout(() => { ch.classList.add('scr'); ch.textContent = rnd(); }, i * step);
-      setTimeout(() => { ch.textContent = rnd(); }, i * step + 35);
-      setTimeout(() => { ch.textContent = real; ch.classList.remove('scr'); ch.classList.add('on', 'tw'); play('tick'); }, i * step + 70);
-    });
-    const twitch = () => { nm.classList.remove('tw'); void nm.offsetWidth; nm.classList.add('tw'); };
-    setTimeout(twitch, 760);
-    setTimeout(() => { chars[Math.floor(Math.random() * chars.length)]?.classList.remove('tw'); twitch(); }, 1080);
-    setTimeout(() => root.classList.add('intro-nav'), 700);
-    setTimeout(() => root.classList.add('intro-out'), 1300);
-    setTimeout(() => {
-      root.classList.remove('intro', 'intro-nav', 'intro-out');
-      window.dispatchEvent(new Event('intro-done'));
-    }, 1900);
+    const NAME = 'IBRAHEEM OLADELE', G = '#%&$@?!<>/=+*0123456789';
+    const layers = [...pl.querySelectorAll<HTMLElement>('[data-l]')];
+    const nm = pl.querySelector<HTMLElement>('[data-nm]')!;
+    const cnt = pl.querySelector<HTMLElement>('[data-cnt]')!, bar = pl.querySelector<HTMLElement>('[data-bar]')!, clk = pl.querySelector<HTMLElement>('[data-clk]')!;
+    const t0 = performance.now();
+    const tz = () => { try { return new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos', hour12: false }); } catch { return ''; } };
+    const loop = (now: number) => {
+      const p = Math.min(1, (now - t0) / 1300);
+      cnt.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%'; bar.style.transform = `scaleX(${p})`; clk.textContent = 'LAGOS · ' + tz();
+      if (p < 1) requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    const scramble = (amt: number) => { const s = [...NAME].map(c => c === ' ' || Math.random() > amt ? c : G[Math.floor(Math.random() * G.length)]).join(''); layers.forEach(l => (l.textContent = s)); };
+    const glitch = () => { nm.classList.remove('gl'); void nm.offsetWidth; nm.classList.add('gl'); };
+    setTimeout(() => { root.classList.add('pl-name'); scramble(.8); glitch(); play('tick'); }, 300);
+    [380, 460, 540, 620, 700, 780, 850].forEach((t, k) => setTimeout(() => { scramble(.7 - k * .1); if (k % 2) glitch(); }, t));
+    setTimeout(() => { layers.forEach(l => (l.textContent = NAME)); root.classList.add('pl-lock'); glitch(); play('tick'); }, 900);
+    setTimeout(glitch, 1180);
+    setTimeout(() => root.classList.add('pl-open'), 1400);
+    setTimeout(() => { root.classList.remove('intro', 'pl-name', 'pl-lock', 'pl-open'); window.dispatchEvent(new Event('intro-done')); }, 2100);
   }
 </script>

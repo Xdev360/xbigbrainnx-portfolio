@@ -1,0 +1,65 @@
+---
+// "Designed for the brain" (Figma section 21). Six principles, each tied to a real decision.
+import { brainCards } from '../data/film';
+const vis = ['attn', 'wm', 'rew', 'goal', 'loss', 'def'];
+---
+<section class="sec brain-sec" id="brain">
+  <div class="sec-in">
+    <div class="bhead">
+      <div>
+        <span class="eyebrow c-muted" data-reveal>How I think</span>
+        <h2 class="h2s c-heading" style="margin-top:16px" data-split>Designed for the brain,<br />not just the eye</h2>
+      </div>
+      <p class="body c-secondary" data-reveal>Every screen is a conversation with someone's attention, memory and motivation. I lean on how those systems work in the brain to decide what goes where, what moves, what turns red and what stays quiet. And where the science could be used to manipulate people, I draw the line: no fake urgency, no shaming, no dark patterns.</p>
+    </div>
+    <div class="bgrid" data-stagger="70">
+      {brainCards.map(([k, h, b, ex, c], i) => (
+        <article class="bcard" style={`--c:${c}`} data-reveal>
+          <div class:list={['bvis', vis[i]]} aria-hidden="true">
+            {vis[i] === 'attn' && [...Array(24).keys()].map(n => <i class:list={{ hot: n === 13 }}></i>)}
+            {vis[i] === 'wm' && [...Array(4).keys()].map(n => <i style={`--n:${n}`}></i>)}
+            {vis[i] === 'rew' && <><b></b><span>+20 XP</span></>}
+            {vis[i] === 'goal' && <><b><em></em></b><span>88%</span></>}
+            {vis[i] === 'loss' && <><b></b><i class="hv"></i><i class="lt"></i></>}
+            {vis[i] === 'def' && <b><em></em></b>}
+          </div>
+          <span class="eyebrow bk">{k}</span>
+          <h3 class="bh c-heading">{h}</h3>
+          <p class="small c-muted">{b}</p>
+          <div class="bex"><span class="eyebrow">In my work</span><span class="small c-primary">{ex}</span></div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .bhead { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+  .bgrid { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; margin-top:48px; }
+  .bcard { padding:20px; border-radius:20px; background:var(--bg-surface); border:1px solid var(--border-default); display:flex; flex-direction:column; gap:12px; }
+  .bk { color:var(--c); }
+  .bh { font:600 17px/1.35 var(--f-body); margin:0; }
+  .bex { display:flex; gap:10px; align-items:baseline; padding:9px 12px; border-radius:10px; background:color-mix(in srgb, var(--c) 10%, transparent); }
+  .bex .eyebrow { color:var(--c); flex:none; }
+  .bvis { position:relative; height:110px; border-radius:14px; background:radial-gradient(60% 70% at 50% 50%, color-mix(in srgb, var(--c) 18%, transparent), transparent); overflow:hidden; }
+  .attn { display:grid; grid-template-columns:repeat(8, 1fr); place-items:center; padding:14px 10px; }
+  .attn i { width:9px; height:9px; border-radius:50%; background:var(--text-subtle); opacity:.5; }
+  .attn i.hot { background:var(--c); opacity:1; box-shadow:0 0 12px var(--c); animation:pulseb 2s ease-in-out infinite; }
+  .wm { display:flex; gap:10px; padding:28px 18px; }
+  .wm i { flex:1; border-radius:10px; background:var(--c); opacity:calc(.25 + var(--n) * .15); animation:rise 3s var(--ease) infinite; animation-delay:calc(var(--n) * 150ms); }
+  .rew b { position:absolute; left:50%; top:50%; width:70px; height:70px; margin:-35px; border-radius:50%; background:radial-gradient(var(--c), transparent 70%); animation:pulseb 1.8s ease-in-out infinite; }
+  .rew span, .goal span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font:500 12px/1 var(--f-mono); color:var(--text-primary); }
+  .goal b { position:absolute; left:20px; right:20px; top:calc(50% - 6px); height:12px; border-radius:6px; background:var(--border-divider); overflow:hidden; }
+  .goal b em { position:absolute; inset:0; width:88%; border-radius:6px; background:var(--c); box-shadow:0 0 10px var(--c); transform-origin:left; animation:fillb 3s var(--ease) infinite; }
+  .goal span { top:24px; left:auto; right:20px; transform:none; }
+  .loss b { position:absolute; left:30px; right:30px; top:50%; height:3px; background:var(--text-muted); transform:rotate(-8deg); }
+  .loss .hv, .loss .lt { position:absolute; width:60px; height:28px; border-radius:8px; }
+  .loss .hv { left:36px; top:62px; background:var(--c); } .loss .lt { right:36px; top:22px; background:var(--border-strong); }
+  .def b { position:absolute; left:50%; top:50%; width:60px; height:32px; margin:-16px -30px; border-radius:16px; background:var(--c); box-shadow:0 0 12px var(--c); }
+  .def b em { position:absolute; right:4px; top:4px; width:24px; height:24px; border-radius:50%; background:#fff; }
+  @keyframes pulseb { 50% { transform:scale(1.25); } }
+  @keyframes rise { 50% { transform:translateY(-6px); } }
+  @keyframes fillb { 0% { transform:scaleX(.6); } 60%,100% { transform:scaleX(1); } }
+  @media (max-width:1023px) { .bhead { grid-template-columns:1fr; gap:20px; } .bgrid { grid-template-columns:1fr 1fr; } }
+  @media (max-width:640px) { .bgrid { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion: reduce) { .bvis * { animation:none !important; } }
+</style>

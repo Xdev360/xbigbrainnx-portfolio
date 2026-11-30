@@ -1,0 +1,131 @@
+---
+// Hero film for one product. Just the real screens: one device in the middle of the hero,
+// and the camera glides into four features one after another, like a screen recording
+// that's been edited. No captions, no labels, nothing spinning.
+// The hero reel sends `film:play` / `film:stop` to this element.
+import { heroFilms, shots, screenTop, type ShotKey, type Region } from '../../data/film';
+import { cover } from '../../lib/cam';
+interface Props { slug: string; eager?: boolean }
+const { slug, eager = false } = Astro.props;
+const f = heroFilms[slug];
+const S = (k: ShotKey) => shots[k];
+const chrome = slug !== 'chatgrow'; // ChatGrow frames already include their own browser bar
+
+// Device boxes in stage coords (stage is 1440 x 640, centred under the nav)
+// Everything stays in the band above the headline (stage y 0 to ~300).
+const BAND = 288;
+const BROWSER = { cx: 720, top: 14 };
+const PHONE = { w: 136, cx: 720, top: 10 };
+
+const shotsOut = f.beats.map(b => {
+  const sh = S(b.shot);
+  if (b.device === 'browser') {
+    const ch = chrome ? 18 : 0;
+    const vh = BAND - ch - 2, vw = Math.round(vh * sh.w / sh.h);
+    const box = { x: BROWSER.cx - (vw + 2) / 2, y: BROWSER.top, w: vw + 2, h: BAND };
+    const base: Region = [0, 0, 1, 1];
+    return { b, box, vw, vh, ch, base, phone: false };
+  }
+  const ph = Math.round(PHONE.w * 2.06);
+  const box = { x: PHONE.cx - PHONE.w / 2, y: PHONE.top, w: PHONE.w, h: ph };
+  const vw = Math.round(PHONE.w * 0.932), vh = Math.round(ph * 0.956);
+  const base = cover(screenTop(b.shot), vw / vh, sh.w, sh.h, 't');
+  return { b, box, vw, vh, ch: 0, base, phone: true };
+}).map(o => {
+  const sh = S(o.b.shot);
+  const W0 = o.vw / (o.base[2] - o.base[0]);
+  const H0 = W0 * sh.h / sh.w;
+  const tf = (v: Region) => {
+    const s = (o.base[2] - o.base[0]) / (v[2] - v[0]);
+    return `translate(${(-v[0] * W0 * s).toFixed(1)}px, ${(-v[1] * H0 * s).toFixed(1)}px) scale(${s.toFixed(4)})`;
+  };
+  // Camera target: centre on the feature and push in at least 1.7x so the zoom reads.
+  const r = o.b.region, bw = o.base[2] - o.base[0];
+  const fit = cover(r, o.vw / o.vh, sh.w, sh.h);
+  const z = Math.min(3, Math.max(1.7, bw / (fit[2] - fit[0])));
+  const tw = bw / z, th = tw * sh.w / sh.h * o.vh / o.vw;
+  const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+  const tx0 = Math.min(Math.max(cx - tw / 2, o.base[0]), o.base[2] - tw);
+  const ty0 = Math.min(Math.max(cy - th / 2, 0), 1 - th);
+  const target: Region = [tx0, ty0, tx0 + tw, ty0 + th];
+  return { ...o, W0: Math.round(W0), from: tf(o.base), to: tf(target) };
+});
+---
+<div class="hf" data-film style={`--c1:${f.bg[0]};--c2:${f.bg[1]};--c3:${f.bg[2]}`}>
+  <div class="stage" data-stage>
+    <div class="bg"></div>
+    {slug === 'mylo' && <img class="kg" src="/work/mylo/kingdom.webp" alt="" loading={eager ? 'eager' : 'lazy'} />}
+    {shotsOut.map((o, k) => (
+      <div class:list={['shot', { on: k === 0 }]} data-shot={k} style={`left:${o.box.x}px;top:${o.box.y}px;width:${o.box.w}px;height:${o.box.h}px`}>
+        <div class:list={['dev', o.phone ? 'ph' : 'bw', { nochrome: !o.phone && !chrome }]}>
+          {!o.phone && chrome && <div class="chrome"><i></i><i></i><i></i></div>}
+          <div class="vp" style={o.phone ? '' : `top:${o.ch + 1}px`}>
+            <img src={S(o.b.shot).src} alt="" loading={eager && k === 0 ? 'eager' : 'lazy'} decoding="async"
+              style={`width:${o.W0}px;transform:${o.from}`} data-from={o.from} data-to={o.to} />
+          </div>
+          {o.phone && <span class="isl"></span>}
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .hf { position:absolute; inset:0; overflow:hidden; }
+  .stage { position:absolute; top:64px; left:50%; width:1440px; height:640px; transform:translateX(-50%); transform-origin:0 0; }
+  .bg { position:absolute; inset:-64px 0 -400px; background:radial-gradient(55% 80% at 50% 20%, var(--c1) 0%, var(--c2) 40%, var(--c3) 78%, #000 100%); opacity:.9; }
+  .kg { position:absolute; left:0; top:-150px; width:1440px; height:810px; object-fit:cover; opacity:.85; }
+  img { display:block; max-width:none; }
+
+  .shot { position:absolute; opacity:0; transform:translateY(10px) scale(.985); transition:opacity 700ms var(--ease-dec), transform 900ms var(--ease-dec); will-change:opacity, transform; }
+  .shot.on { opacity:1; transform:none; }
+  .dev { position:absolute; inset:0; }
+  .vp { position:absolute; overflow:hidden; background:#0E0E12; }
+  .vp img { position:absolute; left:0; top:0; height:auto; transform-origin:0 0; will-change:transform; backface-visibility:hidden; }
+  .vp img.move { transition:transform 2100ms cubic-bezier(.65,0,.35,1); }
+
+  .bw { background:#16171D; border:1px solid rgba(255,255,255,.14); border-radius:12px; box-shadow:0 30px 70px rgba(0,0,0,.55); }
+  .bw .chrome { height:18px; display:flex; gap:6px; align-items:center; padding-left:12px; }
+  .bw .chrome i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.18); }
+  .bw .vp { left:1px; right:1px; bottom:1px; border-radius:0 0 11px 11px; }
+  .bw.nochrome .vp { top:1px !important; border-radius:11px; }
+
+  .ph { background:#0B0B10; border:1px solid rgba(255,255,255,.18); border-radius:24px; box-shadow:0 30px 70px rgba(0,0,0,.55); }
+  .ph .vp { left:3.4%; right:3.4%; top:2.2%; bottom:2.2%; border-radius:19px; }
+  .ph .isl { position:absolute; left:36%; width:28%; top:3.6%; height:3.2%; border-radius:99px; background:#000; }
+
+  @media (max-width:1023px) {
+    .stage { left:0; transform:translateX(var(--tx, 0)) scale(var(--k, .5)); top:56px; }
+  }
+</style>
+
+<script>
+  // Timeline per beat (ms): fade in at full screen, hold, glide into the feature, hold, next.
+  const BEAT = 3450, IN = 650;
+  document.querySelectorAll<HTMLElement>('[data-film]').forEach(hf => {
+    const shotEls = [...hf.querySelectorAll<HTMLElement>('[data-shot]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timers: number[] = [];
+    const at = (t: number, fn: () => void) => timers.push(window.setTimeout(fn, t));
+    const reset = (el: HTMLElement) => { const img = el.querySelector('img')!; img.classList.remove('move'); img.style.transform = img.dataset.from!; };
+    const show = (k: number) => {
+      shotEls.forEach((el, n) => { el.classList.toggle('on', n === k); if (n !== k) at(800, () => !el.classList.contains('on') && reset(el)); });
+      const img = shotEls[k].querySelector('img')!;
+      if (reduce) return;
+      at(IN, () => { img.classList.add('move'); img.style.transform = img.dataset.to!; });
+    };
+    const stop = () => { timers.forEach(clearTimeout); timers = []; };
+    hf.addEventListener('film:play', () => {
+      stop(); shotEls.forEach(reset);
+      shotEls.forEach((_, k) => k ? at(k * BEAT, () => show(k)) : show(0));
+    });
+    hf.addEventListener('film:stop', stop);
+  });
+  // Phones: scale the 1440 stage so the device sits in the middle of the screen.
+  const fitStages = () => document.querySelectorAll<HTMLElement>('[data-stage]').forEach(s => {
+    const w = innerWidth;
+    if (w >= 1024) { s.style.removeProperty('--k'); s.style.removeProperty('--tx'); return; }
+    const k = Math.min(1, w / 700); s.style.setProperty('--k', String(k)); s.style.setProperty('--tx', `${w / 2 - 720 * k}px`);
+  });
+  fitStages(); addEventListener('resize', fitStages);
+</script>
