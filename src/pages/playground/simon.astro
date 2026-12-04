@@ -1,0 +1,66 @@
+---
+// Repeat the pattern. Four pads light up and play a note; tap them back in the same order.
+// Each round adds one more.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+---
+<Base title="Repeat the pattern · Playground" footer={false}>
+  <div class="sm" data-sm>
+    <a href="/playground" class="back" aria-label="Back to the playground"><Icon name="arrow-left" size={18} /></a>
+    <div class="hud">
+      <span class="stat"><span class="eyebrow">Round</span><b data-round>0</b></span>
+      <span class="stat"><span class="eyebrow">Best</span><b data-best>0</b></span>
+    </div>
+    <div class="pads" data-pads>
+      {[0, 1, 2, 3].map(i => <button class={`pad p${i}`} data-pad={i} aria-label={`Pad ${i + 1}`}></button>)}
+      <div class="mid"><button class="start" data-start><Icon name="play" size={22} /></button></div>
+    </div>
+    <p class="msg" data-msg>Watch, listen, then repeat.</p>
+  </div>
+</Base>
+<style>
+  .sm { position:relative; min-height:calc(100svh - 64px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; padding:48px 16px; background:#101113; color:#fff; }
+  .back { position:absolute; top:18px; left:18px; color:#fff; display:flex; padding:8px; border-radius:10px; } .back:hover { background:rgba(255,255,255,.08); }
+  .hud { display:flex; gap:12px; }
+  .stat { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:84px; padding:10px 14px; border-radius:12px; background:#1B1D21; border:1px solid #2A2D33; }
+  .stat .eyebrow { color:rgba(255,255,255,.6); } .stat b { font:600 20px/1 var(--f-body); }
+  .pads { position:relative; width:min(420px, 86vw); aspect-ratio:1; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .pad { border:0; cursor:pointer; opacity:.42; transition:opacity 120ms, transform 120ms, filter 120ms; }
+  .pad.lit { opacity:1; transform:scale(.97); filter:brightness(1.25) drop-shadow(0 0 24px var(--c)); }
+  .p0 { --c:#4CCB8A; background:#4CCB8A; border-radius:100% 14px 14px 14px; }
+  .p1 { --c:#FF6B6B; background:#FF6B6B; border-radius:14px 100% 14px 14px; }
+  .p2 { --c:#F2C14E; background:#F2C14E; border-radius:14px 14px 14px 100%; }
+  .p3 { --c:#4B9CF2; background:#4B9CF2; border-radius:14px 14px 100% 14px; }
+  .mid { position:absolute; inset:34%; border-radius:50%; background:#101113; display:grid; place-items:center; box-shadow:0 0 0 10px #101113; }
+  .start { width:62%; aspect-ratio:1; border-radius:50%; border:0; background:#fff; color:#101113; cursor:pointer; display:grid; place-items:center; }
+  .msg { margin:0; min-height:22px; color:rgba(255,255,255,.8); font:500 15px/1.4 var(--f-body); }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-sm]')!;
+  const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+  const pads = [...root.querySelectorAll<HTMLButtonElement>('[data-pad]')];
+  const NOTES = [329.63, 261.63, 220, 164.81];
+  let seq: number[] = [], at = 0, listening = false, best = 0;
+  try { best = +(localStorage.getItem('simon-best') || 0); } catch {} $('[data-best]').textContent = String(best);
+  let ac: AudioContext | null = null;
+  const tone = (f: number, d = .35, type: OscillatorType = 'sine') => { try { const a = (ac ??= new AudioContext()), o = a.createOscillator(), n = a.createGain(); o.type = type; o.frequency.value = f; n.gain.setValueAtTime(.12, a.currentTime); n.gain.exponentialRampToValueAtTime(.0001, a.currentTime + d); o.connect(n).connect(a.destination); o.start(); o.stop(a.currentTime + d); } catch {} };
+  const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+  const light = async (i: number, ms: number) => { pads[i].classList.add('lit'); tone(NOTES[i]); try { navigator.vibrate?.(10); } catch {} await wait(ms); pads[i].classList.remove('lit'); };
+  const show = async () => {
+    listening = false; $('[data-round]').textContent = String(seq.length); $('[data-msg]').textContent = 'Watch.';
+    const sp = Math.max(220, 520 - seq.length * 22);
+    await wait(500); for (const i of seq) { await light(i, sp); await wait(sp * .35); }
+    at = 0; listening = true; $('[data-msg]').textContent = 'Your turn.';
+  };
+  const next = () => { seq.push(Math.floor(Math.random() * 4)); show(); };
+  pads.forEach((p, i) => p.addEventListener('pointerdown', async () => {
+    if (!listening) return; light(i, 200);
+    if (seq[at] !== i) {
+      listening = false; tone(110, .6, 'sawtooth'); $('[data-msg]').textContent = `Wrong pad. You reached round ${seq.length}.`;
+      if (seq.length - 1 > best) { best = seq.length - 1; try { localStorage.setItem('simon-best', String(best)); } catch {} $('[data-best]').textContent = String(best); }
+      seq = []; return;
+    }
+    at++; if (at === seq.length) { listening = false; $('[data-msg]').textContent = 'Nice.'; await wait(600); next(); }
+  }));
+  $('[data-start]').onclick = () => { seq = []; next(); };
+</script>

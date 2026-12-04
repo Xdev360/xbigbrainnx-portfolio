@@ -1,0 +1,365 @@
+---
+// Beat maker. A small FL-style studio in the browser: channel rack with a 16-step
+// sequencer, a piano roll for keys, 808 and synth, a playable keyboard, eight drum kits,
+// genre starters, four patterns you can chain, swing, and a recorder that saves a WAV.
+// Piano: Salamander Grand Piano (Alexander Holm, CC-BY 3.0). Drum kits: web-audio-samples (Chris Wilson).
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+const kits = ['CR78', 'KPR77', 'LINN', 'R8', 'Techno', 'acoustic-kit', 'Kit8', '4OP-FM'];
+const kitNames: Record<string, string> = { CR78: 'CR-78', KPR77: 'KPR-77', LINN: 'Linn', R8: 'R-8', Techno: 'Techno', 'acoustic-kit': 'Acoustic', Kit8: 'Kit 8', '4OP-FM': '4-op FM' };
+const presets = ['Afrobeats', 'Trap', 'Lo-fi', 'House', 'Amapiano', 'Empty'];
+---
+<Base title="Beat maker · Playground" footer={false}>
+  <div class="bm" data-bm>
+    <header class="tb">
+      <a href="/playground" class="ib" aria-label="Back to the playground"><Icon name="arrow-left" size={18} /></a>
+      <span class="logo">BEATS</span>
+      <div class="grp">
+        <button class="tbtn play" data-play aria-label="Play"><Icon name="play" size={16} /></button>
+        <button class="tbtn" data-stop aria-label="Stop"><Icon name="square" size={14} /></button>
+        <button class="tbtn rec" data-rec aria-label="Record"><span class="dot"></span></button>
+      </div>
+      <div class="lcd">
+        <label class="f"><span>BPM</span><input type="number" data-bpm value="104" min="60" max="180" /></label>
+        <label class="f"><span>Swing</span><input type="range" data-swing min="0" max="60" value="12" /></label>
+        <span class="pos" data-pos>1.1</span>
+        <canvas class="scope" data-scope width="180" height="34"></canvas>
+      </div>
+      <div class="grp pats" data-pats>
+        {['A', 'B', 'C', 'D'].map((p, i) => <button class:list={['pat', { on: i === 0 }]} data-pat={i}>{p}</button>)}
+        <button class="pat chain" data-chain title="Play A to D in a row"><Icon name="repeat" size={13} /> Song</button>
+      </div>
+      <label class="sel"><span>Kit</span><select data-kit>{kits.map(k => <option value={k} selected={k === 'Kit8'}>{kitNames[k]}</option>)}</select></label>
+      <label class="sel"><span>Start from</span><select data-preset>{presets.map(p => <option>{p}</option>)}</select></label>
+      <label class="f vol"><Icon name="volume-2" size={14} /><input type="range" data-master min="-30" max="3" value="-4" /></label>
+    </header>
+
+    <section class="rack">
+      <div class="rh"><span>Channel rack</span><span class="hint">Click steps to place sounds. Click a keys, 808 or synth name to open its piano roll.</span></div>
+      <div class="rows" data-rows></div>
+    </section>
+
+    <section class="roll">
+      <div class="rh">
+        <span>Piano roll · <b data-rollname>Piano</b></span>
+        <div class="grp">
+          <button class="mini" data-oct="-1" aria-label="Octave down"><Icon name="chevron-down" size={14} /></button>
+          <span class="octv" data-octv>C3 to B4</span>
+          <button class="mini" data-oct="1" aria-label="Octave up"><Icon name="chevron-up" size={14} /></button>
+          <button class="mini txtb" data-clearroll>Clear</button>
+        </div>
+      </div>
+      <div class="pr" data-pr></div>
+    </section>
+
+    <section class="keys">
+      <div class="rh"><span>Play live · <b data-keyname>Piano</b></span><span class="hint">Use your keyboard: A W S E D F T G Y H U J K. Hit record first to keep what you play.</span></div>
+      <div class="kb" data-kb></div>
+    </section>
+
+    <div class="toast" data-toast hidden></div>
+    <p class="credit">Piano: Salamander Grand Piano by Alexander Holm (CC-BY 3.0). Drum kits: web-audio-samples by Chris Wilson.</p>
+  </div>
+</Base>
+
+<style>
+  .bm { --p:#1A1C20; --p2:#23262C; --p3:#2C3037; --ln:#353A42; --tx:#D7DBE0; --mu:#8A929D; --or:#FF9A2E; --gr:#57E389; --rd:#FF4D4D;
+        min-height:calc(100svh - 64px); background:#121316; color:var(--tx); padding:12px 16px 24px; display:flex; flex-direction:column; gap:12px; font:500 12px/1 var(--f-body); user-select:none; }
+  .tb { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:8px 10px; border-radius:12px; background:linear-gradient(#2A2D33,#1D1F24); border:1px solid var(--ln); }
+  .ib { color:var(--tx); display:flex; padding:6px; border-radius:8px; } .ib:hover { background:rgba(255,255,255,.06); }
+  .logo { font:600 13px/1 var(--f-mono); letter-spacing:.2em; color:var(--or); }
+  .grp { display:flex; gap:6px; align-items:center; }
+  .tbtn { width:34px; height:30px; display:grid; place-items:center; border-radius:6px; border:1px solid var(--ln); background:var(--p3); color:var(--tx); cursor:pointer; }
+  .tbtn:hover { background:#353a42; }
+  .tbtn.play.on { background:var(--gr); color:#0b1f12; border-color:var(--gr); }
+  .rec .dot { width:11px; height:11px; border-radius:50%; background:var(--rd); }
+  .rec.on { background:#3a1414; border-color:var(--rd); } .rec.on .dot { animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  .lcd { display:flex; align-items:center; gap:12px; padding:5px 10px; border-radius:8px; background:#0E1114; border:1px solid #000; }
+  .f { display:flex; align-items:center; gap:6px; color:var(--mu); }
+  .f input[type=number] { width:52px; background:#000; color:var(--or); border:1px solid #222; border-radius:4px; font:600 14px/1 var(--f-mono); padding:4px 6px; }
+  input[type=range] { accent-color:var(--or); width:84px; }
+  .pos { font:600 14px/1 var(--f-mono); color:var(--or); min-width:34px; }
+  .scope { width:180px; height:34px; display:block; }
+  .pat { height:28px; min-width:30px; padding:0 9px; border-radius:6px; border:1px solid var(--ln); background:var(--p3); color:var(--tx); cursor:pointer; font:600 12px/1 var(--f-mono); display:inline-flex; align-items:center; gap:5px; }
+  .pat.on { background:var(--or); color:#1b1206; border-color:var(--or); }
+  .pat.chain.on { background:#2f4a8a; border-color:#4b74d6; color:#fff; }
+  .sel { display:flex; align-items:center; gap:6px; color:var(--mu); }
+  .sel select { background:var(--p3); color:var(--tx); border:1px solid var(--ln); border-radius:6px; padding:5px 8px; font:500 12px/1 var(--f-body); }
+  .vol { margin-left:auto; }
+
+  .rack, .roll, .keys { background:var(--p); border:1px solid var(--ln); border-radius:12px; padding:10px; }
+  .rh { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 4px 10px; color:var(--mu); font:600 11px/1 var(--f-mono); letter-spacing:.08em; text-transform:uppercase; }
+  .rh b { color:var(--or); font-weight:600; }
+  .hint { text-transform:none; letter-spacing:0; font:500 12px/1.3 var(--f-body); color:#6E7681; text-align:right; }
+  .rows { display:flex; flex-direction:column; gap:4px; overflow-x:auto; }
+  .row :global(*) { box-sizing:border-box; }
+  .rows :global(.row) { display:grid; grid-template-columns:18px 112px 64px 1fr; gap:8px; align-items:center; min-width:760px; }
+  .rows :global(.led) { width:14px; height:14px; border-radius:50%; border:0; background:var(--gr); box-shadow:0 0 6px var(--gr); cursor:pointer; }
+  .rows :global(.led.off) { background:#333; box-shadow:none; }
+  .rows :global(.nm) { height:28px; border-radius:6px; border:1px solid var(--ln); background:var(--p3); color:var(--tx); text-align:left; padding:0 10px; font:500 12px/1 var(--f-body); cursor:pointer; white-space:nowrap; overflow:hidden; }
+  .rows :global(.nm.mel) { border-left:3px solid var(--or); }
+  .rows :global(.nm.sel) { background:#3b3020; border-color:var(--or); }
+  .rows :global(.cv) { width:64px; }
+  .rows :global(.steps) { display:grid; grid-template-columns:repeat(16, 1fr); gap:3px; }
+  .rows :global(.st) { height:28px; border-radius:4px; border:0; background:#3A3F47; cursor:pointer; transition:background 80ms; }
+  .rows :global(.st.g) { background:#4A3F3F; }
+  .rows :global(.st.on) { background:var(--or); box-shadow:0 0 0 1px #ffb768 inset; }
+  .rows :global(.st.mel) { background:#2E3440; cursor:pointer; }
+  .rows :global(.st.mel.on) { background:#7AA2F7; }
+  .rows :global(.st.now) { outline:2px solid #fff; outline-offset:-2px; }
+
+  .pr { display:grid; grid-template-columns:56px 1fr; overflow-x:auto; }
+  .pr :global(.pk) { display:flex; flex-direction:column-reverse; }
+  .pr :global(.pk span) { height:18px; border-bottom:1px solid #0003; display:flex; align-items:center; justify-content:flex-end; padding-right:6px; font:500 9px/1 var(--f-mono); background:#E8E8E8; color:#555; }
+  .pr :global(.pk span.b) { background:#1A1A1A; color:#888; }
+  .pr :global(.grid) { display:flex; flex-direction:column-reverse; min-width:700px; }
+  .pr :global(.gr) { display:grid; grid-template-columns:repeat(16, 1fr); height:18px; }
+  .pr :global(.gc) { border-right:1px solid #2a2e35; border-bottom:1px solid #2a2e35; background:#1F2228; cursor:pointer; }
+  .pr :global(.gr.b .gc) { background:#191B20; }
+  .pr :global(.gc:nth-child(4n)) { border-right-color:#3d434d; }
+  .pr :global(.gc.on) { background:#7AA2F7; border-radius:3px; box-shadow:inset 0 0 0 1px #b4c8ff; }
+  .pr :global(.gc.now) { background-image:linear-gradient(#ffffff14,#ffffff14); }
+
+  .kb { position:relative; height:120px; display:flex; overflow-x:auto; touch-action:manipulation; }
+  .kb :global(.w) { flex:1 0 38px; height:120px; border:1px solid #222; border-radius:0 0 6px 6px; background:linear-gradient(#fff,#e9e9e9); position:relative; cursor:pointer; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px; color:#888; font:500 10px/1 var(--f-mono); }
+  .kb :global(.w.on) { background:linear-gradient(#ffd8a8,#ffb766); }
+  .kb :global(.bk) { position:absolute; top:0; width:26px; height:74px; margin-left:-13px; border-radius:0 0 4px 4px; background:linear-gradient(#333,#111); z-index:2; cursor:pointer; color:#777; font:500 9px/1 var(--f-mono); display:flex; align-items:flex-end; justify-content:center; padding-bottom:5px; }
+  .kb :global(.bk.on) { background:linear-gradient(#a85d14,#ff9a2e); }
+  .toast { position:fixed; left:50%; bottom:28px; translate:-50% 0; display:flex; gap:12px; align-items:center; padding:12px 16px; border-radius:12px; background:#23262C; border:1px solid var(--ln); box-shadow:0 18px 40px rgba(0,0,0,.5); z-index:10; font:500 13px/1.3 var(--f-body); }
+  .toast[hidden] { display:none; }
+  .toast :global(a), .toast :global(button) { color:#1b1206; background:var(--or); border:0; border-radius:6px; padding:8px 12px; font:600 12px/1 var(--f-body); cursor:pointer; }
+  .credit { margin:0; color:#596170; font:500 11px/1.4 var(--f-body); text-align:center; }
+  .mini { height:26px; min-width:26px; padding:0 6px; display:inline-grid; place-items:center; border-radius:6px; border:1px solid var(--ln); background:var(--p3); color:var(--tx); cursor:pointer; }
+  .mini.txtb { font:500 11px/1 var(--f-body); padding:0 10px; }
+  .octv { font:600 11px/1 var(--f-mono); color:var(--tx); min-width:76px; text-align:center; }
+  @media (max-width:900px){ .vol { margin-left:0; } .scope { display:none; } .hint { display:none; } }
+</style>
+
+<script>
+  import * as Tone from 'tone';
+  const root = document.querySelector<HTMLElement>('[data-bm]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const STEPS = 16;
+  type Ch = { id: string; name: string; kind: 'drum' | 'mel'; vol: number; mute: boolean };
+  const CH: Ch[] = [
+    { id: 'kick', name: 'Kick', kind: 'drum', vol: 0, mute: false },
+    { id: 'snare', name: 'Snare', kind: 'drum', vol: -3, mute: false },
+    { id: 'clap', name: 'Clap', kind: 'drum', vol: -4, mute: false },
+    { id: 'hat', name: 'Hi-hat', kind: 'drum', vol: -8, mute: false },
+    { id: 'open', name: 'Open hat', kind: 'drum', vol: -12, mute: false },
+    { id: 'tom', name: 'Tom', kind: 'drum', vol: -6, mute: false },
+    { id: 'perc', name: 'Perc', kind: 'drum', vol: -8, mute: false },
+    { id: 'piano', name: 'Keys · piano', kind: 'mel', vol: -4, mute: false },
+    { id: 'bass', name: '808 bass', kind: 'mel', vol: -2, mute: false },
+    { id: 'synth', name: 'Synth lead', kind: 'mel', vol: -10, mute: false },
+  ];
+  // patterns[p][channel] = drum: boolean[16]; mel: Set of "step:midi"
+  type Pat = Record<string, boolean[] | string[]>;
+  const blank = (): Pat => Object.fromEntries(CH.map(c => [c.id, c.kind === 'drum' ? Array(STEPS).fill(false) : []]));
+  let pats: Pat[] = [blank(), blank(), blank(), blank()];
+  let cur = 0, chain = false, playPat = 0, step = 0, selMel = 'piano', base = 48; // C3
+
+  // ---------- Sound engine ----------
+  const master = new Tone.Volume(-4);
+  const limiter = new Tone.Limiter(-1);
+  const verb = new Tone.Reverb({ decay: 2.2, wet: .18 });
+  master.chain(verb, limiter, Tone.getDestination());
+  const meter = new Tone.Waveform(256); limiter.connect(meter);
+  const rec = new Tone.Recorder(); limiter.connect(rec);
+  const chVol: Record<string, Tone.Volume> = {};
+  CH.forEach(c => { chVol[c.id] = new Tone.Volume(c.vol).connect(master); });
+  let kit: Tone.Players | null = null;
+  const loadKit = (k: string) => {
+    const p = new Tone.Players({ kick: `/sounds/kits/${k}/kick.mp3`, snare: `/sounds/kits/${k}/snare.mp3`, hat: `/sounds/kits/${k}/hihat.mp3`, tom: `/sounds/kits/${k}/tom2.mp3`, perc: `/sounds/kits/${k}/tom1.mp3` });
+    ['kick', 'snare', 'hat', 'tom', 'perc'].forEach(id => p.player(id).connect(chVol[id]));
+    kit?.dispose(); kit = p;
+  };
+  loadKit('Kit8');
+  const clap = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: .001, decay: .18, sustain: 0 } });
+  const clapF = new Tone.Filter(1400, 'bandpass'); clap.chain(clapF, chVol.clap);
+  const open = new Tone.MetalSynth({ envelope: { attack: .001, decay: .32, release: .1 }, harmonicity: 5.1, modulationIndex: 32, resonance: 5000, octaves: 1.5 }); open.connect(chVol.open); open.volume.value = -14;
+  const piano = new Tone.Sampler({ urls: Object.fromEntries(['A0','C1','Ds1','Fs1','A1','C2','Ds2','Fs2','A2','C3','Ds3','Fs3','A3','C4','Ds4','Fs4','A4','C5','Ds5','Fs5','A5','C6','Ds6','Fs6','A6','C7'].map(n => [n.replace('s', '#'), `${n}.mp3`])), baseUrl: '/sounds/piano/', release: 1 }).connect(chVol.piano);
+  const bass = new Tone.MonoSynth({ oscillator: { type: 'sine' }, envelope: { attack: .005, decay: .9, sustain: .5, release: .4 }, filterEnvelope: { attack: .001, decay: .2, sustain: .8, baseFrequency: 200, octaves: 2 } });
+  const bassDist = new Tone.Distortion(.25); bass.chain(bassDist, chVol.bass); bass.portamento = .03;
+  const synth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'fatsawtooth', count: 3, spread: 24 } as any, envelope: { attack: .01, decay: .2, sustain: .4, release: .6 } });
+  const synthF = new Tone.Filter(2600, 'lowpass'); const delay = new Tone.FeedbackDelay('8n.', .25); delay.wet.value = .2; synth.chain(synthF, delay, chVol.synth);
+  const mel: Record<string, (n: string, t?: number, d?: string) => void> = {
+    piano: (n, t, d = '8n') => piano.loaded && piano.triggerAttackRelease(n, d, t),
+    bass: (n, t, d = '8n') => bass.triggerAttackRelease(Tone.Frequency(n).transpose(-12).toNote(), d, t),
+    synth: (n, t, d = '16n') => synth.triggerAttackRelease(n, d, t),
+  };
+  const hitDrum = (id: string, t?: number) => {
+    if (id === 'clap') { clap.triggerAttackRelease('16n', t); clap.triggerAttackRelease('32n', (t ?? Tone.now()) + .012); return; }
+    if (id === 'open') { open.triggerAttackRelease('C6', '8n', t); return; }
+    const p = kit?.player(id); if (p?.loaded) p.start(t);
+  };
+
+  // ---------- Starters ----------
+  const D = (s: string) => [...s].map(c => c === 'x');
+  const M = (list: [number, string][]) => list.map(([s, n]) => `${s}:${Tone.Frequency(n).toMidi()}`);
+  const starters: Record<string, { bpm: number; swing: number; p: Partial<Record<string, boolean[] | string[]>> }> = {
+    Afrobeats: { bpm: 104, swing: 18, p: { kick: D('x..x..x...x..x..'), snare: D('....x.......x...'), clap: D('......x.......x.'), hat: D('x.xxx.xxx.xxx.xx'), perc: D('..x....x..x....x'), bass: M([[0,'A2'],[3,'A2'],[6,'C3'],[10,'G2'],[13,'E2']]), piano: M([[0,'A3'],[0,'C4'],[0,'E4'],[6,'G3'],[6,'B3'],[6,'D4'],[10,'F3'],[10,'A3'],[10,'C4']]) } },
+    Trap: { bpm: 140, swing: 0, p: { kick: D('x......x..x.....'), snare: D('........x.......'), clap: D('........x.......'), hat: D('xxxxxxxxxxxxxxxx'), open: D('.......x.......x'), bass: M([[0,'C2'],[7,'C2'],[10,'Eb2'],[14,'G1']]), synth: M([[0,'G4'],[3,'Eb4'],[6,'C4'],[8,'G4'],[11,'Ab4'],[14,'G4']]) } },
+    'Lo-fi': { bpm: 82, swing: 40, p: { kick: D('x......x..x.....'), snare: D('....x.......x...'), hat: D('x.x.x.x.x.x.x.xx'), piano: M([[0,'D3'],[0,'F3'],[0,'A3'],[0,'C4'],[8,'G3'],[8,'Bb3'],[8,'D4'],[8,'F4']]), bass: M([[0,'D2'],[6,'D2'],[8,'G2'],[14,'A2']]) } },
+    House: { bpm: 124, swing: 8, p: { kick: D('x...x...x...x...'), clap: D('....x.......x...'), hat: D('..x...x...x...x.'), open: D('..x...x...x...x.'), bass: M([[2,'F2'],[6,'F2'],[10,'Ab2'],[14,'C3']]), synth: M([[0,'F4'],[0,'Ab4'],[0,'C5'],[6,'Eb4'],[6,'G4'],[6,'Bb4']]) } },
+    Amapiano: { bpm: 112, swing: 22, p: { kick: D('x...x...x...x...'), clap: D('....x.......x...'), hat: D('..x...x...x...x.'), perc: D('x..x..x...x.x...'), tom: D('...........x..x.'), bass: M([[0,'F1'],[3,'F1'],[7,'Ab1'],[10,'C2'],[12,'Eb2']]), piano: M([[0,'F3'],[0,'Ab3'],[0,'C4'],[0,'Eb4'],[8,'Db3'],[8,'F3'],[8,'Ab3'],[8,'C4']]) } },
+    Empty: { bpm: 100, swing: 0, p: {} },
+  };
+  const applyStarter = (name: string) => {
+    const s = starters[name]; const p = blank(); Object.assign(p, s.p); pats[cur] = p;
+    $<HTMLInputElement>('[data-bpm]').value = String(s.bpm); Tone.getTransport().bpm.value = s.bpm;
+    $<HTMLInputElement>('[data-swing]').value = String(s.swing); Tone.getTransport().swing = s.swing / 100;
+    drawRack(); drawRoll();
+  };
+
+  // ---------- Channel rack ----------
+  const rows = $('[data-rows]');
+  const drawRack = () => {
+    const p = pats[cur]; rows.innerHTML = '';
+    CH.forEach(c => {
+      const r = document.createElement('div'); r.className = 'row';
+      const led = document.createElement('button'); led.className = 'led' + (c.mute ? ' off' : ''); led.title = 'Mute'; led.onclick = () => { c.mute = !c.mute; chVol[c.id].mute = c.mute; led.classList.toggle('off', c.mute); };
+      const nm = document.createElement('button'); nm.className = 'nm' + (c.kind === 'mel' ? ' mel' : '') + (c.id === selMel ? ' sel' : ''); nm.textContent = c.name;
+      nm.onclick = () => { if (c.kind === 'mel') { selMel = c.id; drawRack(); drawRoll(); drawKeys(); } else hitDrum(c.id); };
+      const v = document.createElement('input'); v.type = 'range'; v.min = '-30'; v.max = '6'; v.value = String(c.vol); v.className = 'cv'; v.title = 'Volume';
+      v.oninput = () => { c.vol = +v.value; chVol[c.id].volume.value = c.vol; };
+      const st = document.createElement('div'); st.className = 'steps';
+      for (let i = 0; i < STEPS; i++) {
+        const b = document.createElement('button'); b.dataset.i = String(i);
+        if (c.kind === 'drum') {
+          const arr = p[c.id] as boolean[];
+          b.className = 'st' + ((Math.floor(i / 4) % 2) ? ' g' : '') + (arr[i] ? ' on' : '');
+          b.onclick = () => { arr[i] = !arr[i]; b.classList.toggle('on', arr[i]); if (arr[i]) start().then(() => hitDrum(c.id)); };
+        } else {
+          const has = (p[c.id] as string[]).some(k => k.startsWith(i + ':'));
+          b.className = 'st mel' + (has ? ' on' : ''); b.title = 'Open in piano roll';
+          b.onclick = () => { selMel = c.id; drawRack(); drawRoll(); drawKeys(); root.querySelector('.roll')!.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+        }
+        st.append(b);
+      }
+      r.dataset.ch = c.id; r.append(led, nm, v, st); rows.append(r);
+    });
+  };
+
+  // ---------- Piano roll ----------
+  const pr = $('[data-pr]');
+  const NOTE = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const isB = (m: number) => [1, 3, 6, 8, 10].includes(m % 12);
+  const nn = (m: number) => NOTE[m % 12] + (Math.floor(m / 12) - 1);
+  const drawRoll = () => {
+    const list = pats[cur][selMel] as string[]; pr.innerHTML = '';
+    $('[data-rollname]').textContent = CH.find(c => c.id === selMel)!.name;
+    $('[data-octv]').textContent = `${nn(base)} to ${nn(base + 23)}`;
+    const keys = document.createElement('div'); keys.className = 'pk';
+    const grid = document.createElement('div'); grid.className = 'grid';
+    for (let m = base; m < base + 24; m++) {
+      const k = document.createElement('span'); k.className = isB(m) ? 'b' : ''; k.textContent = m % 12 === 0 ? nn(m) : ''; k.onclick = () => start().then(() => mel[selMel](nn(m)));
+      keys.append(k);
+      const row = document.createElement('div'); row.className = 'gr' + (isB(m) ? ' b' : '');
+      for (let i = 0; i < STEPS; i++) {
+        const c = document.createElement('div'); const key = `${i}:${m}`; c.className = 'gc' + (list.includes(key) ? ' on' : ''); c.dataset.i = String(i);
+        c.onclick = () => { const at = list.indexOf(key); if (at >= 0) list.splice(at, 1); else { list.push(key); start().then(() => mel[selMel](nn(m))); } c.classList.toggle('on', at < 0); drawRack(); };
+        row.append(c);
+      }
+      grid.append(row);
+    }
+    pr.append(keys, grid);
+  };
+  root.querySelectorAll<HTMLButtonElement>('[data-oct]').forEach(b => b.onclick = () => { base = Math.max(24, Math.min(72, base + 12 * +b.dataset.oct!)); drawRoll(); drawKeys(); });
+  $('[data-clearroll]').onclick = () => { (pats[cur][selMel] as string[]).length = 0; drawRoll(); drawRack(); };
+
+  // ---------- Keyboard ----------
+  const kb = $('[data-kb]');
+  const QW = ['a','w','s','e','d','f','t','g','y','h','u','j','k','o','l','p',';'];
+  const drawKeys = () => {
+    kb.innerHTML = ''; $('[data-keyname]').textContent = CH.find(c => c.id === selMel)!.name;
+    let wi = 0; const whites: HTMLElement[] = [];
+    for (let m = base; m < base + 24; m++) {
+      const el = document.createElement('div'); el.dataset.m = String(m); const q = QW[m - base];
+      if (!isB(m)) { el.className = 'w'; el.textContent = q ? q.toUpperCase() : ''; kb.append(el); whites.push(el); wi++; }
+      else { el.className = 'bk'; el.textContent = q ? q.toUpperCase() : ''; const left = whites[wi - 1]; requestAnimationFrame(() => { el.style.left = `${left.offsetLeft + left.offsetWidth}px`; }); kb.append(el); }
+      el.onpointerdown = () => { press(m); el.classList.add('on'); }; el.onpointerup = el.onpointerleave = () => el.classList.remove('on');
+    }
+  };
+  const press = (m: number) => start().then(() => mel[selMel](nn(m), undefined, '4n'));
+  addEventListener('keydown', e => {
+    if ((e.target as HTMLElement).matches('input, select, textarea') || e.repeat) return;
+    if (e.code === 'Space') { e.preventDefault(); toggle(); return; }
+    const i = QW.indexOf(e.key.toLowerCase()); if (i < 0) return;
+    const m = base + i; press(m); kb.querySelector(`[data-m="${m}"]`)?.classList.add('on');
+  });
+  addEventListener('keyup', e => { const i = QW.indexOf(e.key.toLowerCase()); if (i >= 0) kb.querySelector(`[data-m="${base + i}"]`)?.classList.remove('on'); });
+
+  // ---------- Transport ----------
+  const T = Tone.getTransport(); T.bpm.value = 104; T.swing = .12; T.swingSubdivision = '16n';
+  let started = false;
+  const start = async () => { if (!started) { await Tone.start(); started = true; } };
+  T.scheduleRepeat(time => {
+    const p = pats[playPat];
+    CH.forEach(c => {
+      if (c.mute) return;
+      if (c.kind === 'drum') { if ((p[c.id] as boolean[])[step]) hitDrum(c.id, time); }
+      else (p[c.id] as string[]).forEach(k => { const [s, m] = k.split(':').map(Number); if (s === step) mel[c.id](nn(m), time); });
+    });
+    const sNow = step, pNow = playPat;
+    Tone.getDraw().schedule(() => playhead(sNow, pNow), time);
+    step = (step + 1) % STEPS;
+    if (step === 0 && chain) { playPat = (playPat + 1) % 4; }
+  }, '16n');
+  const playhead = (s: number, p: number) => {
+    root.querySelectorAll('.now').forEach(e => e.classList.remove('now'));
+    if (p === cur) { rows.querySelectorAll(`.st[data-i="${s}"]`).forEach(e => e.classList.add('now')); pr.querySelectorAll(`.gc[data-i="${s}"]`).forEach(e => e.classList.add('now')); }
+    $('[data-pos]').textContent = `${p + 1}.${Math.floor(s / 4) + 1}`;
+    if (chain) root.querySelectorAll<HTMLElement>('[data-pat]').forEach(b => b.classList.toggle('on', +b.dataset.pat! === p));
+  };
+  const playBtn = $('[data-play]');
+  const toggle = async () => { await start(); if (T.state === 'started') stop(); else { step = 0; playPat = chain ? 0 : cur; T.start('+0.05'); playBtn.classList.add('on'); } };
+  const stop = () => { T.stop(); step = 0; playBtn.classList.remove('on'); root.querySelectorAll('.now').forEach(e => e.classList.remove('now')); $('[data-pos]').textContent = '1.1'; };
+  playBtn.onclick = toggle; $('[data-stop]').onclick = stop;
+  $<HTMLInputElement>('[data-bpm]').onchange = e => { T.bpm.value = Math.max(60, Math.min(180, +(e.target as HTMLInputElement).value)); };
+  $<HTMLInputElement>('[data-swing]').oninput = e => { T.swing = +(e.target as HTMLInputElement).value / 100; };
+  $<HTMLInputElement>('[data-master]').oninput = e => { master.volume.value = +(e.target as HTMLInputElement).value; };
+  $<HTMLSelectElement>('[data-kit]').onchange = e => loadKit((e.target as HTMLSelectElement).value);
+  $<HTMLSelectElement>('[data-preset]').onchange = e => applyStarter((e.target as HTMLSelectElement).value);
+  root.querySelectorAll<HTMLButtonElement>('[data-pat]').forEach(b => b.onclick = () => {
+    cur = +b.dataset.pat!; if (!chain) playPat = cur;
+    root.querySelectorAll('[data-pat]').forEach(x => x.classList.toggle('on', x === b)); drawRack(); drawRoll();
+  });
+  $('[data-chain]').onclick = () => { chain = !chain; $('[data-chain]').classList.toggle('on', chain); };
+
+  // ---------- Recorder: saves a WAV ----------
+  const toast = $('[data-toast]'); let recUrl = '';
+  const wav = (ab: AudioBuffer) => {
+    const ch = Math.min(2, ab.numberOfChannels), len = ab.length * ch * 2 + 44, buf = new ArrayBuffer(len), v = new DataView(buf);
+    const w = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, len - 8, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+    v.setUint32(24, ab.sampleRate, true); v.setUint32(28, ab.sampleRate * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len - 44, true);
+    const data = [...Array(ch).keys()].map(c => ab.getChannelData(c)); let o = 44;
+    for (let i = 0; i < ab.length; i++) for (let c = 0; c < ch; c++) { const s = Math.max(-1, Math.min(1, data[c][i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); o += 2; }
+    return new Blob([buf], { type: 'audio/wav' });
+  };
+  const recBtn = $('[data-rec]');
+  recBtn.onclick = async () => {
+    await start();
+    if (rec.state !== 'started') { rec.start(); recBtn.classList.add('on'); toast.hidden = false; toast.innerHTML = '<span>Recording. Play your beat or the keys, then press record again.</span>'; if (T.state !== 'started') toggle(); return; }
+    const blob = await rec.stop(); recBtn.classList.remove('on');
+    let out: Blob = blob, ext = 'webm';
+    try { const ab = await Tone.getContext().rawContext.decodeAudioData(await blob.arrayBuffer()); out = wav(ab as AudioBuffer); ext = 'wav'; } catch {}
+    if (recUrl) URL.revokeObjectURL(recUrl); recUrl = URL.createObjectURL(out);
+    toast.innerHTML = `<span>Your beat is ready.</span><a href="${recUrl}" download="my-beat.${ext}">Download ${ext.toUpperCase()}</a><button data-x>Close</button>`;
+    toast.querySelector<HTMLButtonElement>('[data-x]')!.onclick = () => { toast.hidden = true; };
+  };
+
+  // ---------- Scope ----------
+  const cv = $<HTMLCanvasElement>('[data-scope]'), g = cv.getContext('2d')!;
+  const draw = () => {
+    const d = meter.getValue() as Float32Array; g.clearRect(0, 0, cv.width, cv.height); g.strokeStyle = '#FF9A2E'; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i < d.length; i++) { const x = i / (d.length - 1) * cv.width, y = cv.height / 2 + d[i] * cv.height * .9; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke(); requestAnimationFrame(draw);
+  };
+  draw();
+
+  applyStarter('Afrobeats'); drawKeys();
+  addEventListener('resize', () => drawKeys());
+</script>
