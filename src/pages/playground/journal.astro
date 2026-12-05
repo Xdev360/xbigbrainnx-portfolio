@@ -1,8 +1,9 @@
 ---
-// Typewriter journal, full page. Pick what you are writing, then type. The line you type on
-// sits in the middle of the paper, the lamp on the type head follows every letter, and the
-// paper rolls up and curls away as you write. No limit. Download it as a PDF any time.
-// Key, space and bell sounds are cut from a real typewriter recording.
+// Typewriter, rebuilt detail for detail from the reference recording.
+// The rail sits across the middle of the screen. The type head rides it under the line you are
+// typing, with a lamp that throws a cone of warm light up the paper. When you start typing the
+// paper folds back over the roller (curved top, older lines squash away). Back puts the letter in
+// your Box. Sounds are cut from the recording: keys, the fold, the unfold, back and the bell.
 import '@fontsource/special-elite/400.css';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
@@ -15,100 +16,154 @@ const modes = [
 ---
 <Base title="Typewriter · Playground" footer={false}>
   <div class="room" data-room>
-    <div class="bar">
-      <a href="/playground" class="ib" aria-label="Back to the playground"><Icon name="arrow-left" size={18} /></a>
-      <span class="mode" data-modename>Journal</span>
-      <span class="cnt" data-cnt>0 words</span>
-      <button class="ib" data-pdf aria-label="Download as PDF"><Icon name="download" size={18} /></button>
-      <button class="ib" data-share aria-label="Copy or share"><Icon name="share" size={18} /></button>
-      <button class="ib" data-more aria-label="Options"><Icon name="ellipsis" size={18} /></button>
-      <div class="menu" data-menu hidden>
-        <button data-act="modes"><Icon name="layout-grid" size={14} /><span>Change what I'm writing</span></button>
-        <button data-act="sound"><Icon name="volume-2" size={14} /><span data-sl>Sound on</span></button>
-        <button data-act="new"><Icon name="file-plus" size={14} /><span>New page</span></button>
-      </div>
-    </div>
-
     <div class="paper" data-paper>
-      <div class="roll" data-roll>
-        <div class="txt" data-txt><span class="end" data-end></span></div>
-      </div>
-      <div class="dark" data-dark></div>
-      <div class="glow"></div>
-      <div class="head" data-head><span class="caret"></span><span class="hammer"></span></div>
+      <div class="lamp" data-lamp></div>
+      <div class="roll" data-roll><div class="txt" data-txt><span class="end" data-end></span></div></div>
     </div>
-    <div class="rail"><span class="cap l"></span><span class="cap r"></span><div class="car" data-car><i data-led></i><i></i><i></i></div></div>
+    <div class="head" data-head><span class="caret"></span><span class="t"></span></div>
+    <div class="rail"><span class="cap l"></span><span class="cap r"></span><div class="car" data-car><i></i><i></i><i></i></div></div>
 
-    <div class="pick" data-pick>
+    <div class="bar">
+      <button class="ib" data-back aria-label="Back to your box"><Icon name="arrow-left" size={20} /></button>
+      <span class="cnt" data-cnt>0 / ∞</span>
+      <button class="ib" data-share aria-label="Share or copy"><Icon name="share" size={19} /></button>
+    </div>
+
+    <button class="dots" data-more aria-label="Options"><Icon name="ellipsis" size={18} /></button>
+    <div class="menu" data-menu hidden>
+      <button data-act="pdf"><Icon name="download" size={14} /><span>Download as PDF</span></button>
+      <button data-act="modes"><Icon name="layout-grid" size={14} /><span>What I'm writing</span></button>
+      <button data-act="sound"><Icon name="volume-2" size={14} /><span data-sl>Sound on</span></button>
+      <button data-act="new"><Icon name="file-plus" size={14} /><span>New letter</span></button>
+    </div>
+
+    <section class="box" data-box hidden>
+      <div class="bh">
+        <a href="/playground" class="ib" aria-label="Back to the playground"><Icon name="arrow-left" size={20} /></a>
+        <span class="bt">BOX</span>
+        <button class="ib" data-find aria-label="Search letters"><Icon name="search" size={18} /></button>
+        <button class="ib" data-new aria-label="New letter"><Icon name="plus" size={20} /></button>
+      </div>
+      <input class="bs" data-q placeholder="Search your letters" hidden />
+      <div class="bl" data-list></div>
+    </section>
+
+    <div class="pick" data-pick hidden>
       <p class="pt">What are you writing?</p>
       <div class="opts">
         {modes.map(([k, t, d, ic]) => (
           <button class="opt" data-mode={k}><Icon name={ic} size={20} /><span class="ot">{t}</span><span class="od">{d}</span></button>
         ))}
       </div>
-      <label class="bt" data-booktitle hidden><span>Book title</span><input data-titlein maxlength="80" placeholder="Untitled" /></label>
+      <label class="btl" data-booktitle hidden><span>Book title</span><input data-titlein maxlength="80" placeholder="Untitled" /></label>
     </div>
     <textarea class="inp" data-in autocapitalize="sentences" autocomplete="off" spellcheck="false" aria-label="Type on the paper"></textarea>
   </div>
 </Base>
 
 <style>
-  .room { --tw-font:'Special Elite', 'Courier New', monospace; position:relative; height:calc(100svh - 64px); background:#1E1D1C; overflow:hidden; user-select:none; -webkit-user-select:none; }
-  .bar { position:absolute; top:0; left:0; right:0; z-index:5; height:64px; display:flex; align-items:center; gap:8px; padding:0 20px; }
-  .mode { font:400 14px/1 var(--tw-font); color:#D9D2C6; margin-left:6px; }
-  .cnt { margin-left:auto; margin-right:8px; font:400 13px/1 var(--tw-font); color:#9C958A; }
-  .ib { background:none; border:0; color:#D9D2C6; cursor:pointer; display:flex; padding:8px; border-radius:8px; }
-  .ib:hover { background:rgba(255,255,255,.06); }
-  .menu { position:absolute; right:20px; top:58px; display:flex; flex-direction:column; padding:6px; border-radius:12px; background:#2B2A28; box-shadow:0 18px 40px rgba(0,0,0,.5); }
-  .menu[hidden] { display:none; }
-  .menu button { display:flex; align-items:center; gap:10px; background:none; border:0; color:#E8E2D7; font:400 14px/1 var(--f-body); padding:11px 14px; border-radius:8px; cursor:pointer; text-align:left; }
-  .menu button:hover { background:rgba(255,255,255,.07); }
+  .room { --tw:'Special Elite', 'Courier New', monospace; --railY:50%; --lh:28px;
+          position:relative; height:calc(100svh - 64px); background:#32302E; overflow:hidden; user-select:none; -webkit-user-select:none; }
+  .room::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.35; mix-blend-mode:overlay; z-index:1;
+                 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-  /* The sheet fills the room; you type on its middle line. */
-  .paper { position:absolute; left:50%; translate:-50% 0; top:44px; bottom:52px; width:min(860px, 94vw); background:#C9C2B6; border-radius:50% 50% 0 0 / 40px 40px 0 0; overflow:hidden; cursor:text;
-           background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .15 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  .roll { position:absolute; left:0; right:0; top:0; height:calc(50% + 14px); transform:perspective(900px) rotateX(10deg); transform-origin:50% 100%;
-          -webkit-mask:linear-gradient(to bottom, transparent 0, rgba(0,0,0,.35) 10%, #000 30%); mask:linear-gradient(to bottom, transparent 0, rgba(0,0,0,.35) 10%, #000 30%); }
-  .txt { position:absolute; left:12%; right:10%; bottom:0; font:400 21px/28px var(--tw-font); color:#1C1A17; white-space:pre-wrap; word-break:break-word; }
-  .txt :global(span.c) { opacity:var(--o); text-shadow:0 0 .6px rgba(28,26,23,.55); }
-  .txt :global(.hd) { display:block; margin-bottom:18px; opacity:.85; }
-  .txt :global(.fl) { float:right; width:48px; height:24px; margin:2px -10px 0 10px; animation:grow 520ms cubic-bezier(.34,1.56,.64,1); transform-origin:50% 100%; }
+  /* top bar, like the reference: back on the left, count and share on the right */
+  .bar { position:absolute; top:0; left:0; right:0; z-index:6; height:60px; display:flex; align-items:center; gap:6px; padding:0 14px; }
+  .cnt { margin-left:auto; margin-right:4px; font:400 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing:.06em; color:#9A948A; }
+  .ib { background:none; border:0; color:#D6D0C6; cursor:pointer; display:flex; padding:8px; border-radius:10px; }
+  .ib:hover { background:rgba(255,255,255,.06); }
+
+  /* the sheet: flat and full while you read, folded back over the roller while you type */
+  .paper { position:absolute; z-index:2; left:50%; translate:-50% 0; width:min(760px, 100%); top:0; bottom:calc(100% - var(--railY));
+           background:#383634; border-radius:0; cursor:text; overflow:hidden;
+           transition:top 520ms cubic-bezier(.22,1,.36,1), width 520ms cubic-bezier(.22,1,.36,1), border-radius 520ms cubic-bezier(.22,1,.36,1), box-shadow 520ms; }
+  .paper::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:multiply;
+                   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .23 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"); }
+  .room.fold .paper { top:calc(var(--railY) * .36); width:min(732px, 96%); border-radius:44% 44% 0 0 / 70px 70px 0 0;
+                      box-shadow:inset 0 26px 30px -14px rgba(0,0,0,.6), 0 -2px 0 rgba(255,255,255,.03); }
+
+  /* lamp on the type head: a cone of warm light up the sheet, brightest at the head */
+  .lamp { position:absolute; left:var(--hx, 30%); bottom:2px; width:1400px; height:900px; translate:-50% 0; pointer-events:none; z-index:0;
+          background:radial-gradient(ellipse 560px 400px at 50% 100%, #F1E7D2 0, #E4DAC6 7%, #C6BDAD 17%, #B3AB9B 26%, #847F74 42%, #66635B 56%, rgba(78,76,69,.75) 70%, rgba(62,60,56,.3) 84%, transparent 100%);
+          -webkit-mask:conic-gradient(from -66deg at 50% 100%, transparent 0deg, rgba(0,0,0,.5) 8deg, #000 22deg, #000 110deg, rgba(0,0,0,.5) 124deg, transparent 132deg, transparent 360deg);
+          mask:conic-gradient(from -66deg at 50% 100%, transparent 0deg, rgba(0,0,0,.5) 8deg, #000 22deg, #000 110deg, rgba(0,0,0,.5) 124deg, transparent 132deg, transparent 360deg);
+          transition:left 70ms ease-out; }
+
+  .roll { position:absolute; inset:0; z-index:1; transform-origin:50% 100%; transition:transform 520ms cubic-bezier(.22,1,.36,1); }
+  .room.fold .roll { transform:perspective(780px) rotateX(24deg); }
+  .txt { position:absolute; left:20%; right:16%; bottom:20px; font:400 19px/var(--lh) var(--tw); color:#1E1C19; white-space:pre-wrap; word-break:break-word;
+         transition:transform 220ms cubic-bezier(.22,1,.36,1); }
+  .txt :global(span.c) { opacity:var(--o); text-shadow:0 0 .7px rgba(30,28,25,.6); }
+  .txt :global(.hd) { display:block; margin-bottom:var(--lh); opacity:.85; }
+  .txt :global(.fl) { float:right; width:44px; height:22px; margin:3px -54px 0 0; animation:grow 520ms cubic-bezier(.34,1.56,.64,1); transform-origin:50% 100%; }
   .end { display:inline-block; width:0; height:1em; }
   @keyframes grow { from { transform:scale(0); opacity:0; } }
 
-  .dark { position:absolute; inset:0; background:rgba(14,13,12,.62); pointer-events:none;
-          -webkit-mask:radial-gradient(ellipse 190px 240px at var(--lx, 50%) calc(50% + 40px), transparent 0, transparent 30%, rgba(0,0,0,.6) 60%, #000 82%); mask:radial-gradient(ellipse 190px 240px at var(--lx, 50%) calc(50% + 40px), transparent 0, transparent 30%, rgba(0,0,0,.6) 60%, #000 82%); }
-  .glow { position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen; background:radial-gradient(ellipse 160px 210px at var(--lx, 50%) calc(50% + 40px), rgba(255,244,214,.5), rgba(255,236,190,.1) 55%, transparent 75%); }
-  .head { position:absolute; top:calc(50% + 18px); left:var(--hx, 50%); width:30px; translate:-50% 0; transition:left 80ms ease-out; pointer-events:none; }
-  .caret { display:block; width:14px; height:2px; margin:0 auto 6px; background:#E0453A; border-radius:1px; animation:blink 1s steps(1) infinite; }
-  .hammer { display:block; width:26px; height:36px; margin:0 auto; background:linear-gradient(#1A1918,#1A1918) 50% 0/26px 6px no-repeat, linear-gradient(#141312,#141312) 50% 0/7px 100% no-repeat; transition:transform 60ms; }
-  .room.hit .hammer { transform:translateY(-6px); }
+  /* type head: an I-beam that rides the rail under the line */
+  .head { position:absolute; z-index:3; left:var(--hx, 30%); top:calc(var(--railY) - 34px); translate:-50% 0; width:28px; display:flex; flex-direction:column; align-items:center; pointer-events:none; transition:left 70ms ease-out; }
+  .caret { position:absolute; top:-12px; left:calc(50% + 6px); width:11px; height:2px; background:#D9493C; border-radius:1px; animation:blink 1.05s steps(1) infinite; }
+  .t { width:24px; height:28px; transition:transform 55ms;
+       background:linear-gradient(180deg,#45423D,#141312) 50% 0/24px 5px no-repeat, linear-gradient(90deg,#0F0E0D,#3A3734 50%,#0F0E0D) 50% 0/6px 100% no-repeat, linear-gradient(180deg,#2A2826,#0E0D0C) 50% 100%/16px 4px no-repeat;
+       filter:drop-shadow(0 -1px 0 rgba(255,246,225,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+  .room.hit .t { transform:translateY(-4px); }
   @keyframes blink { 50% { opacity:0; } }
 
-  .rail { position:absolute; left:0; right:0; bottom:22px; height:14px; background:linear-gradient(#2A2928,#0E0E0D); box-shadow:0 6px 14px rgba(0,0,0,.5); z-index:2; }
-  .cap { position:absolute; top:-4px; width:22px; height:22px; border-radius:4px; background:#121211; }
-  .cap.l { left:3%; } .cap.r { right:3%; }
-  .car { position:absolute; top:-9px; left:var(--cx, 50%); translate:-50% 0; width:124px; height:32px; border-radius:16px; background:linear-gradient(#3A3836,#262523); box-shadow:0 6px 14px rgba(0,0,0,.5); display:flex; align-items:center; gap:7px; padding-left:22px; transition:left 80ms ease-out; }
-  .car i { width:7px; height:7px; border-radius:50%; background:#3A3633; }
-  .car i:nth-child(2) { background:#F08A24; box-shadow:0 0 6px #F08A24; }
-  .car i:first-child.on { background:#3BD16F; box-shadow:0 0 8px #3BD16F; }
+  .rail { position:absolute; z-index:3; left:0; right:0; top:var(--railY); height:15px; translate:0 -2px;
+          background:linear-gradient(#25231F 0, #3B3833 18%, #121110 55%, #0A0909 100%); box-shadow:0 8px 16px rgba(0,0,0,.45); }
+  .cap { position:absolute; top:-5px; width:16px; height:25px; border-radius:3px; background:linear-gradient(90deg,#0C0B0B,#26241F,#0C0B0B); }
+  .cap.l { left:16px; } .cap.r { right:16px; }
+  .car { position:absolute; top:-8px; left:var(--hx, 30%); translate:-50% 0; width:128px; height:34px; border-radius:17px;
+         background:linear-gradient(#45423D, #2C2A27 60%, #232120); box-shadow:0 8px 16px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.1);
+         display:flex; align-items:center; gap:7px; padding-left:20px; transition:left 70ms ease-out; }
+  .car i { width:7px; height:7px; border-radius:50%; background:#2A2725; box-shadow:inset 0 1px 1px rgba(0,0,0,.6); transition:background 120ms, box-shadow 120ms; }
+  .car i:nth-child(1) { background:#3FCB6B; box-shadow:0 0 7px #3FCB6B; }
+  .car i:nth-child(2) { background:#EE8A2A; box-shadow:0 0 7px #EE8A2A; }
+  .room.typing .car i:nth-child(1) { background:#EE8A2A; box-shadow:0 0 7px #EE8A2A; }
+  .room.edge .car i:nth-child(3) { background:#E0453A; box-shadow:0 0 7px #E0453A; }
 
-  .pick { position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; background:rgba(20,19,18,.72); backdrop-filter:blur(6px); transition:opacity 300ms; }
-  .room.writing .pick { opacity:0; pointer-events:none; }
-  .pt { margin:0; font:400 24px/1.2 var(--tw-font); color:#EDE6DA; }
+  .dots { position:absolute; z-index:6; right:22px; bottom:22px; width:46px; height:46px; border-radius:50%; border:0; cursor:pointer; display:grid; place-items:center;
+          background:#A59F95; color:#F2EEE7; box-shadow:0 8px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+  .menu { position:absolute; z-index:7; right:22px; bottom:80px; display:flex; flex-direction:column; padding:6px; border-radius:14px; background:#2A2826; box-shadow:0 18px 40px rgba(0,0,0,.5); }
+  .menu[hidden] { display:none; }
+  .menu button { display:flex; align-items:center; gap:10px; background:none; border:0; color:#E8E2D7; font:500 14px/1 var(--f-body); padding:11px 14px; border-radius:9px; cursor:pointer; text-align:left; }
+  .menu button:hover { background:rgba(255,255,255,.07); }
+
+  /* Box: where letters go when you press back */
+  .box { position:absolute; inset:0; z-index:8; background:#2E2C2A; display:flex; flex-direction:column; animation:boxin 420ms cubic-bezier(.22,1,.36,1); }
+  .box[hidden] { display:none; }
+  @keyframes boxin { from { opacity:0; transform:scale(.97); } }
+  .bh { display:flex; align-items:center; gap:4px; padding:12px 14px; }
+  .bt { font:400 15px/1 var(--tw); letter-spacing:.12em; color:#E2DCD2; margin-left:6px; margin-right:auto; }
+  .bs { margin:0 20px 10px; padding:11px 14px; border-radius:10px; border:0; background:#3A3835; color:#ECE6DC; font:400 15px/1 var(--tw); }
+  .bs[hidden] { display:none; }
+  .bl { flex:1; overflow:auto; padding:0 20px 40px; width:min(760px, 100%); margin:0 auto; }
+  .bl :global(.mo) { display:flex; align-items:center; gap:10px; padding:14px 0 12px; font:400 12px/1 var(--tw); color:#D9D3C9; letter-spacing:.06em; }
+  .bl :global(.mo small) { font-size:10px; color:#8F897F; }
+  .bl :global(.le) { display:block; width:100%; text-align:left; background:none; border:0; border-top:1px solid rgba(255,255,255,.06); padding:16px 0 18px; cursor:pointer; color:#E9E3D9; }
+  .bl :global(.le:hover) { background:rgba(255,255,255,.025); }
+  .bl :global(.lm) { display:flex; justify-content:space-between; font:400 10px/1 var(--tw); color:#8F897F; margin-bottom:10px; }
+  .bl :global(.l1) { display:block; font:400 15px/1.3 var(--tw); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bl :global(.l2) { display:block; margin-top:6px; font:400 11px/1.3 var(--tw); color:#9A948A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bl :global(.em) { padding:60px 0; text-align:center; font:400 15px/1.5 var(--tw); color:#9A948A; }
+
+  .pick { position:absolute; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; background:rgba(28,27,25,.8); backdrop-filter:blur(6px); }
+  .pick[hidden] { display:none; }
+  .pt { margin:0; font:400 24px/1.2 var(--tw); color:#EDE6DA; }
   .opts { display:grid; grid-template-columns:repeat(4, 160px); gap:12px; }
-  .opt { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:18px; border-radius:14px; background:#C9C2B6; color:#1F1E1D; border:0; cursor:pointer; text-align:left; transition:transform 200ms cubic-bezier(.34,1.56,.64,1), background 150ms; }
-  .opt:hover { transform:translateY(-4px); background:#DDD6CA; }
-  .ot { font:400 18px/1 var(--tw-font); }
-  .od { font:400 13px/1.35 var(--f-body); color:#4A463F; }
-  .bt { display:flex; flex-direction:column; gap:8px; color:#D9D2C6; font:400 13px/1 var(--tw-font); }
-  .bt[hidden] { display:none; }
-  .bt input { width:320px; font:400 18px/1 var(--tw-font); padding:12px 14px; border-radius:10px; border:0; background:#C9C2B6; color:#1F1E1D; }
-  .inp { position:absolute; left:0; bottom:0; width:1px; height:1px; opacity:0; font-size:16px; border:0; padding:0; resize:none; }
+  .opt { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:18px; border-radius:14px; background:#C9C0B0; color:#1F1E1D; border:0; cursor:pointer; text-align:left; transition:transform 200ms cubic-bezier(.34,1.56,.64,1), background 150ms; }
+  .opt:hover { transform:translateY(-4px); background:#DDD4C4; }
+  .ot { font:400 18px/1 var(--tw); }
+  .od { font:500 13px/1.35 var(--f-body); color:#4A463F; }
+  .btl { display:flex; flex-direction:column; gap:8px; color:#D9D2C6; font:400 13px/1 var(--tw); }
+  .btl[hidden] { display:none; }
+  .btl input { width:320px; max-width:80vw; font:400 18px/1 var(--tw); padding:12px 14px; border-radius:10px; border:0; background:#C9C0B0; color:#1F1E1D; }
+  .inp { position:absolute; left:0; top:40%; width:1px; height:1px; opacity:0; font-size:16px; border:0; padding:0; resize:none; }
   @media (max-width:767px) {
+    .room { --lh:23px; }
     .opts { grid-template-columns:repeat(2, 150px); }
-    .txt { font-size:17px; line-height:23px; left:8%; right:7%; }
-    .bar { padding:0 10px; gap:2px; } .mode { display:none; }
+    .txt { font-size:16px; left:16%; right:14%; }
+    .car { width:96px; height:30px; padding-left:15px; gap:6px; }
+    .room.fold .paper { width:96%; border-radius:42% 42% 0 0 / 54px 54px 0 0; }
   }
 </style>
 
@@ -117,62 +172,83 @@ const modes = [
   const room = document.querySelector<HTMLElement>('[data-room]')!;
   const $ = <T extends HTMLElement>(s: string) => room.querySelector<T>(s)!;
   const inp = $<HTMLTextAreaElement>('[data-in]'), txt = $('[data-txt]'), end = $('[data-end]'), paper = $('[data-paper]');
-  const cnt = $('[data-cnt]'), led = $('[data-led]'), menu = $('[data-menu]'), sl = $('[data-sl]'), pick = $('[data-pick]'), mname = $('[data-modename]');
+  const cnt = $('[data-cnt]'), menu = $('[data-menu]'), sl = $('[data-sl]'), pick = $('[data-pick]'), box = $('[data-box]'), list = $('[data-list]'), q = $<HTMLInputElement>('[data-q]');
   const titleWrap = $('[data-booktitle]'), titleIn = $<HTMLInputElement>('[data-titlein]');
   type Mode = 'journal' | 'book' | 'log' | 'free';
+  type Letter = { id: number; mode: Mode; t: string; f: number[]; title: string; at: number };
   const NAMES: Record<Mode, string> = { journal: 'Journal', book: 'Book', log: 'Log', free: 'Free write' };
-  let mode: Mode = 'journal', title = '', soundOn = true, flowers = new Set<number>();
-  const store = (m: Mode) => `tw2-${m}`;
+  let mode: Mode = 'journal', title = '', soundOn = true, flowers = new Set<number>(), cur: Letter | null = null;
 
-  // ---------- Sound: samples cut from a real typewriter ----------
+  // ---------- letters live in the Box ----------
+  const KEY = 'tw3-box';
+  const all = (): Letter[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
+  const saveAll = (b: Letter[]) => { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch {} };
+  const persist = () => {
+    if (!cur) return; cur.t = inp.value; cur.f = [...flowers]; cur.title = title; cur.mode = mode; cur.at = Date.now();
+    const b = all().filter(l => l.id !== cur!.id); if (cur.t.trim()) b.unshift(cur); saveAll(b);
+    try { localStorage.setItem('tw3-cur', String(cur.id)); } catch {}
+  };
+
+  // ---------- sound, cut from the recording ----------
   let ac: AudioContext | null = null; const buf: Record<string, AudioBuffer> = {};
   const ctx = () => (ac ??= new (window.AudioContext || (window as any).webkitAudioContext)());
-  const names = [...Array(12).keys()].map(i => `key${i + 1}`).concat(['space', 'space2', 'bell']);
-  const load = async () => { const a = ctx(); await Promise.all(names.map(async n => { if (buf[n]) return; try { const r = await fetch(`/sounds/type/${n}.mp3`); buf[n] = await a.decodeAudioData(await r.arrayBuffer()); } catch {} })); };
-  const play = (n: string, vol = .8, rate = 1) => { if (!soundOn || !buf[n]) return; const a = ctx(), s = a.createBufferSource(), g = a.createGain(); s.buffer = buf[n]; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(a.destination); s.start(); };
-  const strike = () => play(`key${1 + Math.floor(Math.random() * 12)}`, .75 + Math.random() * .2, .96 + Math.random() * .08);
-  const space = () => play(Math.random() < .5 ? 'space' : 'space2', .6);
-  const back = () => play(`key${1 + Math.floor(Math.random() * 12)}`, .35, .8);
-  const ret = () => { play('bell', .7); };
+  const names = [...Array(12).keys()].map(i => `key${i + 1}`).concat(['fold', 'unfold', 'back', 'bell']);
+  let loading: Promise<void> | null = null;
+  const load = () => (loading ??= (async () => { const a = ctx(); await Promise.all(names.map(async n => { try { const r = await fetch(`/sounds/type/${n}.mp3`); buf[n] = await a.decodeAudioData(await r.arrayBuffer()); } catch {} })); })());
+  const play = (n: string, vol = .8, rate = 1) => { if (!soundOn || !buf[n]) return; const a = ctx(); if (a.state === 'suspended') a.resume(); const s = a.createBufferSource(), g = a.createGain(); s.buffer = buf[n]; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(a.destination); s.start(); };
+  const key = () => `key${1 + Math.floor(Math.random() * 12)}`;
+  const strike = () => play(key(), .7 + Math.random() * .25, .96 + Math.random() * .08);
+  const space = () => play(key(), .5, .82);
+  const rub = () => play(key(), .35, .74);
   const buzz = (ms: number) => { try { navigator.vibrate?.(ms); } catch {} };
 
-  // ---------- Text: incremental, so long pages stay fast ----------
-  const ink = (i: number) => (0.72 + ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * 0.28).toFixed(2);
+  // ---------- text, rendered letter by letter ----------
+  const ink = (i: number) => (0.7 + ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * 0.3).toFixed(2);
   const flowerSvg = `<svg viewBox="0 0 48 24" aria-hidden="true"><g stroke="#6E8B4E" stroke-width="1.4" stroke-linecap="round"><path d="M9 23V13"/><path d="M24 23V10"/><path d="M39 23V14"/></g><circle cx="9" cy="10" r="4.2" fill="#E79AA8"/><circle cx="24" cy="7" r="4.2" fill="#8FB6E8"/><circle cx="39" cy="11" r="4.2" fill="#F2C14E"/><g fill="#FFF3C9"><circle cx="9" cy="10" r="1.4"/><circle cx="24" cy="7" r="1.4"/><circle cx="39" cy="11" r="1.4"/></g></svg>`;
   let nodes: HTMLElement[] = [];
   const mk = (ch: string, i: number) => { const s = document.createElement('span'); s.className = 'c'; s.style.setProperty('--o', ink(i)); s.textContent = ch; return s; };
   const addFlower = (i: number) => { const f = document.createElement('span'); f.className = 'fl'; f.innerHTML = flowerSvg; f.dataset.at = String(i); nodes[i].after(f); };
   const header = () => {
     txt.querySelectorAll('.hd').forEach(h => h.remove());
-    const d = new Date(); let h = '';
+    const d = new Date(cur?.id || Date.now()); let h = '';
     if (mode === 'journal') h = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     if (mode === 'book') h = `${title || 'Untitled'}\n\nChapter one`;
     if (mode === 'log') h = `Log · ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`;
     if (h) { const e = document.createElement('span'); e.className = 'hd'; e.textContent = h; txt.prepend(e); }
   };
-  const full = () => { // rebuild from the textarea (on load or mode switch)
+  const full = () => {
     nodes.forEach(n => n.remove()); txt.querySelectorAll('.fl').forEach(f => f.remove()); nodes = [];
     const v = inp.value, frag = document.createDocumentFragment();
     for (let i = 0; i < v.length; i++) { const s = mk(v[i], i); nodes.push(s); frag.append(s); }
-    txt.insertBefore(frag, end); flowers.forEach(i => nodes[i] && addFlower(i)); header(); after();
+    txt.insertBefore(frag, end); flowers.forEach(i => nodes[i] && addFlower(i)); header(); lastH = txt.offsetHeight; after();
   };
-  const words = (v: string) => (v.trim().match(/\S+/g) || []).length;
+
+  // ---------- head, carriage, lamp and the paper roll ----------
+  let lastH = 0, rang = false;
   const after = () => {
-    const v = inp.value; cnt.textContent = `${words(v).toLocaleString()} words`;
-    // head, carriage and lamp follow the last letter
-    const pr = paper.getBoundingClientRect(), er = end.getBoundingClientRect(), x = er.left - pr.left;
-    paper.style.setProperty('--hx', `${x}px`); paper.style.setProperty('--lx', `${x}px`);
-    room.style.setProperty('--cx', `${er.left - room.getBoundingClientRect().left}px`);
-    try { localStorage.setItem(store(mode), JSON.stringify({ t: v, f: [...flowers], title })); } catch {}
+    const v = inp.value; cnt.textContent = `${v.length.toLocaleString()} / ∞`;
+    const rr = room.getBoundingClientRect(), er = end.getBoundingClientRect(), tr = txt.getBoundingClientRect();
+    room.style.setProperty('--hx', `${er.left - rr.left}px`);
+    paper.style.setProperty('--hx', `${er.left - paper.getBoundingClientRect().left}px`);
+    // near the right margin: the third light goes red and the bell rings once, like a real machine
+    const near = er.left > tr.left + tr.width * .86;
+    room.classList.toggle('edge', near);
+    if (near && !rang) { play('bell', .45); rang = true; } if (!near) rang = false;
+    // a new line rolls the paper up instead of jumping
+    const h = txt.offsetHeight;
+    if (lastH && h !== lastH) { txt.style.transition = 'none'; txt.style.transform = `translateY(${h - lastH}px)`; txt.offsetHeight; txt.style.transition = ''; txt.style.transform = ''; }
+    lastH = h;
+    persist();
   };
-  const hit = () => { room.classList.add('hit'); led.classList.add('on'); setTimeout(() => { room.classList.remove('hit'); led.classList.remove('on'); }, 80); };
+  let hitT = 0, typeT = 0;
+  const hit = () => { room.classList.add('hit', 'typing'); clearTimeout(hitT); clearTimeout(typeT); hitT = window.setTimeout(() => room.classList.remove('hit'), 70); typeT = window.setTimeout(() => room.classList.remove('typing'), 700); };
 
   let last = '';
   inp.addEventListener('input', () => {
     let v = inp.value;
     if (v.length > last.length && v.startsWith(last)) {
       let add = v.slice(last.length);
-      if (mode === 'log' && add.includes('\n')) { // every new line in a log gets the time
+      if (mode === 'log' && add.includes('\n')) {
         const t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '  ';
         add = add.replace(/\n/g, '\n' + t); v = last + add; inp.value = v;
       }
@@ -180,51 +256,88 @@ const modes = [
       for (let i = 0; i < add.length; i++) { const s = mk(add[i], start + i); nodes.push(s); frag.append(s); }
       txt.insertBefore(frag, end);
       const c = add[0];
-      if (c === '\n') { ret(); buzz(16); } else if (c === ' ') { space(); buzz(5); } else { strike(); buzz(7); }
-      // a run of '!!' grows flowers once it ends
+      if (c === '\n') { play('bell', .7); buzz(16); } else if (c === ' ') { space(); buzz(5); } else { strike(); buzz(7); }
       const lastCh = v[v.length - 1];
       if (lastCh !== '!' && v.length >= 3 && v[v.length - 2] === '!' && v[v.length - 3] === '!') { flowers.add(v.length - 2); addFlower(v.length - 2); }
       hit();
     } else if (v.length < last.length && last.startsWith(v)) {
       for (let i = last.length - 1; i >= v.length; i--) { nodes.pop()?.remove(); txt.querySelector(`.fl[data-at="${i}"]`)?.remove(); flowers.delete(i); }
-      back(); buzz(4);
+      rub(); buzz(4); hit();
     } else { flowers.clear(); full(); }
     last = v; after();
   });
   const toEnd = () => { const n = inp.value.length; inp.setSelectionRange(n, n); };
   inp.addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) e.preventDefault(); });
   inp.addEventListener('select', toEnd);
-  paper.addEventListener('click', () => { if (!room.classList.contains('writing')) return; inp.focus({ preventScroll: true }); toEnd(); load(); });
 
-  // ---------- Modes ----------
-  const open = (m: Mode) => {
-    mode = m; mname.textContent = NAMES[m]; flowers = new Set(); inp.value = ''; title = '';
-    try { const s = JSON.parse(localStorage.getItem(store(m)) || 'null'); if (s) { inp.value = s.t || ''; flowers = new Set(s.f || []); title = s.title || ''; } } catch {}
-    if (m === 'book' && titleIn.value) title = titleIn.value.trim();
-    if (m === 'log' && !inp.value) inp.value = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '  ';
-    last = inp.value; full(); room.classList.add('writing'); load();
-    try { localStorage.setItem('tw2-last', m); } catch {}
-    setTimeout(() => { inp.focus({ preventScroll: true }); toEnd(); }, 50);
+  // folding: the sheet folds back over the roller when you are about to type, and lies flat when you stop
+  const fold = (on: boolean) => {
+    if (room.classList.contains('fold') === on) return;
+    room.classList.toggle('fold', on); play(on ? 'fold' : 'unfold', .8);
+    setTimeout(after, 540);
+  };
+  inp.addEventListener('focus', () => { load().then(() => fold(true)); });
+  inp.addEventListener('blur', () => fold(false));
+  const write = () => { inp.focus({ preventScroll: true }); toEnd(); };
+  paper.addEventListener('click', write);
+  room.addEventListener('click', e => { const t = e.target as HTMLElement; if (!t.closest('[data-paper],.menu,.dots,.bar,.box,.pick') && document.activeElement === inp) inp.blur(); });
+  addEventListener('keydown', e => { if (box.hidden && pick.hidden && document.activeElement !== inp && e.key.length === 1 && !e.metaKey && !e.ctrlKey) write(); });
+
+  // ---------- open a letter ----------
+  const openLetter = (l: Letter) => {
+    cur = l; mode = l.mode; title = l.title; flowers = new Set(l.f); inp.value = l.t; last = l.t;
+    box.hidden = true; pick.hidden = true; full();
+  };
+  const fresh = (m: Mode) => {
+    const l: Letter = { id: Date.now(), mode: m, t: '', f: [], title: '', at: Date.now() };
+    if (m === 'book') l.title = titleIn.value.trim();
+    if (m === 'log') l.t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '  ';
+    openLetter(l); load(); setTimeout(write, 60);
   };
   room.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => b.addEventListener('click', () => {
     const m = b.dataset.mode as Mode;
-    if (m === 'book' && titleWrap.hidden) { titleWrap.hidden = false; titleIn.focus(); titleIn.onkeydown = e => { if (e.key === 'Enter') open('book'); }; b.querySelector('.od')!.textContent = 'Type a title, then tap again'; return; }
-    open(m);
+    if (m === 'book' && titleWrap.hidden) { titleWrap.hidden = false; titleIn.focus(); titleIn.onkeydown = e => { if (e.key === 'Enter') fresh('book'); }; b.querySelector('.od')!.textContent = 'Type a title, then tap again'; return; }
+    titleWrap.hidden = true; fresh(m);
   }));
 
-  // ---------- PDF ----------
+  // ---------- the Box ----------
+  const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  const renderBox = () => {
+    const term = q.value.trim().toLowerCase();
+    const b = all().filter(l => !term || l.t.toLowerCase().includes(term) || l.title.toLowerCase().includes(term));
+    if (!b.length) { list.innerHTML = `<p class="em">${term ? 'Nothing matches that.' : 'No letters yet.<br>Tap + and start typing.'}</p>`; return; }
+    const groups = new Map<string, Letter[]>();
+    for (const l of b) { const k = new Date(l.id).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }).toUpperCase(); (groups.get(k) || groups.set(k, []).get(k)!).push(l); }
+    const total = all().length; let n = total, html = '';
+    for (const [k, ls] of groups) {
+      html += `<div class="mo">${k} <small>${ls.length} letter${ls.length > 1 ? 's' : ''}</small></div>`;
+      for (const l of ls) {
+        const lines = l.t.split('\n').map(s => s.trim()).filter(Boolean);
+        const num = String(total - all().findIndex(x => x.id === l.id)).padStart(3, '0');
+        html += `<button class="le" data-id="${l.id}"><span class="lm"><span>${num}</span><span>${new Date(l.id).getDate()}</span></span><span class="l1">${esc(l.title || lines[0] || '')}</span>${lines[1] || l.title ? `<span class="l2">${esc(l.title ? lines[0] || '' : lines.slice(1).join(' '))}</span>` : ''}</button>`;
+        n--;
+      }
+    }
+    list.innerHTML = html;
+  };
+  const showBox = () => { persist(); inp.blur(); renderBox(); box.hidden = false; play('back', .8); };
+  $('[data-back]').addEventListener('click', showBox);
+  list.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('.le'); if (!b) return; const l = all().find(x => x.id === +b.dataset.id!); if (l) { openLetter(l); load(); } });
+  $('[data-new]').addEventListener('click', () => { pick.hidden = false; });
+  $('[data-find]').addEventListener('click', () => { q.hidden = !q.hidden; if (!q.hidden) q.focus(); else { q.value = ''; renderBox(); } });
+  q.addEventListener('input', renderBox);
+
+  // ---------- PDF and menu ----------
   const pdf = () => {
     const doc = new jsPDF({ unit: 'pt', format: 'a4' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 64;
     doc.setFont('courier', 'normal');
-    const hd = txt.querySelector('.hd')?.textContent || '';
-    let y = M;
+    const hd = txt.querySelector('.hd')?.textContent || ''; let y = M;
     if (hd) { doc.setFontSize(14); for (const l of doc.splitTextToSize(hd, W - M * 2)) { doc.text(l, M, y); y += 20; } y += 16; }
     doc.setFontSize(12);
     for (const l of doc.splitTextToSize(inp.value || ' ', W - M * 2)) { if (y > H - M) { doc.addPage(); y = M; } doc.text(l, M, y); y += 18; }
     const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(9); doc.text(`${i} / ${n}`, W - M, H - 32, { align: 'right' }); }
     doc.save(`${(mode === 'book' && title) ? title : NAMES[mode]} ${new Date().toISOString().slice(0, 10)}.pdf`);
   };
-  $('[data-pdf]').addEventListener('click', pdf);
   $('[data-share]').addEventListener('click', async () => {
     const t = inp.value.trim(); if (!t) return;
     try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); cnt.textContent = 'Copied'; setTimeout(after, 1200); } } catch {}
@@ -232,12 +345,16 @@ const modes = [
   $('[data-more]').addEventListener('click', () => { menu.hidden = !menu.hidden; });
   menu.addEventListener('click', e => {
     const a = (e.target as HTMLElement).closest('button')?.dataset.act;
+    if (a === 'pdf') pdf();
     if (a === 'sound') { soundOn = !soundOn; sl.textContent = soundOn ? 'Sound on' : 'Sound off'; }
-    if (a === 'new') { inp.value = mode === 'log' ? new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '  ' : ''; last = inp.value; flowers.clear(); full(); ret(); inp.focus(); }
-    if (a === 'modes') { room.classList.remove('writing'); titleWrap.hidden = true; }
+    if (a === 'new' || a === 'modes') { persist(); pick.hidden = false; }
     menu.hidden = true;
   });
   addEventListener('resize', after);
   document.fonts?.ready.then(after);
-  try { const m = localStorage.getItem('tw2-last') as Mode | null; if (m && NAMES[m]) mname.textContent = NAMES[m]; } catch {}
+
+  // start where you left off, or on a fresh journal page
+  const b0 = all(); let id0 = 0; try { id0 = +(localStorage.getItem('tw3-cur') || 0); } catch {}
+  const l0 = b0.find(l => l.id === id0) || b0[0];
+  if (l0) openLetter(l0); else { cur = { id: Date.now(), mode: 'journal', t: '', f: [], title: '', at: Date.now() }; full(); }
 </script>
