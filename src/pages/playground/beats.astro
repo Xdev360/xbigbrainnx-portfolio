@@ -269,12 +269,12 @@ import Icon from '../../components/Icon.astro';
   .ov-start { background:var(--bg); backdrop-filter:none; place-items:start center; overflow:auto; }
   .start { width:min(1200px, 100%); padding:56px 40px; } .greet { color:var(--muted); font-size:14px; margin:0 0 6px; } .start h1 { font-size:36px; font-weight:600; letter-spacing:-.01em; margin:0; }
   .lead { color:var(--muted); font-size:15px; margin:10px 0 28px; }
-  .starters { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+  .starters { display:grid; grid-template-columns:repeat(5, 1fr); gap:14px; }
   .starter { text-align:left; padding:12px; border-radius:20px; background:rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.08) !important; display:flex; flex-direction:column; gap:6px; transition:transform 200ms var(--ease), border-color 160ms; }
   .starter:hover { transform:translateY(-4px); border-color:color-mix(in srgb, var(--c) 45%, transparent) !important; } .starter.first { background:rgba(255,255,255,.07) !important; border-color:rgba(255,255,255,.18) !important; }
-  .starter .art { position:relative; height:172px; border-radius:14px; overflow:hidden; background:color-mix(in srgb, var(--c) 10%, transparent); display:grid; place-items:center; margin-bottom:10px; }
+  .starter .art { position:relative; height:150px; border-radius:14px; overflow:hidden; background:color-mix(in srgb, var(--c) 10%, transparent); display:grid; place-items:center; margin-bottom:10px; }
   .starter .art::before { content:''; position:absolute; width:240px; height:240px; border-radius:50%; background:var(--c); opacity:.35; filter:blur(70px); top:30px; }
-  .starter .art img { position:relative; width:150px; height:150px; object-fit:contain; } .tag { position:absolute; left:12px; top:12px; padding:5px 10px; border-radius:12px; background:rgba(0,0,0,.45); font:500 10px var(--mono); }
+  .starter .art img { position:relative; width:128px; height:128px; object-fit:contain; } .tag { position:absolute; left:12px; top:12px; padding:5px 10px; border-radius:12px; background:rgba(0,0,0,.45); font:500 10px var(--mono); }
   .starter > b { font-size:17px; font-weight:600; padding:0 8px; } .mono { font:500 12px var(--mono); color:var(--muted); padding:0 8px; }
   .uses { display:flex; gap:6px; flex-wrap:wrap; padding:2px 8px 6px; } .uses span { display:flex; align-items:center; gap:5px; padding:4px 8px; border-radius:11px; font-size:10px; background:color-mix(in srgb, var(--c) 14%, transparent); } .uses i { width:6px; height:6px; border-radius:50%; background:var(--c); }
   .starter .btn { margin-top:auto; }

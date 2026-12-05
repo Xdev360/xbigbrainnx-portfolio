@@ -52,7 +52,22 @@ function build(name: string, bpm: number, key: string, parts: { inst: InstId; pa
   return p;
 }
 
+const FIRE_DRUMS = () => pattern('drums', 'Fire gun', 2, [
+  ...steps(0, 'x.....x...x..... x.....x.....x.o.'),
+  ...steps(2, '............x... ............x...'),
+  ...steps(5, '.....o.x..x...x. .....o.x..x...x.'),
+  ...steps(3, 'o.x.o.x.o.xxo.x. o.x.o.x.o.xxo.xo'),
+  ...steps(4, '..............x. ..............x.'),
+]);
+const FIRE_BASS = () => pattern('b808', 'Fire gun 808', 2, [{ t: 0, n: midi('D1'), d: 6, v: 0.95 }, { t: 10, n: midi('D1'), d: 4, v: 0.8 }, { t: 14, n: midi('F1'), d: 2, v: 0.75 }, { t: 16, n: midi('A#0'), d: 6, v: 0.95 }, { t: 26, n: midi('A#0'), d: 3, v: 0.8 }, { t: 29, n: midi('A0'), d: 3, v: 0.85 }]);
+const FIRE_SHEK = () => pattern('shek', 'Fire gun shekere', 1, steps(0, 'x.ox.oxox.ox.oxo'));
+
 export const STARTERS: Record<string, { name: string; bpm: number; key: string; uses: InstId[]; make: () => Project }> = {
+  fire: { name: 'Fire gun', bpm: 120, key: 'D min', uses: ['drums', 'b808', 'shek'], make: () => build('Fire gun', 120, 'D min', [
+    { inst: 'drums', pat: FIRE_DRUMS(), clips: [[0, 8]] },
+    { inst: 'shek', pat: FIRE_SHEK(), clips: [[2, 6]] },
+    { inst: 'b808', pat: FIRE_BASS(), clips: [[2, 6]] },
+  ]) },
   afro: { name: 'Afrobeats bounce', bpm: 104, key: 'A min', uses: ['drums', 'keys', 'b808', 'shek', 'gtr'], make: () => build('Afro night', 104, 'A min', [
     { inst: 'drums', pat: pattern('drums', 'Afro groove', 1, [...steps(0, 'x......x..x.....'), ...steps(2, '....x.......x...'), ...steps(3, 'x.o.x.o.x.o.x.o.'), ...steps(5, '...x..x....x..x.')]), clips: [[0, 8]] },
     { inst: 'shek', pat: pattern('shek', 'Shekere loop', 1, [...steps(0, 'x.ox.oxox.ox.oxo')]), clips: [[2, 6]] },
@@ -81,6 +96,8 @@ export const STARTERS: Record<string, { name: string; bpm: number; key: string; 
 };
 
 export const BUILTIN_PRESETS: Preset[] = [
+  { id: 'bpfire', name: 'Fire gun', inst: 'drums', made: 0, builtin: true, pattern: FIRE_DRUMS() },
+  { id: 'bpfire808', name: 'Fire gun 808', inst: 'b808', made: 0, builtin: true, pattern: FIRE_BASS() },
   { id: 'bp1', name: 'Afro kick pattern', inst: 'drums', made: 0, builtin: true, pattern: pattern('drums', 'Afro kick pattern', 1, [...steps(0, 'x......x..x.....'), ...steps(2, '....x.......x...'), ...steps(3, 'x.o.x.o.x.o.x.o.'), ...steps(5, '...x..x....x..x.')]) },
   { id: 'bp2', name: 'Bounce bass', inst: 'b808', made: 0, builtin: true, pattern: pattern('b808', 'Bounce bass', 1, [{ t: 0, n: midi('A1'), d: 3, v: 0.9 }, { t: 3, n: midi('A1'), d: 2, v: 0.7 }, { t: 6, n: midi('C2'), d: 3, v: 0.85 }, { t: 10, n: midi('G1'), d: 4, v: 0.9 }]) },
   { id: 'bp3', name: 'Log drum roll', inst: 'log', made: 0, builtin: true, pattern: pattern('log', 'Log drum roll', 1, [[0, 'F2'], [3, 'F2'], [6, 'C3'], [10, 'D#2'], [13, 'F2']].map(([t, n]) => ({ t: t as number, n: midi(n as string), d: 2, v: 0.9 }))) },
