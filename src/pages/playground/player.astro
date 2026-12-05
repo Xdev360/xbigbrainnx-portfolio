@@ -8,30 +8,37 @@ import Icon from '../../components/Icon.astro';
 <Base title="Music player · Playground" footer={false}>
   <div class="mp" data-mp data-v="0">
     <a href="/playground" class="back" aria-label="Back to the playground"><Icon name="arrow-left" size={18} /></a>
-    <div class="dev">
-      <div class="body">
-        <div class="win">
-          <span class="dots"><i></i><i></i><i></i></span>
-          <div class="scr">
-            <span class="tl" data-left>-2:30</span>
-            <p class="ti" data-title>Lagos Rain</p>
-            <p class="ar" data-artist>Big Brain</p>
-            <span class="eq" data-eq>{[...Array(12).keys()].map(() => <i></i>)}</span>
-            <span class="tr" data-time>0:00</span>
-            <div class="disc" data-disc>
-              <div class="vin">
-                <div class="lab"><span class="lt" data-lab>BIG BRAIN RECORDS</span><span class="ls">SIDE A · 33⅓</span><span class="hole"></span></div>
-              </div>
-            </div>
-          </div>
+    <div class="stage">
+      <img class="shell" src="/play/player/shell.webp" alt="" width="1203" height="1251" draggable="false" />
+      <div class="scr">
+        <div class="disc" data-disc>
+          <svg viewBox="0 0 400 400" aria-hidden="true">
+            <defs>
+              <radialGradient id="dg" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#F7F4EE"/><stop offset=".7" stop-color="#E9E4DA"/><stop offset="1" stop-color="#D5CEC2"/></radialGradient>
+              <path id="ring" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0"/>
+            </defs>
+            <circle cx="200" cy="200" r="199" fill="url(#dg)"/>
+            <circle cx="200" cy="200" r="199" fill="none" stroke="#0002" stroke-width="2"/>
+            <path class="ink" d="M200 52c58 0 96 38 96 84 0 44-36 70-74 70-28 0-46-18-46-40 0-30 30-40 30-64 0-22-26-34-60-28 14-14 32-22 54-22z" />
+            <path class="ink" d="M86 262c34 48 96 74 160 58-30 26-74 38-116 24-30-10-46-46-44-82z" opacity=".85"/>
+            <text class="rim"><textPath href="#ring" startOffset="2%">BIG BRAIN RECORDS · SIDE A · MADE IN LAGOS · PLAY IT LOUD · BIG BRAIN RECORDS · SIDE A ·</textPath></text>
+            <text x="200" y="272" text-anchor="middle" class="lbl" data-lab>BIG BRAIN RECORDS</text>
+            <text x="200" y="290" text-anchor="middle" class="lbs">33⅓ RPM · STEREO</text>
+            <circle cx="200" cy="200" r="30" fill="#CFC8BB"/><circle cx="200" cy="200" r="30" fill="none" stroke="#0001" stroke-width="6"/>
+            <circle cx="200" cy="200" r="14" fill="#1A1515"/>
+          </svg>
         </div>
-        <span class="sig">Big Brain</span>
-        <div class="ctr">
-          <button class="rb sm" data-prev aria-label="Previous"><Icon name="skip-back" size={22} /></button>
-          <button class="rb lg" data-play aria-label="Play"><span data-pi><Icon name="play" size={34} /></span><span data-pa hidden><Icon name="pause" size={34} /></span></button>
-          <button class="rb sm" data-next aria-label="Next"><Icon name="skip-forward" size={22} /></button>
-        </div>
+        <span class="shine"></span>
       </div>
+      <p class="ti" data-title>Lagos Rain</p>
+      <p class="ar" data-artist>Big Brain</p>
+      <span class="eq" data-eq>{[...Array(12).keys()].map(() => <i></i>)}</span>
+      <span class="tl" data-left>-2:30</span>
+      <span class="tr" data-time>0:00</span>
+      <span class="sig">bigbrain</span>
+      <button class="hit prev" data-prev aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM19 5.6v12.8a.8.8 0 0 1-1.2.7L9.4 12.7a.8.8 0 0 1 0-1.4l8.4-6.4a.8.8 0 0 1 1.2.7z"/></svg></button>
+      <button class="hit play" data-play aria-label="Play"><svg data-pi viewBox="0 0 24 24"><path d="M7 4.8v14.4a.9.9 0 0 0 1.4.8l11.2-7.2a.9.9 0 0 0 0-1.6L8.4 4a.9.9 0 0 0-1.4.8z"/></svg><svg data-pa viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg></button>
+      <button class="hit next" data-next aria-label="Next"><svg viewBox="0 0 24 24"><path d="M18 5h-2.4v14H18zM5 5.6v12.8a.8.8 0 0 0 1.2.7l8.4-6.4a.8.8 0 0 0 0-1.4L6.2 4.9A.8.8 0 0 0 5 5.6z"/></svg></button>
     </div>
     <div class="sw">
       {[0, 1, 2].map(i => <button class:list={['swc', `s${i}`, { on: i === 0 }]} data-sw={i} aria-label={`Colourway ${i + 1}`}></button>)}
@@ -40,49 +47,54 @@ import Icon from '../../components/Icon.astro';
 </Base>
 
 <style>
-  .mp { --bg:#5E1418; --lea:#7A1E22; --lea2:#4E0F12; --rim:#9B1C24; --scr:#2A2224; --tx:#EBD9D6; --lab:#F2EEE6; --labi:#7A1E22;
-        position:relative; min-height:calc(100svh - 64px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:40px 16px;
-        background:var(--bg); transition:background 700ms ease; overflow:hidden; }
-  .mp::before { content:''; position:absolute; inset:0; opacity:.5; mix-blend-mode:multiply;
-                background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  .mp[data-v="1"] { --bg:#26331F; --lea:#3E5230; --lea2:#22301A; --rim:#557040; --scr:#1F2620; --tx:#DDE7D2; --lab:#EFE9D8; --labi:#3E5230; }
-  .mp[data-v="2"] { --bg:#16233A; --lea:#25395C; --lea2:#132036; --rim:#34507F; --scr:#1A2030; --tx:#D6DFEE; --lab:#F0ECE4; --labi:#25395C; }
-  .back { position:absolute; top:18px; left:18px; color:var(--tx); display:flex; padding:8px; border-radius:10px; z-index:2; } .back:hover { background:rgba(255,255,255,.08); }
+  @import '@fontsource/inter/500.css';
+  @import '@fontsource/inter/600.css';
+  @import '@fontsource/intel-one-mono/400.css';
+  /* Every number below is a pixel from the 2005 x 2085 Figma frame, turned into cqw so it scales as one piece. */
+  .mp { --hue:0deg; position:relative; min-height:calc(100svh - 64px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px 12px;
+        background:#86302f; transition:background 700ms ease, filter 700ms; overflow:hidden; }
+  .mp::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:.75; mix-blend-mode:multiply; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size:180px; }
+  .mp[data-v="1"] { --hue:95deg; background:#3a4f2a; }
+  .mp[data-v="2"] { --hue:205deg; background:#244063; }
+  .back { position:absolute; top:18px; left:18px; color:#f1e4e2; display:flex; padding:8px; border-radius:10px; z-index:3; } .back:hover { background:rgba(255,255,255,.08); }
+  .stage { position:relative; z-index:1; width:min(640px, 96vw, calc((100svh - 150px) * 2005 / 2085)); aspect-ratio:2005 / 2085; container-type:inline-size; }
+  .shell { position:absolute; inset:0; width:100%; height:100%; user-select:none; pointer-events:none; filter:hue-rotate(var(--hue));
+          -webkit-mask-image:radial-gradient(closest-side, #000 92%, transparent 100%); mask-image:radial-gradient(closest-side, #000 92%, transparent 100%); transition:filter 700ms; }
+  .scr { position:absolute; left:17.955cqw; top:20.648cqw; width:63.99cqw; height:28.678cqw; border-radius:999px; overflow:hidden; }
+  .shine { position:absolute; inset:0; border-radius:inherit; pointer-events:none; box-shadow:inset 0 0.6cqw 1.6cqw rgba(0,0,0,.55), inset 0 -0.2cqw 0.4cqw rgba(255,255,255,.05); }
+  /* disc: 1258px, centre at 1586,700 in the frame, so 1226,286 inside the screen */
+  .disc { position:absolute; width:62.743cqw; aspect-ratio:1; left:calc(61.147cqw - 31.372cqw); top:calc(14.264cqw - 31.372cqw);
+          transition:left 900ms cubic-bezier(.22,1,.36,1); filter:drop-shadow(-1cqw 0 1.6cqw rgba(0,0,0,.55)); }
 
-  .dev { position:relative; width:min(520px, 92vw); aspect-ratio:1 / 1.03; }
-  .body { position:absolute; inset:0; border-radius:22%; background:radial-gradient(120% 90% at 30% 10%, var(--lea), var(--lea2)); box-shadow:0 40px 80px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.12), inset 0 -10px 30px rgba(0,0,0,.35); transition:background 700ms; }
-  .body::before { content:''; position:absolute; inset:14px; border-radius:20%; border:1.5px dashed rgba(255,255,255,.16); pointer-events:none; }
-  .body::after { content:''; position:absolute; inset:0; border-radius:inherit; opacity:.35; mix-blend-mode:overlay; pointer-events:none;
-                 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='turbulence' baseFrequency='.09' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E"); }
-  .win { position:absolute; left:8%; right:8%; top:7%; height:43%; border-radius:999px; background:linear-gradient(var(--rim), color-mix(in srgb, var(--rim) 70%, #000)); box-shadow:inset 0 3px 6px rgba(0,0,0,.4), 0 2px 0 rgba(255,255,255,.08); padding:4.5% 4.5%; transition:background 700ms; }
-  .dots { position:absolute; top:-3%; left:50%; translate:-50% 0; display:flex; gap:7px; padding:8px 14px 10px; background:var(--rim); border-radius:0 0 14px 14px; transition:background 700ms; }
-  .dots i { width:8px; height:8px; border-radius:50%; background:#1a0d0e; }
-  .scr { position:relative; width:100%; height:100%; border-radius:999px; overflow:hidden; background:var(--scr); box-shadow:inset 0 0 0 2px rgba(0,0,0,.35), inset 0 10px 30px rgba(0,0,0,.6); transition:background 700ms; }
-  .ti { position:absolute; left:11%; top:30%; margin:0; font:600 clamp(20px, 5.4vw, 34px)/1 var(--f-body); color:var(--tx); letter-spacing:-.01em; z-index:2; }
-  .ar { position:absolute; left:11%; top:51%; margin:0; font:500 clamp(11px, 2.4vw, 15px)/1 var(--f-mono); color:color-mix(in srgb, var(--tx) 80%, transparent); z-index:2; }
-  .tl, .tr { position:absolute; font:500 clamp(10px, 2.2vw, 14px)/1 var(--f-mono); color:color-mix(in srgb, var(--tx) 45%, transparent); z-index:2; }
-  .tl { left:38%; top:12%; } .tr { left:38%; bottom:12%; }
-  .eq { position:absolute; left:11%; top:70%; display:flex; gap:3px; align-items:center; height:16px; z-index:2; }
-  .eq i { width:3px; height:var(--h, 9px); border-radius:2px; background:var(--tx); opacity:.85; transition:height 80ms; }
-  .disc { position:absolute; top:-8%; height:116%; aspect-ratio:1; left:62%; transition:left 900ms cubic-bezier(.22,1,.36,1); z-index:1; }
-  .mp.on .disc { left:50%; }
-  .vin { width:100%; height:100%; border-radius:50%; background:repeating-radial-gradient(circle at 50% 50%, #151313 0 2px, #1d1a1a 2px 4px); box-shadow:0 0 0 2px #0008, -10px 0 30px rgba(0,0,0,.5); display:grid; place-items:center; animation:spin 3.2s linear infinite; animation-play-state:paused; }
-  .mp.on .vin { animation-play-state:running; }
-  .lab { position:relative; width:46%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, var(--lab) 0 60%, color-mix(in srgb, var(--lab) 80%, var(--labi)) 61% 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--labi); transition:background 700ms; }
-  .lt { font:600 clamp(6px, 1.3vw, 9px)/1 var(--f-mono); letter-spacing:.12em; }
-  .ls { font:500 clamp(5px, 1.1vw, 7px)/1 var(--f-mono); letter-spacing:.1em; opacity:.7; }
-  .hole { position:absolute; width:9%; aspect-ratio:1; border-radius:50%; background:#111; top:50%; left:50%; translate:-50% -50%; }
+  .disc svg { width:100%; height:100%; display:block; animation:spin 4s linear infinite; animation-play-state:paused; }
+  .mp.on .disc svg { animation-play-state:running; }
+  .ink { fill:#1d1818; }
+  .rim { font:600 10.5px 'Inter', sans-serif; letter-spacing:.14em; fill:#3b3333; }
+  .lbl { font:600 11px 'Inter', sans-serif; letter-spacing:.16em; fill:#5a1216; transition:fill 700ms; }
+  .mp[data-v="1"] .lbl { fill:#2f4423; } .mp[data-v="2"] .lbl { fill:#24406b; }
+  .lbs { font:400 8px 'Intel One Mono', monospace; letter-spacing:.12em; fill:#6b6262; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  .sig { position:absolute; left:50%; top:56%; translate:-50% 0; font:italic 500 16px/1 var(--f-body); color:rgba(255,255,255,.14); letter-spacing:.06em; }
-
-  .ctr { position:absolute; left:50%; bottom:13%; translate:-50% 0; display:flex; align-items:center; gap:4%; width:76%; justify-content:center; padding:3% 5%; border-radius:999px; background:rgba(0,0,0,.14); box-shadow:inset 0 3px 8px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.08); }
-  .rb { border-radius:50%; border:0; cursor:pointer; color:#E9E3E2; display:grid; place-items:center;
-        background:radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--lea) 60%, #fff 10%), var(--lea2) 70%); box-shadow:0 8px 16px rgba(0,0,0,.45), inset 0 2px 1px rgba(255,255,255,.25), inset 0 -6px 12px rgba(0,0,0,.4), 0 0 0 6px color-mix(in srgb, var(--lea2) 80%, #000); transition:transform 120ms, box-shadow 120ms, background 700ms; }
-  .rb:active, .rb.pr { transform:translateY(3px) scale(.97); box-shadow:0 3px 6px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.2), inset 0 -3px 8px rgba(0,0,0,.4), 0 0 0 6px color-mix(in srgb, var(--lea2) 80%, #000); }
-  .rb.sm { width:22%; aspect-ratio:1; } .rb.lg { width:30%; aspect-ratio:1; }
-  .rb :global(svg) { filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+  .ti, .ar, .tl, .tr, .eq, .sig { position:absolute; margin:0; z-index:2; pointer-events:none; }
+  .ti { left:23.342cqw; top:28.229cqw; font:600 3.89cqw/1.2 'Inter', sans-serif; letter-spacing:-.01em; white-space:nowrap;
+        background:linear-gradient(#F2EEEE, #BDB5B5); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .ar { left:23.342cqw; top:33.367cqw; font:400 1.796cqw/1.2 'Intel One Mono', monospace; color:#D9D2D2; white-space:nowrap; }
+  .eq { left:24.6cqw; top:40.4cqw; display:flex; gap:0.42cqw; align-items:center; height:1.6cqw; }
+  .eq i { width:0.42cqw; height:var(--h, 0.9cqw); border-radius:0.3cqw; background:#E8E2E2; transition:height 80ms; }
+  .tl, .tr { font:500 1.945cqw/1.2 'Inter', sans-serif; font-variant-numeric:tabular-nums;
+             background:linear-gradient(#5D5455, #352F2F); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tl { left:41.5cqw; top:23.34cqw; } .tr { left:41.95cqw; top:44.29cqw; }
+  .sig { left:45.29cqw; top:57.06cqw; width:9.38cqw; text-align:center; font:italic 500 2.2cqw/2 'Inter', sans-serif; color:rgba(0,0,0,.28); text-shadow:0 0.08cqw 0 rgba(255,255,255,.1); }
+  /* buttons: prev 458,1286 311; play 796,1286 414; next 1238,1286 311 */
+  .hit { position:absolute; border:0; padding:0; border-radius:50%; background:transparent; cursor:pointer; display:grid; place-items:center; z-index:2; transition:transform 110ms, backdrop-filter 110ms; -webkit-tap-highlight-color:transparent; }
+  .hit:active, .hit.pr { transform:scale(.965); backdrop-filter:brightness(.82); -webkit-backdrop-filter:brightness(.82); }
+  .hit:focus-visible { outline:2px solid rgba(255,255,255,.5); outline-offset:-1cqw; }
+  .hit svg { fill:#CDCDCD; filter:drop-shadow(0 0.15cqw 0.1cqw rgba(0,0,0,.55)); }
+  .prev { left:24.04cqw; top:65.34cqw; width:13.17cqw; aspect-ratio:1; } .prev svg { width:4.4cqw; }
+  .play { left:41.247cqw; top:65.69cqw; width:17.556cqw; aspect-ratio:1; } .play svg { width:6.6cqw; margin-left:0.5cqw; } .play svg[data-pa] { margin-left:0; }
+  .next { left:62.94cqw; top:65.34cqw; width:13.17cqw; aspect-ratio:1; } .next svg { width:4.4cqw; }
+  .play svg[data-pa], .mp.on .play svg[data-pi] { display:none; } .mp.on .play svg[data-pa] { display:block; }
   .sw { display:flex; gap:12px; z-index:2; }
-  .swc { width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.25); cursor:pointer; transition:transform 200ms; }
+  .swc { width:28px; height:28px; border-radius:50%; border:2px solid rgba(255,255,255,.25); cursor:pointer; transition:transform 200ms; }
   .swc.on { border-color:#fff; transform:scale(1.12); }
   .s0 { background:#7A1E22; } .s1 { background:#3E5230; } .s2 { background:#25395C; }
 </style>
@@ -132,7 +144,7 @@ import Icon from '../../components/Icon.astro';
     const s = songs[v], el = playing ? acc + (Tone.now() - t0) : acc, e = el % s.dur;
     $('[data-time]').textContent = fmt(e); $('[data-left]').textContent = '-' + fmt(s.dur - e);
     const f = fft.getValue() as Float32Array;
-    mp.querySelectorAll<HTMLElement>('[data-eq] i').forEach((b, i) => { const db = playing ? f[i + 2] : -100; b.style.setProperty('--h', `${Math.max(3, Math.min(16, (db + 90) / 4))}px`); });
+    mp.querySelectorAll<HTMLElement>('[data-eq] i').forEach((b, i) => { const db = playing ? f[i + 2] : -100; b.style.setProperty('--h', `${playing ? Math.max(0.5, Math.min(1.7, (db + 90) / 38)) : 1.35}cqw`); });
     requestAnimationFrame(tick);
   };
   const setV = (n: number) => {
@@ -146,7 +158,7 @@ import Icon from '../../components/Icon.astro';
     if (!seq) build();
     playing = !playing;
     if (playing) { t0 = Tone.now(); T.start(); crackle.start(); } else { acc += Tone.now() - t0; T.pause(); crackle.stop(); }
-    mp.classList.toggle('on', playing); $('[data-pi]').hidden = playing; $('[data-pa]').hidden = !playing;
+    mp.classList.toggle('on', playing); 
     try { navigator.vibrate?.(10); } catch {}
   };
   $('[data-play]').addEventListener('click', play);
