@@ -1,0 +1,22 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Icon from '../components/Icon.astro';
+import Brainz from '../components/Brainz.astro';
+---
+<Shell title="Page not found · Ibraheem Oladele" hint="Looking for something? Ask me.">
+  <div class="nf">
+    <Brainz size={120} class="bz" />
+    <span class="mono">404 · Page not found</span>
+    <h1>This page wandered off.</h1>
+    <p class="muted">The link may be old, or I moved the page. Brainz can find it for you.</p>
+    <div class="row"><a class="btn dark" href="/"><Icon name="home" size={18} />Go home</a><a class="btn" href="/work">See the work <Icon name="arrow" size={16} /></a></div>
+  </div>
+</Shell>
+<style>
+  .nf{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding-top:110px}
+  .nf h1{margin:0;font-size:48px;letter-spacing:-.03em;font-weight:600}
+  .nf p{margin:0;font-size:17px;line-height:26px;max-width:480px}
+  .nf :global(.bz){animation:bob 3s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+  @media (max-width:1023px){.nf{padding-top:40px}.nf h1{font-size:34px}}
+</style>

@@ -1,0 +1,43 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import Title from '../../components/Title.astro';
+import Icon from '../../components/Icon.astro';
+import Preview from '../../components/Preview.astro';
+import Bag from '../../components/Bag.astro';
+import { ITEMS, SHOP_CATS } from '../../data/shop';
+---
+<Shell active="Shop" title="Shop · Ibraheem Oladele" hint="Can you make something for me?">
+  <div class="top"><Title k="Shop" a="Things I made, ready to take home." b="Prints, templates and kits. Instant download." /><button class="bagbtn" data-bag-open><Icon name="bag" size={16} />Bag · <span data-bag-n>0</span></button></div>
+  <div class="row cats" data-cats>{SHOP_CATS.map((c, i) => <button class={'chip' + (i ? '' : ' on')} data-c={c}>{c}</button>)}</div>
+  <div class="grid">{ITEMS.map((it) => (
+    <div class="prod card" data-cat={it.cat}>
+      <a href={`/shop/${it.slug}`} class="pv"><Preview slug={it.slug} size={221} /></a>
+      <div class="meta"><a href={`/shop/${it.slug}`}><b>{it.name}</b><span class="mono">{it.meta}</span></a><button class="add" data-add={it.slug} aria-label={`Add ${it.name} to bag`}>${it.price}<Icon name="plus" size={13} /></button></div>
+    </div>))}</div>
+  <div class="idea"><Icon name="sparkles" size={16} />Want something here I have not made yet? <button class="link" data-chat-open>Tell Brainz</button> and I might make it.</div>
+  <Bag />
+</Shell>
+<script>
+  import { play } from '../../lib/sensory';
+  document.addEventListener('astro:page-load', () => {
+    const C = document.querySelector('[data-cats]'); if (!C) return;
+    C.querySelectorAll<HTMLElement>('[data-c]').forEach((b) => b.addEventListener('click', () => { C.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); document.querySelectorAll<HTMLElement>('[data-cat]').forEach((p) => (p.hidden = b.dataset.c !== 'All' && p.dataset.cat !== b.dataset.c)); play('tick'); }));
+    document.querySelectorAll<HTMLElement>('[data-add]').forEach((b) => b.addEventListener('click', () => (window as any).bagAdd(b.dataset.add, b.dataset.add!.match(/3am|tide|sun|type/) ? 'A3' : undefined)));
+  });
+</script>
+<style>
+  [hidden]{display:none!important}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .bagbtn{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--chip);border:1px solid var(--stroke);font-size:13px}
+  .cats{margin:28px 0 24px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .prod{padding:8px;border-radius:24px;display:flex;flex-direction:column;gap:12px;transition:transform .3s}
+  .prod:hover{transform:translateY(-3px)}
+  .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 6px}
+  .meta a{min-width:0}.meta b{display:block;font-size:14px;font-weight:600}.meta .mono{font-size:9px;letter-spacing:.06em;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+  .add{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:13px;flex:none}
+  .idea{margin-top:28px;display:inline-flex;align-items:center;gap:10px;padding:14px 18px;border-radius:18px;background:var(--soft);font-size:13px;color:var(--ink2)}
+  .idea button{color:var(--ink)}
+  @media (max-width:1180px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:1023px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.top{flex-direction:column}}
+</style>

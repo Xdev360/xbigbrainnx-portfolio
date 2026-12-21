@@ -1,0 +1,35 @@
+---
+// Product previews drawn in code, matching the Figma shop cards.
+import { asciiArt, PRINTS } from '../lib/ascii';
+import NavIcon from './NavIcon.astro';
+import Brainz from './Brainz.astro';
+const { slug, size = 221, cols } = Astro.props;
+const P = PRINTS[slug];
+const c = cols || Math.floor(205 / 4.2);
+const r = Math.floor(205 / 8);
+---
+<div class="pv" style={`--s:${size}px`}>
+  {P && <div class="ascii" style={`background:${P.bg};color:${P.fg}`}><pre style={`font-size:${size * 7 / 221}px;line-height:${size * 8 / 221}px`}>{asciiArt(P.kind, c, r)}</pre></div>}
+  {(slug === 'waitlist' || slug === 'studio-folio') && <div class={'mock ' + (slug === 'studio-folio' ? 'dk' : '')}><div class="win"><i></i><i></i><i></i></div><div class="pg"><b style="width:52%"></b><b style="width:40%;opacity:.7"></b><span style="width:70%"></span><span style="width:56%"></span><em></em>{slug === 'waitlist' ? <div class="tiles"><u></u><u></u><u></u></div> : <div class="big"></div>}</div></div>}
+  {slug === 'duo-icon-kit' && <div class="kit">{['home', 'work', 'services', 'playground', 'shop', 'about', 'create', 'send', 'sound'].map((n) => <span><NavIcon name={n} size={size * .17} duo /></span>)}</div>}
+  {slug === 'brainz-stickers' && <div class="st">{['#D7364C', '#F2C23C', '#1FB6A6', '#8E6FD8'].map((col) => <span><Brainz size={size * .3} col={col} /></span>)}</div>}
+</div>
+<style>
+  .pv{width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;position:relative}
+  .ascii{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  pre{margin:0;font-family:'Geist Mono',monospace;font-weight:400;letter-spacing:0;white-space:pre}
+  .mock{position:absolute;inset:0;background:#EDECEA;padding:14% 8% 0}
+  .mock.dk{background:#1A1A1A}
+  .win{display:flex;gap:4px;margin-bottom:6%}.win i{width:6px;height:6px;border-radius:50%;background:#bbb}
+  .pg{background:#fff;border-radius:8px 8px 0 0;height:100%;padding:10%;display:flex;flex-direction:column;gap:6px;position:relative}
+  .dk .pg{background:#0E0E0E}
+  .pg b{display:block;height:8%;background:#2b2b2b;border-radius:3px}.dk .pg b{background:#cfcfcf}
+  .pg span{display:block;height:3%;background:#d3d3d3;border-radius:2px}.dk .pg span{background:#3a3a3a}
+  .pg em{display:block;width:30%;height:9%;border-radius:999px;background:#2b2b2b;margin-top:4%}.dk .pg em{background:#d9d9d9}
+  .tiles{display:flex;gap:6%;margin-top:8%}.tiles u{flex:1;aspect-ratio:1.1;background:#ededed;border-radius:4px}
+  .side{position:absolute;right:10%;top:10%;width:26%;aspect-ratio:1.2;background:#ececec;border-radius:6px}
+  .big{flex:1;margin-top:8%;background:#1f1f1f;border-radius:6px}
+  .kit{position:absolute;inset:0;background:#F3EEE3;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;padding:8%;color:#141414}
+  .st{position:absolute;inset:0;background:#D9F1EC;display:grid;grid-template-columns:repeat(2,1fr);place-items:center;padding:6%}
+  .st span{background:#fff;border-radius:50%;width:88%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+</style>

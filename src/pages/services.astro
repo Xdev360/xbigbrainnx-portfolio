@@ -1,0 +1,67 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Title from '../components/Title.astro';
+import Icon from '../components/Icon.astro';
+import { PLANS, ADDONS } from '../data/plans';
+const steps = [['Today', 'You pick a plan'], ['Within a day', 'We talk on Telegram'], ['Week one', 'First screens in Figma'], ['Launch', 'Handoff, or I build it']];
+---
+<Shell active="Services" title="Services · Ibraheem Oladele">
+  <Title k="Services" a="Pick what you need." b="Three ways in. Pick one and we talk." />
+  <div class="plans">
+    {PLANS.map((p) => (
+      <div class={'plan card' + (p.hot ? ' hot' : '')}>
+        <div class="pt"><span class="mono">{p.k}</span>{p.hot && <span class="badge">Most picked</span>}</div>
+        <h3>{p.n}</h3><p>{p.d}</p><hr />
+        <ul>{p.items.map((it) => <li><Icon name="check" size={16} />{it}</li>)}</ul>
+        <div class="pb"><span class="mono">{p.time}</span><a class="pick" href={`/inquiry?plan=${p.id}`} data-plan={p.id}>Pick this <Icon name="arrow" size={14} /></a></div>
+      </div>
+    ))}
+  </div>
+  <div class="row addons" data-addons><span class="mono" style="margin-right:6px">Add to any plan</span>{ADDONS.map((a, i) => <button class={'chip' + (i ? '' : ' on')} data-add={a}><span class="i-on"><Icon name="check" size={13} /></span><span class="i-off"><Icon name="plus" size={13} /></span>{a}</button>)}</div>
+  <div class="journey card"><span class="mono">After you pick</span>
+    <div class="tl"><span class="base"></span><span class="done"></span>{steps.map(([a, b], k) => <div class="st" style={`--x:${k / 3}`}><i class={k ? '' : 'on'}></i><b>{a}</b><span>{b}</span></div>)}</div>
+  </div>
+  <div class="notsure"><span>Not sure which one? Five taps and I will tell you.</span><a class="btn dark sm" href="/create"><Icon name="gauge" size={16} />Check if we're a fit</a></div>
+</Shell>
+<script>
+  import { play } from '../lib/sensory';
+  document.addEventListener('astro:page-load', () => {
+    const box = document.querySelector('[data-addons]'); if (!box) return;
+    const sync = () => { const on = [...box.querySelectorAll<HTMLElement>('.chip.on')].map((c) => c.dataset.add).join(','); document.querySelectorAll<HTMLAnchorElement>('[data-plan]').forEach((a) => (a.href = `/inquiry?plan=${a.dataset.plan}${on ? '&add=' + encodeURIComponent(on) : ''}`)); };
+    box.querySelectorAll<HTMLElement>('[data-add]').forEach((c) => c.addEventListener('click', () => { c.classList.toggle('on'); play('tick'); sync(); }));
+    sync();
+  });
+</script>
+<style>
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px;align-items:stretch}
+  .plan{display:flex;flex-direction:column;gap:14px;padding:26px 24px;border-radius:28px}
+  .plan.hot{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+  .plan.hot .mono,.plan.hot p{color:var(--acc-ink);opacity:.72}
+  .pt{display:flex;align-items:center;justify-content:space-between;min-height:22px}
+  .pt .mono{font-size:9.5px}
+  .badge{font-size:11px;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc-ink) 16%,transparent)}
+  .plan h3{margin:0;font-size:26px;letter-spacing:-.02em;font-weight:600}
+  .plan p{margin:0;font-size:14px;line-height:21px;color:var(--ink2)}
+  .plan hr{border:0;border-top:1px solid currentColor;opacity:.12;margin:0;width:100%}
+  .plan ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:14px}
+  .plan li{display:flex;gap:10px;align-items:center}
+  .pb{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between}
+  .pb .mono{font-size:10px}
+  .pick{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:14px}
+  .hot .pick{background:var(--acc-ink);color:var(--acc)}
+  .addons{margin-top:28px}
+  .addons .mono{font-size:9.5px}
+  .chip .i-on{display:none}.chip.on .i-on{display:flex}.chip.on .i-off{display:none}.chip .i-off{display:flex}
+  .journey{margin-top:32px;padding:20px 28px 24px;display:flex;flex-direction:column;gap:18px}
+  .tl{position:relative;height:96px}
+  .base,.done{position:absolute;top:8px;left:0;height:2px;background:var(--ink);opacity:.12;width:100%}
+  .done{opacity:1;width:12%}
+  .st{position:absolute;top:0;left:calc(var(--x) * (100% - 18px));display:flex;flex-direction:column;gap:4px}
+  .st i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);opacity:.35;background:var(--card2);margin-bottom:14px}
+  .st i.on{background:var(--ink);opacity:1}
+  .st b{font-size:15px;font-weight:600}.st span{font-size:13px;color:var(--ink2)}
+  .st:nth-child(n+4){transform:translateX(-40%)}
+  .st:last-child{transform:none;align-items:flex-end;left:auto;right:0}
+  .notsure{margin-top:28px;display:inline-flex;align-items:center;gap:14px;padding:14px 14px 14px 18px;border-radius:999px;background:var(--soft);font-size:14px}
+  @media (max-width:1023px){.plans{grid-template-columns:1fr}.tl{height:auto;display:flex;flex-direction:column;gap:16px}.base,.done{display:none}.st,.st:last-child{position:relative;left:auto;right:auto;transform:none!important;align-items:flex-start}.st i{margin-bottom:4px}.notsure{border-radius:24px;flex-direction:column;align-items:flex-start}}
+</style>

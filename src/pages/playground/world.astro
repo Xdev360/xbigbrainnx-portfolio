@@ -1,0 +1,216 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import Icon from '../../components/Icon.astro';
+const TRACKS = [['Harmattan Morning', '3:40'], ['Danfo Daydream', '2:58'], ['Sunday at Bar Beach', '4:12'], ['Rain on Zinc', '3:21'], ['Yaba at 3am', '3:05'], ['Sheep Don’t Rush', '2:47']];
+---
+<Shell bare title="The lo-fi world · Ibraheem Oladele">
+  <div class="W" data-world data-scene="village">
+    <div class="scene village"><img src="/img/village.webp" alt="The village from above: fields, a river, houses, a windmill and people at the market" /><div class="night"></div></div>
+    <div class="scene beach"><img src="/img/beach.webp" alt="The beach from above: sea, boats, umbrellas and crabs on the sand" /><div class="night"></div></div>
+    <div class="hits" data-hits></div>
+    <div class="spawn-layer" data-spawn></div>
+
+    <a class="ui back" href="/playground"><Icon name="arrow" size={14} class="flip" />Portfolio</a>
+    <div class="ui switch" role="tablist">
+      <button data-go="village" class="on">Village</button><button data-go="beach">Beach</button><button disabled title="Opens after your first visit">Forest</button><button disabled><Icon name="lock" size={12} />Market</button>
+    </div>
+    <div class="ui card scard"><span class="mono" data-s-kick>Playground · The village</span><b data-s-title>Everyone’s doing their thing.</b>
+      <div class="facts"><span><Icon name="clock" size={13} /><span data-time>--</span></span><span data-phase><Icon name="sun" size={13} />Day</span></div>
+      <span class="mono small">Synced to Lagos time.</span></div>
+
+    <div class="ui card radio" data-radio>
+      <div class="rh"><span class="mono"><Icon name="music" size={12} /> Lo-fi radio</span><span class="live">● Live</span></div>
+      <div class="now"><span class="art"></span><span><b data-tname>Harmattan Morning</b><small data-tsub>village set · track 1 of 6</small></span></div>
+      <div class="bar"><i data-prog></i></div><div class="tt"><span data-cur>0:00</span><span data-dur>3:40</span></div>
+      <div class="ctl"><button data-shuffle aria-label="Shuffle"><Icon name="shuffle" size={16} /></button><button data-prev aria-label="Previous"><Icon name="skipb" size={16} /></button>
+        <button class="pp" data-play aria-label="Play"><span class="i-play"><Icon name="play" size={18} /></span><span class="i-pause"><Icon name="pause" size={18} /></span></button>
+        <button data-next aria-label="Next"><Icon name="skipf" size={16} /></button><button data-vol aria-label="Volume"><Icon name="volume" size={16} /></button></div>
+      <div class="viz">{Array.from({ length: 24 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+      <span class="mono" style="font-size:9px">Up next</span>
+      <ol data-list>{TRACKS.map(([n, d], i) => <li><button data-t={i} class={i ? '' : 'on'}><span class="n">{n}</span><span class="d">{d}</span></button></li>)}</ol>
+    </div>
+
+    <div class="ui card game" data-game hidden><span class="mono warn" data-g-title>The sheep escaped</span><b data-g-text>Catch them before sunset.</b><div class="gr"><span class="dots" data-g-dots></span><span class="mono" data-g-stat></span></div></div>
+    <button class="ui spawnbtn" data-spawnbtn><Icon name="dice" size={15} />Spawn something</button>
+
+    <div class="ui cmd" data-cmd>
+      <div class="who"><button data-who="one" class="on" data-name>Ada</button><button data-who="all"><Icon name="users" size={14} />Everyone</button></div>
+      <button data-act="waving"><Icon name="hand" size={15} />Wave</button><button data-act="dancing"><Icon name="music" size={15} />Dance</button><button data-act="sitting"><Icon name="pin" size={15} />Sit</button>
+      <button data-act="napping"><Icon name="moon" size={15} />Nap</button><button data-act="coming over"><Icon name="pin" size={15} />Come here</button><span class="sep"></span><button data-reset class="red"><Icon name="reset" size={15} />Reset</button>
+    </div>
+    <button class="ui go2" data-go2>Go to the beach <Icon name="arrow" size={14} /></button>
+  </div>
+</Shell>
+<script define:vars={{ TRACKS }}>window.__TRACKS__ = TRACKS;</script>
+<script>
+  import { play as sfx } from '../../lib/sensory';
+  // People in each scene, as % of the art (from the Figma scenes).
+  const PEOPLE: Record<string, [string, number, number][]> = {
+    village: [['Ada', 49.6, 44.5], ['Tunde', 30.2, 39.5], ['Kemi', 34.6, 35.5], ['Femi', 59.9, 54.8], ['Bisi', 64.4, 32.2], ['Musa', 21.9, 68], ['Zara', 54.6, 73.5]],
+    beach: [['Kemi', 26.5, 70.5], ['Tobi', 53.5, 77], ['Ife', 73.6, 72.8], ['Sola', 26.2, 40], ['Dayo', 61.3, 44.4]],
+  };
+  const GAMES: Record<string, { title: string; text: string; sprite: string; n: number; secs: number }> = {
+    village: { title: 'The sheep escaped', text: 'Tap them back before sunset.', sprite: 'sheep', n: 5, secs: 45 },
+    beach: { title: 'Crab catch', text: 'Tap the crabs before the tide takes them.', sprite: 'crab', n: 6, secs: 30 },
+  };
+  document.addEventListener('astro:page-load', () => {
+    const W = document.querySelector<HTMLElement>('[data-world]'); if (!W) return;
+    try { localStorage.setItem('visited-world', '1'); } catch {}
+    const TR = (window as any).__TRACKS__ as [string, string][];
+    let scene = new URLSearchParams(location.search).get('scene') === 'beach' ? 'beach' : 'village';
+    let who: 'one' | 'all' = 'one', sel = 0;
+    const hits = W.querySelector<HTMLElement>('[data-hits]')!;
+    function setScene(s: string) {
+      scene = s; W.dataset.scene = s; history.replaceState(null, '', '?scene=' + s);
+      W.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === s));
+      W.querySelector('[data-s-kick]')!.textContent = 'Playground · The ' + s;
+      W.querySelector('[data-s-title]')!.textContent = s === 'village' ? 'Everyone’s doing their thing.' : 'Waves, crabs and a bottle.';
+      W.querySelector('[data-go2]')!.innerHTML = (s === 'village' ? 'Go to the beach ' : 'Back to the village ') + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+      sel = 0; drawPeople(); endGame(); sfx('pop');
+    }
+    function art() { const img = W.querySelector<HTMLImageElement>(`.scene.${scene} img`)!; return img.getBoundingClientRect(); }
+    function drawPeople() {
+      hits.innerHTML = ''; const r = art();
+      PEOPLE[scene].forEach(([n, x, y], i) => { const b = document.createElement('button'); b.className = 'person' + (i === sel ? ' sel' : ''); b.style.left = r.left + r.width * x / 100 + 'px'; b.style.top = r.top + r.height * y / 100 + 'px'; b.setAttribute('aria-label', n);
+        b.innerHTML = `<span class="ring"></span><span class="tag">${n}</span>`; b.addEventListener('click', () => { sel = i; who = 'one'; syncWho(); drawPeople(); sfx('tick'); }); hits.appendChild(b); });
+      syncWho();
+    }
+    function syncWho() { W.querySelector('[data-name]')!.textContent = PEOPLE[scene][sel][0]; W.querySelectorAll<HTMLElement>('[data-who]').forEach((b) => b.classList.toggle('on', b.dataset.who === who)); }
+    W.querySelectorAll<HTMLElement>('[data-who]').forEach((b) => b.addEventListener('click', () => { who = b.dataset.who as any; syncWho(); sfx('tick'); }));
+    W.querySelectorAll<HTMLElement>('[data-act]').forEach((b) => b.addEventListener('click', () => {
+      const act = b.dataset.act!; const ps = [...hits.querySelectorAll<HTMLElement>('.person')];
+      (who === 'all' ? ps : [ps[sel]]).forEach((p, k) => { p.querySelector('.bub')?.remove(); const s = document.createElement('span'); s.className = 'bub ' + act.split(' ')[0]; s.textContent = (who === 'all' ? 'everyone' : PEOPLE[scene][sel][0]) + ' · ' + act; if (who === 'all' && k) s.textContent = act; p.appendChild(s); p.dataset.act = act.split(' ')[0]; });
+      sfx('pop');
+    }));
+    W.querySelector('[data-reset]')!.addEventListener('click', () => { hits.querySelectorAll<HTMLElement>('.person').forEach((p) => { p.querySelector('.bub')?.remove(); delete p.dataset.act; }); sfx('toggle'); });
+    W.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => setScene(b.dataset.go!)));
+    W.querySelector('[data-go2]')!.addEventListener('click', () => setScene(scene === 'village' ? 'beach' : 'village'));
+    addEventListener('resize', drawPeople);
+
+    // Lagos time and day/night.
+    const clock = () => { const now = new Date(); const t = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }).format(now).toUpperCase();
+      const h = +new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Africa/Lagos' }).format(now); const night = h >= 19 || h < 6;
+      W.querySelector('[data-time]')!.textContent = t; W.dataset.night = night ? '1' : ''; W.querySelector('[data-phase]')!.lastChild!.textContent = night ? 'Night' : 'Day'; };
+    clock(); setInterval(clock, 30000);
+
+    // Mini games.
+    let gt = 0, left = 0, caught = 0;
+    const layer = W.querySelector<HTMLElement>('[data-spawn]')!, G = W.querySelector<HTMLElement>('[data-game]')!;
+    function endGame() { clearInterval(gt); layer.innerHTML = ''; G.hidden = true; }
+    function stat() { const g = GAMES[scene]; G.querySelector('[data-g-dots]')!.innerHTML = Array.from({ length: g.n }, (_, i) => `<i class="${i < caught ? 'on' : ''}"></i>`).join(''); G.querySelector('[data-g-stat]')!.textContent = `${caught} / ${g.n}  ·  0:${String(Math.max(0, left)).padStart(2, '0')}`; }
+    W.querySelector('[data-spawnbtn]')!.addEventListener('click', () => {
+      endGame(); const g = GAMES[scene]; caught = 0; left = g.secs; G.hidden = false; G.querySelector('[data-g-title]')!.textContent = g.title; G.querySelector('[data-g-text]')!.textContent = g.text; stat();
+      const r = art();
+      for (let i = 0; i < g.n; i++) { const s = document.createElement('button'); s.className = 'sprite ' + g.sprite; s.setAttribute('aria-label', 'Catch'); s.style.left = r.left + r.width * (.15 + Math.random() * .7) + 'px'; s.style.top = r.top + r.height * (scene === 'beach' ? .6 + Math.random() * .3 : .2 + Math.random() * .6) + 'px'; s.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+        s.addEventListener('click', () => { s.classList.add('got'); setTimeout(() => s.remove(), 300); caught++; sfx(caught === g.n ? 'success' : 'pop'); stat(); if (caught === g.n) { clearInterval(gt); G.querySelector('[data-g-text]')!.textContent = 'All caught. Nice.'; } }); layer.appendChild(s); }
+      gt = window.setInterval(() => { left--; stat(); if (left <= 0) { clearInterval(gt); layer.innerHTML = ''; G.querySelector('[data-g-text]')!.textContent = caught === g.n ? 'All caught. Nice.' : 'Time’s up. Spawn again?'; sfx('miss'); } }, 1000);
+      sfx('pop');
+    });
+
+    // Lo-fi radio: generative, made in the browser (chords, soft drums, vinyl crackle).
+    const PROG = [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65], [52, 55, 59, 62]];
+    let ac: AudioContext | null = null, on = false, ti = 0, step = 0, nextT = 0, timer = 0, t0 = 0, master: GainNode;
+    const R = W.querySelector<HTMLElement>('[data-radio]')!;
+    const hz = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
+    function setup() { ac = new AudioContext(); master = ac.createGain(); master.gain.value = .5; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; master.connect(lp).connect(ac.destination);
+      const n = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() < .0008 ? (Math.random() - .5) * .6 : (Math.random() - .5) * .012;
+      const src = ac.createBufferSource(); src.buffer = n; src.loop = true; const g = ac.createGain(); g.gain.value = .35; src.connect(g).connect(master); src.start(); (master as any)._lp = lp; }
+    function note(m: number, t: number, dur: number, type: OscillatorType, vol: number) { const o = ac!.createOscillator(), g = ac!.createGain(); o.type = type; o.frequency.value = hz(m); o.detune.value = (Math.random() - .5) * 12; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .04); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(master); o.start(t); o.stop(t + dur + .05); }
+    function kick(t: number) { const o = ac!.createOscillator(), g = ac!.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(40, t + .2); g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g).connect(master); o.start(t); o.stop(t + .32); }
+    function hat(t: number, v: number) { const b = ac!.createBuffer(1, ac!.sampleRate * .05, ac!.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = ac!.createBufferSource(); s.buffer = b; const f = ac!.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6000; const g = ac!.createGain(); g.gain.value = v; s.connect(f).connect(g).connect(master); s.start(t); }
+    function sched() { const bpm = 72 + ti * 3, beat = 60 / bpm, shift = [0, -2, 3, -4, 5, 1][ti];
+      while (nextT < ac!.currentTime + .2) { const bar = Math.floor(step / 8) % 4, s = step % 8; const ch = PROG[(bar + ti) % 4].map((m) => m + shift);
+        if (s === 0) ch.forEach((m, k) => note(m, nextT + k * .012, beat * 3.6, 'triangle', .05));
+        if (s === 0 || s === 5) kick(nextT); if (s % 2 === 1) hat(nextT, .05); if (s === 4) hat(nextT, .12);
+        if (s === 3 || s === 6) note(ch[(step + ti) % 4] + 12, nextT, beat * .9, 'sine', .035);
+        nextT += beat / 2; step++; } }
+    const fmt = (s: number) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    const durS = (i: number) => { const [m, s] = TR[i][1].split(':'); return +m * 60 + +s; };
+    function ui() { R.querySelector('[data-tname]')!.textContent = TR[ti][0]; R.querySelector('[data-tsub]')!.textContent = `${scene} set · track ${ti + 1} of 6`; R.querySelector('[data-dur]')!.textContent = TR[ti][1];
+      R.querySelectorAll<HTMLElement>('[data-t]').forEach((b) => b.classList.toggle('on', +b.dataset.t! === ti)); R.classList.toggle('playing', on); }
+    function tickUI() { if (!on || !ac) return; const e = ac.currentTime - t0; (R.querySelector('[data-prog]') as HTMLElement).style.width = Math.min(100, e / durS(ti) * 100) + '%'; R.querySelector('[data-cur]')!.textContent = fmt(e); if (e >= durS(ti)) pick(ti + 1); }
+    function start() { if (!ac) setup(); ac!.resume(); on = true; nextT = ac!.currentTime + .05; t0 = ac!.currentTime; step = 0; clearInterval(timer); timer = window.setInterval(() => { sched(); tickUI(); }, 50); ui(); }
+    function stop() { on = false; clearInterval(timer); ac?.suspend(); ui(); }
+    function pick(i: number) { ti = (i + 6) % 6; if (on) { t0 = ac!.currentTime; step = 0; } else start(); ui(); }
+    R.querySelector('[data-play]')!.addEventListener('click', () => (on ? stop() : start()));
+    R.querySelector('[data-next]')!.addEventListener('click', () => pick(ti + 1));
+    R.querySelector('[data-prev]')!.addEventListener('click', () => pick(ti - 1));
+    R.querySelector('[data-shuffle]')!.addEventListener('click', () => pick(Math.floor(Math.random() * 6)));
+    R.querySelector('[data-vol]')!.addEventListener('click', (e) => { if (!ac) return; master.gain.value = master.gain.value > .1 ? 0 : .5; (e.currentTarget as HTMLElement).classList.toggle('muted', master.gain.value === 0); });
+    R.querySelectorAll<HTMLElement>('[data-t]').forEach((b) => b.addEventListener('click', () => pick(+b.dataset.t!)));
+    document.addEventListener('astro:before-swap', () => { stop(); ac?.close(); ac = null; }, { once: true });
+
+    setScene(scene); requestAnimationFrame(drawPeople); W.querySelector<HTMLImageElement>(`.scene img`)!.addEventListener('load', drawPeople);
+  });
+</script>
+<style>
+  .W{position:fixed;inset:0;z-index:5;background:#EEE7D8;overflow:hidden;color:#1C1C1C;font-size:14px}
+  .scene{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
+  .W[data-scene="village"] .village,.W[data-scene="beach"] .beach{display:flex;animation:fadein .5s}
+  @keyframes fadein{from{opacity:0;transform:scale(1.02)}}
+  .village img{width:min(66vw,1100px);max-height:72vh;object-fit:contain}
+  .beach{background:#2A9AC0}.beach img{width:100%;height:100%;object-fit:cover}
+  .night{position:absolute;inset:0;background:#1B2A5A;mix-blend-mode:multiply;opacity:0;transition:opacity 1s;pointer-events:none}
+  .W[data-night="1"] .night{opacity:.55}
+  .ui{position:absolute;z-index:10}
+  .W .card{background:rgba(255,255,255,.82);border:1px solid #fff;border-radius:24px;backdrop-filter:blur(18px);box-shadow:0 12px 36px rgba(60,40,10,.12)}
+  .back{left:28px;top:28px;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+  .back :global(.flip){transform:rotate(180deg)}
+  .switch{left:50%;top:28px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+  .switch button{padding:8px 14px;border-radius:999px;display:flex;align-items:center;gap:6px}
+  .switch button.on{background:#2B2B2B;color:#fff}.switch button:disabled{opacity:.45;cursor:default}
+  .scard{left:28px;top:84px;width:300px;padding:20px;display:flex;flex-direction:column;gap:10px}
+  .scard b{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em}
+  .scard .mono{color:#7A7A7A}.small{font-size:9.5px!important;text-transform:none!important;letter-spacing:.02em!important}
+  .facts{display:flex;gap:14px;font-size:13px}.facts span{display:flex;align-items:center;gap:6px}
+  .radio{right:28px;top:84px;width:300px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  .rh{display:flex;justify-content:space-between;align-items:center}.rh .mono{display:flex;gap:6px;align-items:center;color:#555}
+  .live{font-size:10px;color:#E5484D;background:#FDECEC;padding:3px 8px;border-radius:999px}
+  .now{display:flex;gap:12px;align-items:center}.now b{display:block;font-size:15px;font-weight:600}.now small{color:#7A7A7A;font-size:12px}
+  .art{width:52px;height:52px;border-radius:12px;background:radial-gradient(circle at 50% 42%,#FFE3A3 0 26%,transparent 27%),linear-gradient(180deg,#FFB27A,#F27E5A 60%,#6FB85C 61%);flex:none}
+  .bar{height:3px;background:#E5E2DA;border-radius:2px}.bar i{display:block;height:100%;width:0;background:#2B2B2B;border-radius:2px}
+  .tt{display:flex;justify-content:space-between;font:500 10px 'Geist Mono',monospace;color:#7A7A7A;margin-top:-6px}
+  .ctl{display:flex;justify-content:space-around;align-items:center}.ctl button{color:#444;display:flex}.ctl .muted{opacity:.35}
+  .pp{width:44px;height:44px;border-radius:50%;background:#2B2B2B;color:#fff!important;align-items:center;justify-content:center}
+  .i-play{display:flex}.i-pause{display:none}.playing .i-pause{display:flex}.playing .i-play{display:none}
+  .viz{display:flex;gap:3px;align-items:flex-end;height:22px}
+  .viz i{flex:1;background:#F09A7A;border-radius:2px;height:4px}
+  .playing .viz i{animation:viz .7s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.09s)}
+  .playing .viz i:nth-child(n+14){background:#DDD}
+  @keyframes viz{from{height:3px}to{height:20px}}
+  ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  ol button{display:flex;justify-content:space-between;width:100%;padding:8px 10px;border-radius:10px;font-size:13px}
+  ol button .d{font:500 11px 'Geist Mono',monospace;color:#7A7A7A}
+  ol button.on{background:#FAE7C2}ol button:hover:not(.on){background:#F2EFE8}
+  .hits{position:absolute;inset:0;z-index:6;pointer-events:none}
+  .hits :global(.person){position:absolute;width:26px;height:34px;transform:translate(-50%,-70%);pointer-events:auto}
+  .hits :global(.person .ring){position:absolute;inset:0;border-radius:6px;border:2px solid transparent;transition:border-color .2s}
+  .hits :global(.person:hover .ring){border-color:rgba(43,107,230,.5)}
+  .hits :global(.person.sel .ring){border-color:#2B6BE6;background:rgba(43,107,230,.08)}
+  .hits :global(.person .tag){position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font:500 10px 'Geist Mono',monospace;background:#2B6BE6;color:#fff;padding:3px 8px;border-radius:6px;white-space:nowrap;opacity:0}
+  .hits :global(.person.sel .tag),.hits :global(.person:hover .tag){opacity:1}
+  .hits :global(.bub){position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:12px;background:#fff;padding:5px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.12);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
+  .hits :global(.person[data-act="waving"]){animation:wave .5s ease-in-out infinite alternate}
+  .hits :global(.person[data-act="dancing"]){animation:dance .4s ease-in-out infinite alternate}
+  .hits :global(.person[data-act="napping"]){opacity:.7}
+  @keyframes wave{to{transform:translate(-50%,-70%) rotate(8deg)}}
+  @keyframes dance{to{transform:translate(-50%,-80%)}}
+  .spawn-layer{position:absolute;inset:0;z-index:7;pointer-events:none}
+  .spawn-layer :global(.sprite){position:absolute;width:26px;height:20px;pointer-events:auto;animation:wander 2.6s ease-in-out infinite alternate;transition:transform .3s,opacity .3s}
+  .spawn-layer :global(.sheep){border-radius:50%;background:#fff;box-shadow:inset -7px 0 0 #2B2B2B,0 3px 6px rgba(0,0,0,.2)}
+  .spawn-layer :global(.crab){border-radius:50% 50% 40% 40%;background:#E5484D;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+  .spawn-layer :global(.got){transform:scale(1.6);opacity:0}
+  @keyframes wander{to{translate:var(--dx) 6px}}
+  .game{left:28px;bottom:84px;width:260px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+  .game[hidden]{display:none}
+  .warn{color:#E5484D!important}.game b{font-weight:500;font-size:14px}
+  .gr{display:flex;align-items:center;gap:12px}.dots{display:flex;gap:5px}.dots :global(i){width:14px;height:14px;border-radius:50%;background:#E5E2DA}.dots :global(i.on){background:#2FB67C}
+  .spawnbtn{left:28px;bottom:28px;display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#2B2B2B;color:#fff}
+  .cmd{left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(0,0,0,.1)}
+  .cmd button{display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:999px;font-size:13px}.cmd button:hover{background:#F2EFE8}
+  .who{display:flex;gap:2px;padding:3px;border-radius:999px;background:#F2EFE8;margin-right:4px}.who button.on{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .sep{width:1px;height:22px;background:#DDD;margin:0 4px}.red{color:#E5484D}
+  .go2{right:28px;bottom:28px;display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+  @media (max-width:1023px){.scard,.radio{display:none}.village img{width:96vw}.cmd{left:12px;right:12px;transform:none;overflow-x:auto;bottom:80px;border-radius:20px}.spawnbtn{left:12px;bottom:20px}.go2{right:12px;bottom:20px}.switch{top:76px}.back{left:12px;top:20px}.game{left:12px;bottom:140px}}
+</style>

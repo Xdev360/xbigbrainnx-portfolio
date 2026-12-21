@@ -1,0 +1,5 @@
+---
+const { k, a, b, h = 'h1' } = Astro.props;
+const H = h;
+---
+<div class="title"><span class="mono" style="font-size:11px">{k}</span><H>{a}</H>{b && <H class="sub">{b}</H>}</div>

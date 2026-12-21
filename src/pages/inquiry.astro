@@ -1,0 +1,129 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Title from '../components/Title.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../data/site';
+const NEEDS = ['Mobile app', 'Website', 'Brand identity', 'Mascot', 'Motion', 'Frontend build'];
+const BUDGETS = ['Not sure yet', 'Under $1k', '$1k to $3k', '$3k to $8k', '$8k and up'];
+---
+<Shell active="Send an inquiry" title="Send an inquiry · Ibraheem Oladele">
+  <div data-inq>
+    <Title k="Send an inquiry" a="Tell me about the project." b="Files welcome. I reply within a day." />
+    <div class="wrap">
+      <form class="form card" data-form novalidate>
+        <div class="two">
+          <label class="f"><span>Your name</span><input name="name" required autocomplete="name" placeholder="Your name" /><em data-err="name">Add your name so I know who to reply to.</em></label>
+          <label class="f"><span>Email</span><input name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><em data-err="email">That email doesn’t look right.</em></label>
+        </div>
+        <label class="f"><span>Company or product <small>optional</small></span><input name="company" placeholder="What is it called?" /></label>
+        <div class="f"><span>What do you need?</span><div class="row">{NEEDS.map((n) => <button type="button" class="chip" data-need={n}><span class="i-on"><Icon name="check" size={13} /></span>{n}</button>)}</div></div>
+        <div class="f"><span>Budget range</span><div class="row">{BUDGETS.map((n) => <button type="button" class="chip" data-budget={n}>{n}</button>)}</div></div>
+        <label class="f"><span>The project</span><textarea name="message" rows="5" required placeholder="What are you building, who is it for, and when do you need it?"></textarea><em data-err="message">A line or two is enough.</em></label>
+        <div class="f"><span>Files</span>
+          <label class="drop" data-drop><input type="file" name="files" multiple accept=".pdf,.png,.jpg,.jpeg,.zip,.fig,.key,.pptx" hidden />
+            <span class="up"><Icon name="upload" size={18} /></span><span><b>Drop files or click to add</b><small>Briefs, screenshots, decks. Up to 4 MB in total. Bigger? Paste a link below.</small></span></label>
+          <div class="files" data-files></div>
+          <input name="links" placeholder="Figma, Drive or Dropbox link (optional)" class="lnk" />
+          <em data-err="files">Those files are over 4 MB. Paste a link instead.</em>
+        </div>
+        <div class="submit"><span class="muted">I only use your details to reply.</span><button class="btn dark sm" data-send>Send inquiry <Icon name="send" size={15} /></button></div>
+        <p class="fail" data-fail hidden></p>
+      </form>
+      <div class="side2">
+        <div class="tg card"><span class="mono">Rather talk now?</span><b>Telegram is the fastest way to reach me.</b><a href={SITE.telegram} target="_blank" rel="noopener" class="tgb"><Icon name="send" size={15} />Chat on Telegram</a></div>
+        <div class="card det">{[['Reply time', 'Within a day'], ['Based in', 'Lagos, Nigeria (WAT, UTC+1)'], ['Works with', 'Founders and teams anywhere'], ['Status', 'Open for projects and roles']].map(([a, b]) => <div><span class="mono">{a}</span><span>{b}</span></div>)}</div>
+        <div class="card ns"><b>Not sure what you need?</b><span class="muted">Five taps and I will point you to the right plan.</span><a class="btn sm" href="/create"><Icon name="gauge" size={15} />Check if we're a fit</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sent" data-sent hidden>
+    <div class="card conf"><span class="ok"><Icon name="check" size={28} sw={2.4} /></span><span class="mono">Inquiry sent</span>
+      <h2 data-s-title>Got it. I will reply within a day.</h2><p class="muted">If it is urgent, Telegram is faster.</p>
+      <div class="sum" data-s-sum></div>
+      <div class="row" style="justify-content:center"><a class="btn dark sm" href={SITE.telegram} target="_blank" rel="noopener"><Icon name="send" size={15} />Chat on Telegram</a><a class="btn sm" href="/work">See the work <Icon name="arrow" size={14} /></a></div>
+    </div>
+    <div class="row wait"><span class="mono">While you wait</span><a class="chip" href="/playground"><Icon name="play" size={12} />Wander the playground</a><a class="chip" href="/shop"><Icon name="bag" size={13} />Browse the shop</a><a class="chip" href="/writing"><Icon name="pen" size={13} />Read my writing</a></div>
+  </div>
+</Shell>
+<script define:vars={{ email: SITE.email }}>window.__MAIL__ = email;</script>
+<script>
+  import { play } from '../lib/sensory';
+  document.addEventListener('astro:page-load', () => {
+    const F = document.querySelector<HTMLFormElement>('[data-form]'); if (!F) return;
+    const q = new URLSearchParams(location.search);
+    const need = new Set((q.get('need') || '').split(',').filter(Boolean)); let budget = q.get('budget') || '';
+    const PLAN: Record<string, string> = { fix: "Fix what's leaking", design: 'Design the product', launch: 'Launch it with a face' };
+    if (q.get('plan') && PLAN[q.get('plan')!]) { const m = F.message as HTMLTextAreaElement; m.value = `Plan: ${PLAN[q.get('plan')!]}${q.get('add') ? '\nAdd-ons: ' + q.get('add') : ''}${q.get('time') ? '\nTimeline: ' + q.get('time') : ''}${q.get('stage') ? '\nWhere we are: ' + q.get('stage') : ''}\n\n`; }
+    if (q.get('refs')) (F.links as HTMLInputElement).value = q.get('refs')!;
+    F.querySelectorAll<HTMLElement>('[data-need]').forEach((b) => { if (need.has(b.dataset.need!)) b.classList.add('on'); b.addEventListener('click', () => { b.classList.toggle('on'); b.classList.contains('on') ? need.add(b.dataset.need!) : need.delete(b.dataset.need!); play('tick'); }); });
+    F.querySelectorAll<HTMLElement>('[data-budget]').forEach((b) => { if (b.dataset.budget === budget) b.classList.add('on'); b.addEventListener('click', () => { budget = b.dataset.budget!; F.querySelectorAll('[data-budget]').forEach((c) => c.classList.toggle('on', c === b)); play('tick'); }); });
+    let files: File[] = [];
+    const input = F.querySelector<HTMLInputElement>('input[type=file]')!, list = F.querySelector('[data-files]')!, drop = F.querySelector<HTMLElement>('[data-drop]')!;
+    const kb = (n: number) => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.round(n / 1e3) + ' KB';
+    const render = () => { list.innerHTML = files.map((f, i) => `<span class="fi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>${f.name}<small>${kb(f.size)}</small><button type="button" data-rm="${i}" aria-label="Remove">×</button></span>`).join('');
+      list.querySelectorAll<HTMLElement>('[data-rm]').forEach((b) => b.addEventListener('click', () => { files.splice(+b.dataset.rm!, 1); render(); })); };
+    input.addEventListener('change', () => { files = [...files, ...input.files!]; input.value = ''; render(); play('pop'); });
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); files = [...files, ...e.dataTransfer!.files]; render(); play('pop'); });
+    const err = (k: string, on: boolean) => F.querySelector<HTMLElement>(`[data-err="${k}"]`)!.classList.toggle('on', on);
+    F.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = (F.elements.namedItem('name') as HTMLInputElement).value.trim(), email = (F.email as HTMLInputElement).value.trim(), message = (F.message as HTMLTextAreaElement).value.trim();
+      const total = files.reduce((a, f) => a + f.size, 0);
+      const bad = { name: !name, email: !/^\S+@\S+\.\S+$/.test(email), message: !message, files: total > 4e6 };
+      Object.entries(bad).forEach(([k, v]) => err(k, v)); if (Object.values(bad).some(Boolean)) { play('miss'); return; }
+      const btn = F.querySelector<HTMLButtonElement>('[data-send]')!; btn.disabled = true; btn.innerHTML = 'Sending…';
+      const fd = new FormData(F); fd.delete('files'); files.forEach((f) => fd.append('files', f)); fd.set('need', [...need].join(', ')); fd.set('budget', budget);
+      let ok = false; try { const r = await fetch('/api/inquiry', { method: 'POST', body: fd }); ok = r.ok; } catch {}
+      if (!ok) {
+        const body = `Name: ${name}\nEmail: ${email}\nCompany: ${(F.company as HTMLInputElement).value}\nNeed: ${[...need].join(', ')}\nBudget: ${budget}\nLinks: ${(F.links as HTMLInputElement).value}\n\n${message}`;
+        const fail = F.querySelector<HTMLElement>('[data-fail]')!; fail.hidden = false;
+        fail.innerHTML = `The form could not send just now. <a class="link" href="mailto:${(window as any).__MAIL__}?subject=${encodeURIComponent('Project inquiry from ' + name)}&body=${encodeURIComponent(body)}">Send it by email instead</a>${files.length ? ' and attach your files there' : ''}, or message me on Telegram.`;
+        btn.disabled = false; btn.innerHTML = 'Try again'; play('miss'); return;
+      }
+      document.querySelector<HTMLElement>('[data-inq]')!.hidden = true; const S = document.querySelector<HTMLElement>('[data-sent]')!; S.hidden = false;
+      S.querySelector('[data-s-title]')!.textContent = `Got it, ${name.split(' ')[0]}. I will reply within a day.`;
+      S.querySelector('[data-s-sum]')!.innerHTML = [['Need', [...need].join(', ') || 'Not picked'], ['Budget', budget || 'Not picked'], ['Files', files.map((f) => f.name).join(', ') || 'None']].map(([a, b]) => `<div><span class="mono">${a}</span><span>${b.replace(/</g, '&lt;')}</span></div>`).join('');
+      play('success'); scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+<style>
+  [hidden]{display:none!important}
+  .wrap{display:grid;grid-template-columns:620px 372px;gap:16px;margin-top:36px;align-items:start}
+  .form{padding:28px;display:flex;flex-direction:column;gap:22px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .f{display:flex;flex-direction:column;gap:8px;font-size:13px}
+  .f small{color:var(--ink2);margin-left:6px;font-size:12px}
+  .f input,.f textarea{border-radius:14px;border:1px solid var(--stroke);background:var(--soft);padding:12px 16px;font-size:14px;outline:0;width:100%;transition:border-color .2s}
+  .f input:focus,.f textarea:focus{border-color:var(--ink)}
+  .f em{display:none;font-style:normal;font-size:12px;color:#E5484D}.f em.on{display:block}
+  .chip .i-on{display:none}.chip.on .i-on{display:flex}
+  .drop{display:flex;align-items:center;gap:14px;padding:20px;border-radius:16px;border:1.5px dashed color-mix(in srgb,var(--ink) 28%,transparent);background:var(--soft);cursor:pointer;transition:background .2s}
+  .drop.over,.drop:hover{background:var(--line)}
+  .drop b{display:block;font-size:14px;font-weight:600}.drop small{margin:0;font-size:12.5px}
+  .up{width:38px;height:38px;border-radius:12px;background:var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+  .files{display:flex;flex-direction:column;gap:6px}
+  .files :global(.fi){display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px}
+  .files :global(.fi small){color:var(--ink2)}.files :global(.fi button){margin-left:auto;font-size:18px;color:var(--ink2)}
+  .lnk{margin-top:4px}
+  .submit{display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
+  .fail{margin:0;font-size:13px;color:#E5484D}
+  .side2{display:flex;flex-direction:column;gap:16px}
+  .tg{background:var(--acc);color:var(--acc-ink);border-color:transparent;padding:24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+  .tg .mono{color:var(--acc-ink);opacity:.7;font-size:9.5px}.tg b{font-size:22px;line-height:28px;letter-spacing:-.02em;font-weight:600}
+  .tgb{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;background:var(--acc-ink);color:var(--acc);font-size:14px;margin-top:4px}
+  .det{padding:10px 24px}.det div{display:flex;flex-direction:column;gap:5px;padding:14px 0;font-size:15px}.det div+div{border-top:1px solid var(--line)}
+  .ns{padding:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;font-size:14px}.ns b{font-size:16px;font-weight:600}
+  .sent{display:flex;flex-direction:column;align-items:center;gap:28px;padding-top:60px}
+  .conf{width:min(560px,100%);padding:36px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+  .ok{width:60px;height:60px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center}
+  .conf h2{margin:0;font-size:30px;line-height:36px;letter-spacing:-.02em;font-weight:600}
+  .conf p{margin:0}
+  .sum{align-self:stretch;background:var(--soft);border-radius:18px;padding:6px 18px}
+  .sum :global(div){display:flex;justify-content:space-between;gap:16px;padding:12px 0;font-size:14px;text-align:right}
+  .wait .mono{font-size:9.5px;margin-right:4px}
+  @media (max-width:1023px){.wrap{grid-template-columns:1fr}.two{grid-template-columns:1fr}.submit{flex-direction:column;align-items:flex-start;gap:12px}}
+</style>

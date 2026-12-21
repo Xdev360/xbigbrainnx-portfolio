@@ -1,669 +1,145 @@
 ---
-// Home. Every number here comes from Figma frame "Home – Dark" (1440 wide).
-import Base from '../layouts/Base.astro';
+import Shell from '../layouts/Shell.astro';
 import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
-import CoverPh from '../components/CoverPh.astro';
-import Cover from '../components/Cover.astro';
-import WinPh from '../components/WinPh.astro';
-import Intro from '../components/Intro.astro';
-import HeroFilm from '../components/hero/HeroFilm.astro';
-import { heroFilms } from '../data/film';
-import { projects, heroReel, caseHref } from '../data/projects';
-
-const pcode = ['---','const { p } = Astro.props;','---','<a href={`/p/${p.slug}`} class="card">','  <img src={p.img} alt={p.name} />','  <span class="exp">EXP {p.expiry}</span>','  <h3>{p.name}</h3>','  <p class="price">{naira(p.price)}</p>','</a>'];
-const steps: any[] = [
-  { n:'01', t:'Start with the brief', d:'A first call with the founder and the people who use it. I write the real problem in one line before any screen.',
-    note:'Customers can’t tell real products from fakes, delivery dates are a guess, and nobody replies at night. Build one store they can trust, and one place for three staff to run it.' },
-  { n:'02', t:'Design it in Figma', d:'Flows first, then every screen and state, light and dark. Customer side and team side in the same file.',
-    wins:[{ title:'Figma · Virelle CRM', path:'store + crm', src:'/work/real/crm-home.webp', x:0, y:0, w:420, h:300 }, { title:'Review link', path:'shared with the team', src:'/work/virelle-store/desktop-home.webp', x:302, y:140, w:320, h:240 }] },
-  { n:'03', t:'Get notes from the team', d:'The team reviews from a link and sends notes in the group chat. Each round becomes a short list of changes.',
-    shot:{ title:'Round 2 · after the notes', path:'crm / book courier', src:'/work/real/crm-book-courier.webp' }, note:'Show the courier wallet balance to everyone, keep Lagos and Abuja as separate delivery queues, and let staff add walk-in orders by hand.' },
-  { n:'04', t:'Build it in code', d:'Same colors, type and spacing as the Figma file. I check every screen on real phones before it ships.',
-    wins:[{ title:'ProductCard.astro', path:'~/virelle', code:pcode, x:0, y:0, w:380, h:300 }, { title:'Preview', path:'localhost:4321', src:'/work/virelle-store/desktop-product.webp', x:282, y:120, w:340, h:260 }] },
-  { n:'05', t:'Ship it, then measure', d:'Launch, then watch what changed: return rate for customers, time per task for the team.', shot:{ title:'Live', path:'virellewellnesshub.com', src:'/work/virelle-store/desktop-mobile.webp' } },
-];
-const duo = ['virelle-store', 'virelle-crm'].map(sl => projects.find(p => p.slug === sl)!);
-const grid = ['mylo', 'goalden', 'chatgrow'].map(sl => projects.find(p => p.slug === sl)!);
-const codeLines = [':root {','  --bg-page: #FFFFFF;','  --text-primary: #000000;','  --border-default: #EBEBEB;','  --radius-button: 4px;','}','','[data-theme="dark"] {','  --bg-page: #000000;','  --text-primary: #FFFFFF;','  --border-default: #1A1A1A;','}'];
-const surfIcons = [['Web','globe'],['iOS and Android','smartphone'],['Admin and CRM','layout-dashboard'],['Email','mail'],['Brand identity','layers'],['Packaging','package'],['Social and ads','image'],['Motion','video']];
-const compare = [
-  ['Customers should come back, not just visit once', true],
-  ['A team runs orders, stock or bookings behind it', true],
-  ['It needs an app, a store and a back office that match', true],
-  ['You want motion, sound and touch that feel considered', true],
-  ['You need the brand, packaging and launch posts too', true],
-  ['It’s a simple site for a small business, live this week', false],
-] as const;
-const testimonials: { quote:string; name:string; role:string }[] = []; // real quotes only
-const pos = (x:number,y:number,w?:number,h?:number) => `left:${x}px;top:${y}px;${w?`width:${w}px;`:''}${h?`height:${h}px;`:''}`;
-// Surfaces diagram lines (spectrum), exported from Figma
-const lines = [
-  { x:702, y:209, w:379, h:2,   d:'M378.5 1C189.25 1 189.25 1 0 1' },
-  { x:702, y:209, w:159, h:112, d:'M158.5 111C79.25 111 79.25 1 0 1' },
-  { x:702, y:89,  w:129, h:122, d:'M128.5 1C64.25 1 64.25 121 0 121' },
-  { x:330, y:209, w:169, h:127, d:'M0 126C84.25 126 84.25 1 168.5 1' },
-  { x:370, y:84,  w:129, h:127, d:'M0 1C64.25 1 64.25 126 128.5 126' },
-  { x:114, y:209, w:385, h:2,   d:'M0 1C192.25 1 192.25 1 384.5 1' },
-];
-const devices = [
-  { img:'/work/virelle-store/product.webp', n:'Mobile app',   x:40,  y:140, w:74,  h:140, r:14, bars:[[11,42,41],[11,54,31],[11,66,21]], lx:39,  ly:290 },
-  { img:'/work/virelle-store/desktop-home.webp', n:'Store · web',  x:200, y:30,  w:170, h:110, r:8,  bars:[[26,33,94],[26,45,84],[26,57,74]], lx:243, ly:150 },
-  { img:'/work/virelle-store/social.webp', n:'Social posts', x:220, y:280, w:110, h:110, r:6,  bars:[[17,33,61],[17,45,51],[17,57,41]], lx:229, ly:400 },
-  { img:'/work/real/crm-home.webp', n:'Team CRM',     x:830, y:20,  w:220, h:140, r:8,  bars:[[33,42,121],[33,54,111],[33,66,101]], lx:910, ly:170 },
-  { img:'/work/virelle-store/box.webp', n:'Packaging',    x:860, y:270, w:120, h:100, r:4,  bars:[[18,30,66],[18,42,56],[18,54,46]], lx:886, ly:380 },
-  { img:'/work/virelle-store/thank-you-card.webp', n:'Thank-you card', x:1090,y:150, w:84, h:118,  r:6,  bars:[[17,24,61],[17,36,51],[17,48,41]], lx:1074,ly:282 },
-];
+import Brainz from '../components/Brainz.astro';
+import Preview from '../components/Preview.astro';
+import { PROJECTS } from '../data/projects';
+import { SITE } from '../data/site';
+const FM: Record<string, string> = { onlyflame: '85.3', goalden: '88.1', 'ded-agent': '92.4', 'game-track': '95.7', 'monora-land': '98.2', 'icon-pack': '101.5' };
+const radio = ['onlyflame', 'goalden', 'ded-agent', 'game-track', 'monora-land', 'icon-pack'].map((s) => ({ ...PROJECTS.find((p) => p.slug === s)!, fm: FM[s] }));
 ---
-<Base>
-  <Intro />
-  <!-- ============ HERO (1440x900 incl. nav) ============ -->
-  <section class="hero" data-reel>
-    <div class="reel" aria-hidden="true">
-      {heroReel.map((p, i) => (
-        <div class:list={['frame', { on: i === 0 }]} data-dur={heroFilms[p.slug] ? 13800 : 7000}>
-          {heroFilms[p.slug] && <HeroFilm slug={p.slug} eager={i === 0} />}
-          {p.scene && <img class="scene" src={p.scene} alt="" loading={i === 0 ? 'eager' : 'lazy'} />}
-          {p.reel && <video src={p.reel} poster={p.scene} muted loop playsinline preload="none" />}
-          {p.rive && <canvas class="rive-scene" data-rive={p.rive} width="2880" height="1800" aria-hidden="true"></canvas>}
-          {!p.scene && !p.reel && !p.rive && !heroFilms[p.slug] && <span class="mono-tag c-subtle reel-label">Hero scene · 2880 × 1800 · /work/{p.slug}/hero.webp</span>}
-        </div>
-      ))}
-      <div class="fade"></div>
+<Shell active="Home">
+  <div class="statusline">
+    <span class="st"><span class="dot"></span><span class="mono" style="color:var(--ink2)">Open for projects and roles</span></span>
+    <span class="mono st"><span data-clock>Lagos</span><span data-weather></span><a href="/playground" class="ink">Enter the playground <Icon name="arrow" size={11} /></a></span>
+  </div>
+  <div class="hero">
+    <div class="left">
+      <div class="mono">Product designer &nbsp;·&nbsp; Lagos, Nigeria</div>
+      <h1>Hi, I'm <span class="mk"><Logo h={34} sig={false} /></span> Ibraheem.<br /><span class="g">I design apps, brands<br />and mascots </span><mark>people stick with.</mark></h1>
+      <div class="worked"><span class="mono">Worked with</span>{['Tobel Pearls', 'Virelle Wellness', 'BlackGold Studio', 'Wintech Studio'].map((n) => <span>{n}</span>)}</div>
     </div>
-
-    <div class="hero-in">
-      <div class="copy">
-        <div class="hline"></div>
-        <span class="eyebrow c-muted" style="margin-top:28px;--d:100ms" data-reveal>Product design, built in code</span>
-        <h1 class="display-xl c-primary" style="margin-top:20px" data-split>Products people<br />come back to</h1>
-        <p class="body c-secondary" style="margin-top:20px;--d:350ms" data-reveal>I design the app customers use and the tools the team runs it on.<br />Then I build both in code, motion and sound included.</p>
-        <a href="/work" class="btn btn-solid" style="margin-top:32px;align-self:flex-start;--d:450ms" data-sfx="click" data-reveal>See my work <Icon name="arrow-right" size={14} /></a>
-        <p class="small" style="margin-top:20px;--d:520ms" data-reveal><span class="c-muted">Hiring?</span> <button class="copy-link small c-secondary u" data-copy="xbigbrainnx@gmail.com">Copy my email</button></p>
-        <hr class="rule grow" style="margin-top:40px;--d:600ms" data-reveal="fade" />
-        <span class="eyebrow c-subtle" style="margin-top:20px;--d:650ms" data-reveal>Designed and built with</span>
-        <div class="logos" style="margin-top:14px" data-stagger="50">
-          {(['Figma','Claude','Rive','Lottie','Astro','Supabase','Vercel'] as const).map((n, i) => <span data-reveal="scale" style={`--d:${700 + i * 50}ms`} class="lg"><Logo name={n} size={20} /></span>)}
-        </div>
-      </div>
-
-      <aside class="np" aria-live="polite" data-reveal="fade" style="--d:500ms">
-        <div class="segs" role="tablist" aria-label="Projects">{heroReel.map((p, i) => <button class="seg" role="tab" data-go={i} aria-label={p.name}><span></span></button>)}</div>
-        <div class="np-items">
-          {heroReel.map((p, i) => (
-            <div class:list={['np-item', { on: i === 0 }]}>
-              <div class="counter"><span class="eyebrow c-primary">{String(i + 1).padStart(2,'0')} / {String(heroReel.length).padStart(2,'0')}</span><span class="eyebrow c-muted">Now playing</span></div>
-              <h2 class="np-title"><span>{p.name}</span></h2>
-              <p class="small c-muted" style="margin-top:12px">{p.short}</p>
-              <div class="np-row" style="margin-top:16px"><span class="eyebrow c-subtle">Role</span><span class="small c-secondary">{p.role}</span></div>
-              <div class="np-row"><span class="eyebrow c-subtle">Use case</span><span class="small c-secondary u">{p.useCase}</span></div>
-              <a href={caseHref(p)} class="btn btn-s btn-outline" style="margin-top:20px;align-self:flex-start" data-sfx="click">Read the story</a>
-            </div>
-          ))}
-        </div>
-      </aside>
+    <div class="right">
+      <p>Most apps get opened once. I design the part that brings people back: the flow, the feeling and the character they remember.</p>
+      <div class="row"><a class="btn dark" href="/create"><Icon name="gauge" size={18} />Check if we're a fit</a><a class="btn" href={SITE.telegram} target="_blank" rel="noopener"><Icon name="send" size={18} />Telegram</a></div>
     </div>
-  </section>
+  </div>
 
+  <div class="stage">
+    <a class="fl card f1" href="/playground"><span class="th" style="background:url(/img/village.webp) center/cover"></span><Icon name="arrow" size={12} class="go" /><span class="mono">Playground</span><b>Wander the village</b></a>
+    <a class="fl card f2" href="/shop/lagos-at-3am"><span class="th"><Preview slug="lagos-at-3am" size={200} /></span><Icon name="arrow" size={12} class="go" /><span class="mono">Shop · New</span><b>Lagos at 3am</b></a>
+    <a class="fl card f3" href="/writing"><span class="th pink"><Brainz size={56} /></span><Icon name="arrow" size={12} class="go" /><span class="mono">The Brain Room</span><b>Read my writing</b></a>
+    <a class="fl card f4" href="/create"><span class="th gray"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="5"/><circle class="ring" cx="27" cy="27" r="22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="138" stroke-dashoffset="40" transform="rotate(-90 27 27)"/></svg></span><Icon name="arrow" size={12} class="go" /><span class="mono">Check if we fit</span><b>Five quick taps</b></a>
 
-  <!-- ============ HOW I WORK ============ -->
-  <section class="sec bg-alt" id="how-i-work">
-    <div class="sec-in hiw">
-      <div class="sticky">
-        <span class="eyebrow c-muted" data-reveal>How I work</span>
-        <h2 class="h2s c-heading" style="margin-top:16px" data-split>Talk to the people.<br />Then build it by hand.</h2>
-        <p class="body c-secondary" style="margin-top:20px;max-width:412px">I start with the people who use the product, design it in Figma, and build it in code. The team reviews every round from a link, no Figma account needed.</p>
-        <p class="small c-subtle" style="margin-top:12px;max-width:412px">Client projects and my own products. Based in Lagos, working remote worldwide.</p>
-        <div class="btns" style="margin-top:28px">
-          <button class="btn btn-s btn-solid" data-copy="xbigbrainnx@gmail.com">Copy my email</button>
-          <a href="/work/virelle-store" class="btn btn-s btn-outline">See a case study</a>
-        </div>
-        <ol class="steplist" style="margin-top:40px"><span class="ind" aria-hidden="true"></span>
-          {steps.map((s, i) => <li><a href={`#step-${s.n}`} data-step={s.n} class:list={{ on: i === 0 }}><span class="eyebrow num">{s.n}</span><span class="nm">{s.t}</span></a></li>)}
-        </ol>
+    <section class="radio card" data-radio aria-label="My work, on air">
+      <div class="rtop"><span class="mono"><i class="live"></i>On air · my work</span><span class="mono ink" data-fm>FM 88.1</span></div>
+      <div class="reel" data-reel>
+        {radio.map((p, i) => <a class="slide" href={`/work/${p.slug}`} data-i={i} style={`background:${p.bg || '#eee'}`}><img src={p.img} alt={p.name} loading="eager" style={`object-fit:${p.fit || 'cover'}`} /></a>)}
       </div>
-
-      <div class="steps">
-        {steps.map(s => (
-          <article class="step" id={`step-${s.n}`} data-stagger="80">
-            <span class="eyebrow c-subtle" data-reveal>{s.n}</span>
-            <h3 class="h3 c-heading" style="margin-top:12px" data-reveal>{s.t}</h3>
-            <p class="lede c-muted" style="margin-top:12px;max-width:600px" data-reveal>{s.d}</p>
-            {s.wins && (
-              <div class="wins" style="margin-top:24px" data-reveal>
-                {s.wins.map((w, k) => <div class="wwrap" style={`position:absolute;${pos(w.x,w.y,w.w,w.h)}`}><WinPh title={w.title} path={w.path} src={w.src} code={w.code} style="width:100%;height:100%" /></div>)}
-              </div>
-            )}
-            {s.shot && <div data-reveal style="margin-top:24px"><WinPh title={s.shot.title} path={s.shot.path} src={s.shot.src} style="height:340px" /></div>}
-            {s.note && (
-              <div class="notebox spectrum" style="margin-top:24px" data-reveal="blur">
-                <p class="nb-text">{s.note}</p>
-                <button class="btn btn-s btn-outline nb-copy" data-copy={s.note} style="gap:6px"><Icon name="copy" size={12} />Copy</button>
-              </div>
-            )}
-          </article>
-        ))}
+      <div class="rname"><b data-name>Goalden</b><span class="tag" data-kind>App</span></div>
+      <p class="rline" data-line>Coaches that check in, so people come back.</p>
+      <div class="dial" data-dial>
+        <div class="stations">{radio.map((p, i) => <button data-go={i}>{p.name} {p.fm}</button>)}</div>
+        <div class="ticks">{Array.from({ length: 61 }, (_, i) => <i class={i % 5 === 0 ? 'l' : ''}></i>)}</div>
+        <span class="needle"></span>
       </div>
-    </div>
-  </section>
-
-  <!-- ============ SELECTED WORK ============ -->
-  <section class="sec">
-    <div class="sec-in">
-      <div class="shead">
-        <div class="shead-l"><span class="eyebrow c-muted" data-reveal>Selected work</span><h2 class="h2 c-heading" data-split>Products I designed<br />and built</h2></div>
-        <div class="shead-r" data-reveal style="--d:150ms">
-          <p class="lede c-secondary">Each one has a side customers use and a side the team runs it on. Some are for clients, some are my own products. Open any of them for the full story.</p>
-          <div class="btns"><a href="/work" class="btn btn-s btn-outline">All case studies</a><a href="/cv" class="btn btn-s btn-outline">Get my CV</a><a href="/writing" class="btn btn-s btn-outline">Writing</a></div>
-        </div>
-      </div>
-      <div class="duo-h" style="margin-top:56px" data-reveal>
-        <span class="eyebrow c-subtle">Virelle Wellness Hub</span>
-        <span class="duo-rule" aria-hidden="true"></span>
-        <span class="eyebrow c-muted">Two sides of one business</span>
-      </div>
-      <div class="duo" data-stagger="120">
-        {duo.map((p, i) => (
-          <a href={caseHref(p)} class="work" data-sfx="click" data-reveal data-spot>
-            <Cover slug={p.slug} h={520} class="big" />
-            <div class="cap"><span class="label c-accent">{i === 0 ? 'What customers see' : 'What the team runs on'}</span><span class="eyebrow c-primary ttl">{p.name}<Icon name="arrow-up-right" size={14} class="go" /></span><span class="caption c-muted" style="max-width:420px">{p.short}</span></div>
-          </a>
-        ))}
-      </div>
-      <div class="wgrid" style="margin-top:56px" data-stagger="110">
-        {grid.map(p => (
-          <a href={caseHref(p)} class="work" data-sfx="click" data-reveal data-spot>
-            <Cover slug={p.slug} h={280} />
-            <div class="cap"><span class="eyebrow c-primary ttl">{p.name}<Icon name="arrow-up-right" size={14} class="go" /></span><span class="caption c-muted">{p.short}</span></div>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ BUILT IN CODE ============ -->
-  <section class="sec bt">
-    <div class="sec-in">
-      <div class="shead">
-        <div class="shead-l" style="gap:20px;max-width:520px">
-          <span class="eyebrow c-muted" data-reveal>Design engineering</span>
-          <h2 class="h2 c-heading" data-split>I build what<br />I design</h2>
-          <p class="lede c-secondary" style="max-width:480px">The colors, type and spacing in my Figma file are the same values in the code. What you approve is what goes live.</p>
-          <div class="btns"><a href="/work/virelle-store" class="btn btn-s btn-outline">See the code</a><a href="#how-i-work" class="btn btn-s btn-outline">How I work</a></div>
-        </div>
-        <div class="shead-r points" data-stagger="90">
-          <div class="pt" data-reveal><span class="eyebrow c-primary">One source of truth</span><span class="body c-secondary">Light and dark, named once in Figma and used by the code.</span></div>
-          <div class="pt" data-reveal><span class="eyebrow c-primary">Components, not copies</span><span class="body c-secondary">Every button and card is built once and used everywhere.</span></div>
-          <div class="pt" data-reveal><span class="eyebrow c-primary">Checked on real phones</span><span class="body c-secondary">Every screen is tested on the devices people actually use.</span></div>
-        </div>
-      </div>
-      <div class="dg" data-w="1200" data-h="440" style="margin-top:56px">
-        <div class="dg-in" style="width:1200px;height:440px">
-          <div class="codewin" style={pos(170,0,520,317)} data-reveal>
-            <div class="cbar"><span class="small c-secondary">tokens.css</span><span class="mono-tag c-subtle">~/portfolio</span></div>
-            <div class="code"><pre class="mono c-subtle">{codeLines.map((_, i) => i + 1).join('\n')}</pre><pre class="mono c-secondary" data-type>{codeLines.join('\n')}</pre></div>
-          </div>
-          <div style={`position:absolute;${pos(600,110,460,300)}--d:250ms`} data-reveal><div style="width:100%;height:100%"><WinPh title="Live preview" path="localhost:4321" src="/work/virelle-store/desktop-home.webp" style="width:100%;height:100%" /></div></div>
-          <div class="watch" style={pos(862,370) + "--d:600ms"} data-reveal="scale"><span class="dot"></span><span class="mono-tag c-muted">Watching for changes</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ FIGMA TO LIVE ============ -->
-  <section class="sec bt">
-    <div class="sec-in">
-      <div class="shead">
-        <div class="shead-l" style="gap:20px;max-width:520px">
-          <span class="eyebrow c-muted" data-reveal>Figma to production</span>
-          <h2 class="h2 c-heading" data-split>From a Figma file<br />to a live product</h2>
-          <p class="lede c-secondary" style="max-width:480px">Bring me your screens, or let me design them. I turn them into a working product with real data, motion and both themes.</p>
-          <div class="btns"><a href="/work/virelle-store" class="btn btn-s btn-outline">See Virelle</a><a href="/contact" class="btn btn-s btn-outline">Book a call</a></div>
-        </div>
-        <div class="shead-r points" data-stagger="90">
-          <div class="pt" data-reveal><span class="eyebrow c-primary">Every state, designed</span><span class="body c-secondary">Empty, loading, error and success, in light and dark.</span></div>
-          <div class="pt" data-reveal><span class="eyebrow c-primary">Real components</span><span class="body c-secondary">The same parts in Figma and in the code.</span></div>
-          <div class="pt" data-reveal><span class="eyebrow c-primary">One source of truth</span><span class="body c-secondary">Change it once, and the product changes everywhere.</span></div>
-        </div>
-      </div>
-      <div class="dg" data-w="1200" data-h="420" style="margin-top:56px">
-        <div class="dg-in" style="width:1200px;height:420px">
-          <span class="eyebrow c-subtle abs" style={pos(0,0)}>Before</span><span class="title c-heading abs" style={pos(62,-2)}>Screens in Figma</span>
-          <div class="box" style={pos(0,28,420,370)} data-reveal="left">
-            <span class="mono-tag c-subtle abs" style={pos(16,24)}>Store · Product · Bag</span>
-            {[[16,'home'],[148,'product'],[280,'checkout']].map(([x, k]) => (
-              <div class="scr" style={pos(x as number,60,116,250)}><img class="devimg" src={`/work/virelle-store/${k}.webp`} alt="" loading="lazy" /></div>
-            ))}
-          </div>
-          <span class="arrow grow" style={pos(430,224,50,2) + "--d:400ms"} data-reveal="fade"></span>
-          <div class="me" style={pos(490,150,220,190) + "--d:550ms"} data-reveal="scale">
-            <span class="mono-tag c-subtle">Design + build</span>
-            <span class="title c-heading">Turn this file into<br />the live store</span>
-            {['Components','Data binding','Light and dark','Motion and sound'].map(t => <span class="mono-tag c-muted">·  {t}</span>)}
-          </div>
-          <span class="arrow grow" style={pos(720,224,50,2) + "--d:750ms"} data-reveal="fade"></span>
-          <span class="eyebrow c-subtle abs" style={pos(780,0)}>After</span><span class="title c-heading abs" style={pos(833,-2)}>The product that ships</span>
-          <div class="box after" style={pos(780,28,420,370) + "--d:900ms"} data-reveal>
-            <span class="mono-tag c-muted abs" style={pos(16,170)}>Live components</span>
-            <div class="phone" style={pos(135,40,150,300)}>
-              <img class="devimg ph-in" src="/work/real/store-product.webp" alt="" loading="lazy" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ EVERY SURFACE ============ -->
-  <section class="sec bt">
-    <div class="sec-in">
-      <div class="shead">
-        <div class="shead-l"><span class="eyebrow c-muted" data-reveal>One product, every surface</span><h2 class="h2 c-heading" data-split>What I design<br />is what ships</h2></div>
-        <div class="shead-r" data-reveal style="--d:150ms">
-          <p class="lede c-secondary">The store, the app, the team’s CRM, the box it ships in and the posts that sell it. One system across all of them, so nothing drifts.</p>
-          <div class="btns"><a href="/work/virelle-store" class="btn btn-s btn-outline">See Virelle</a><a href="/work?f=brand" class="btn btn-s btn-outline">Brand work</a></div>
-        </div>
-      </div>
-      <div class="dg" data-w="1200" data-h="420" style="margin-top:56px">
-        <div class="dg-in" style="width:1200px;height:420px">
-          <svg class="abs" width="1200" height="420" viewBox="0 0 1200 420" fill="none" aria-hidden="true" style="left:0;top:0">
-            <defs><linearGradient id="spec" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#F30058"/><stop offset=".25" stop-color="#FF483C"/><stop offset=".45" stop-color="#FFA41C"/><stop offset=".6" stop-color="#71FF19"/><stop offset=".8" stop-color="#19F2FF"/><stop offset="1" stop-color="#3084FF"/></linearGradient></defs>
-            {lines.map((l, i) => <g transform={`translate(${l.x} ${l.y})`}><path d={l.d} pathLength="1" stroke="url(#spec)" stroke-width="1.5" data-draw style={`--d:${300 + i * 120}ms`} /></g>)}
-          </svg>
-          {devices.map(d => (
-            <>
-              <div class="dev" style={pos(d.x,d.y,d.w,d.h) + `border-radius:${d.r}px;--d:${devices.indexOf(d) * 90}ms`} data-reveal="scale" data-hover-sfx>{(d as any).img ? <img class="devimg" src={(d as any).img} alt="" loading="lazy" /> : d.bars.map(([x,y,w]) => <span class="bar5" style={pos(x,y,w,5)}></span>)}</div>
-              <span class="mono-tag c-subtle abs" style={pos(d.lx,d.ly)}>{d.n}</span>
-            </>
-          ))}
-          <div class="core" style={pos(499,176,203,68)} data-reveal="scale"><span class="mono-tag c-primary">One system</span><span class="mono-tag c-subtle">colors · type · motion</span></div>
-        </div>
-      </div>
-      <div class="caps3" style="margin-top:56px" data-stagger="100">
-        {[['One brand','The app, the box and the posts look like one company.'],['One system','Colors, type and parts are shared across every surface.'],['No drift','Change it once, and every surface gets the change.']].map(([t,d]) => (
-          <div class="c3" data-reveal><span class="eyebrow c-primary">{t}</span><span class="caption c-muted" style="max-width:340px">{d}</span></div>
-        ))}
-      </div>
-      <div style="margin-top:56px">
-        <span class="eyebrow c-muted">Surfaces I design</span>
-        <div class="surf" style="margin-top:16px" data-stagger="50">
-          {surfIcons.map(([t, ic]) => <div class="sf" data-reveal data-hover-sfx><span class="c-primary"><Icon name={ic} size={16} /></span><span class="eyebrow c-secondary">{t}</span></div>)}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ ME OR A TEMPLATE ============ -->
-  <section class="sec bg-alt">
-    <div class="sec-in">
-      <div class="shead">
-        <div class="shead-l"><span class="eyebrow c-muted" data-reveal>Me or a template?</span><h2 class="h2 c-heading" data-split>Use the right<br />tool for the job</h2></div>
-        <div class="shead-r" data-reveal style="--d:150ms">
-          <p class="lede c-secondary">A custom product pays off when people use it every day and a team runs it. For a simple one-page site, a Wintech Template is the honest call.</p>
-          <div class="btns"><a href="https://wintechstudio.com" class="btn btn-s btn-outline">Wintech Templates</a></div>
-        </div>
-      </div>
-      <table class="cmp" style="margin-top:56px">
-        <thead><tr><th class="eyebrow c-subtle">Bring me in when</th><th class="eyebrow c-subtle">Me</th><th class="eyebrow c-subtle">Template</th></tr></thead>
-        <tbody data-stagger="70">
-          {compare.map(([t, me]) => (
-            <tr data-reveal="left"><td class="body c-secondary">{t}</td>
-              <td class:list={['body', me ? 'c-primary' : 'c-subtle']}>{me ? '✓' : '–'}</td>
-              <td class:list={['body', me ? 'c-subtle' : 'c-primary']}>{me ? '–' : '✓'}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- ============ WHY TEAMS ============ -->
-  <section class="sec">
-    <div class="sec-in">
-      <div class="shead">
-        <div class="shead-l"><span class="eyebrow c-muted" data-reveal>Why teams work with me</span><h2 class="h2 c-heading" data-split>Ship faster, with<br />fewer people</h2></div>
-        <div class="shead-r" data-reveal style="--d:150ms"><p class="lede c-secondary">One person holds the design, the code and the motion. Fewer handoffs means less time lost, and the product matches what you signed off.</p></div>
-      </div>
-      <div class="why" style="margin-top:56px" data-stagger="120">
-        <div class="wcell" data-reveal>
-          <div class="dg panel" data-w="584" data-h="290"><div class="dg-in" style="width:584px;height:290px">
-            <span class="small c-muted abs" style={pos(60,52)}>Usual way</span>
-            <span class="chip fill" style={pos(60,80)}>Design</span><span class="hl" style={pos(150,97,60,1)}></span>
-            <span class="chip" style={pos(220,80)}>Handoff</span><span class="hl" style={pos(320,97,60,1)}></span>
-            <span class="chip" style={pos(380,80)}>Rebuild ×3</span>
-            <span class="small c-muted abs" style={pos(60,160)}>With me</span>
-            <span class="chip" style={pos(60,188)}>Figma file</span>
-            <span class="arrow grow" style={pos(166,204,250,2)} data-anim></span><span class="dot8 travel" style={pos(162,201,8,8)} data-anim></span>
-            <span class="chip" style={pos(420,188)}>Ships</span>
-          </div></div>
-          <div class="cap"><span class="eyebrow c-primary">Less handoff</span><span class="caption c-muted" style="max-width:520px">Design and build sit with one person, so nothing gets lost or rebuilt between Figma and code.</span></div>
-        </div>
-        <div class="wcell" data-reveal>
-          <div class="dg panel" data-w="584" data-h="290"><div class="dg-in" style="width:584px;height:290px">
-            <div class="tool" style={pos(40,60,150,170)}><span class="small c-secondary abs" style={pos(10,8)}>Figma</span>
-              <img class="devimg tin" src="/work/real/crm-roles.webp" alt="" loading="lazy" /></div>
-            <span class="hl" style={pos(190,145,40,1)}></span>
-            <div class="tool" style={pos(230,60,314,170)}><span class="small c-secondary abs" style={pos(10,8)}>Code</span>
-              <pre class="mono c-secondary tcode">{pcode.slice(3).join('\n')}</pre></div>
-          </div></div>
-          <div class="cap"><span class="eyebrow c-primary">Designer speed, builder control</span><span class="caption c-muted" style="max-width:520px">I sketch fast in Figma, then shape the details in code: states, motion, sound and real data.</span></div>
-        </div>
-        <div class="wcell" data-reveal>
-          <div class="dg panel" data-w="584" data-h="290"><div class="dg-in" style="width:584px;height:290px">
-            {[[60,'30%','day 10, before','border-strong'],[230,'70%','day 10, after','text-primary'],[400,'3','staff roles, one CRM','border-strong']].map(([x,n,l,c]) => (
-              <><span class="stat abs" style={pos(x as number,110)} data-count={String(parseInt(n as string))} data-suffix={(n as string).includes('%') ? '%' : ''}>{n}</span><span class="abs" style={pos(x as number,170,110,2)+`background:var(--${c})`}></span><span class="small c-muted abs" style={pos(x as number,184)}>{l}</span></>
-            ))}
-          </div></div>
-          <div class="cap"><span class="eyebrow c-primary">Measured, not guessed</span><span class="caption c-muted" style="max-width:520px">I track return rate for customers and time per task for staff, and report what changed.</span></div>
-        </div>
-        <div class="wcell" data-reveal>
-          <div class="dg panel" data-w="584" data-h="290"><div class="dg-in" style="width:584px;height:290px">
-            {[[40,'Motion'],[102,'Sound'],[164,'Touch']].map(([y,l], n) => (
-              <><svg class="abs sense" style={pos(150,y as number,220,70) + `--n:${n - 1}`} viewBox="0 0 220 70" fill="none" aria-hidden="true"><path d="M218.913 0.5L159.77 69.5H1.08691L60.2305 0.5H218.913Z" fill="var(--bg-page)" stroke="var(--border-strong)"/></svg>
-                <span class="small c-secondary abs" style={pos(400,(y as number)+26)}>{l}</span></>
-            ))}
-          </div></div>
-          <div class="cap"><span class="eyebrow c-primary">Motion, sound and touch</span><span class="caption c-muted" style="max-width:520px">Small, quiet feedback that makes a product feel cared for. Sound stays off until you turn it on.</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ IN PRODUCTION ============ -->
-  <section class="sec bt">
-    <div class="sec-in">
-      <div class="shead">
-        <div class="shead-l"><span class="eyebrow c-muted" data-reveal>In production</span><h2 class="h2 c-heading" data-split>Products I’ve helped<br />ship</h2></div>
-        <div class="shead-r" data-reveal style="--d:150ms"><p class="lede c-secondary">Client work and my own products, live and in use.{testimonials.length > 0 && ' Here is what the people I work with say.'}</p></div>
-      </div>
-      <div class="marks" style="margin-top:56px" data-stagger="70">{['Virelle Wellness Hub','Mylo','Goalden','Wintech Studio','Tobel Pearls','BlackGold Studio'].map(m => <span data-reveal>{m}</span>)}</div>
-      {testimonials.length > 0 && (
-        <div class="tms" style="margin-top:56px">{testimonials.map(q => (
-          <figure class="tm"><figcaption class="person"><span class="av"></span><span><span class="eyebrow c-primary">{q.name}</span><span class="small c-subtle">{q.role}</span></span></figcaption><blockquote class="body c-muted">{q.quote}</blockquote></figure>
-        ))}</div>
-      )}
-    </div>
-  </section>
-
-  <!-- ============ NEWSLETTER ============ -->
-  <section class="sec bg-alt" id="newsletter">
-    <div class="sec-in nl">
-      <div class="nl-l">
-        <span class="eyebrow c-muted" data-reveal>Newsletter</span>
-        <h2 class="h2 c-heading" data-split>Join The<br />Brain Room</h2>
-        <p class="body c-secondary">Notes on design, building and products people come back to.<br />About once a month.</p>
-      </div>
-      <form class="nl-form" data-reveal style="--d:200ms" action="#" method="post" data-todo="newsletter provider">
-        <label class="sr" for="nl-email">Email</label>
-        <input id="nl-email" name="email" type="email" placeholder="you@email.com" required class="small" />
-        <button class="btn btn-solid" data-sfx="success">Subscribe</button>
-      </form>
-    </div>
-  </section>
-</Base>
-
-<style>
-  .abs, .dg-in > * { position:absolute; }
-  .dg-in > .mono-tag { white-space:nowrap; }
-  /* Hero */
-  .hero { position:relative; height:836px; overflow:hidden; }
-  .reel { position:absolute; inset:-64px 0 0 0; background:var(--bg-alt); }
-  .frame { position:absolute; inset:0; opacity:0; transition:opacity 800ms var(--ease); }
-  .frame.on { opacity:1; }
-  .rive-scene { position:absolute; top:0; left:50%; width:1440px; max-width:none; height:900px; transform:translateX(-50%); }
-  /* Phones: zoom into the middle column so the main character fills the top, below the nav */
-  @media (max-width:1023px){ .rive-scene { width:170vw; height:106.25vw; left:-52.7vw; top:56px; transform:none; } .hero-in { padding-top:300px !important; } }
-  .frame video, .frame .scene { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 0; }
-  .reel-label { position:absolute; left:1040px; top:150px; }
-  /* Fade the scene into the page so the headline and Now Playing stay readable over any artwork */
-  .fade { position:absolute; left:0; right:0; top:290px; bottom:0; background:linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--bg-page) 70%, transparent) 120px, color-mix(in srgb, var(--bg-page) 92%, transparent) 240px, var(--bg-page) 380px); }
-  .hero-in { position:relative; height:100%; max-width:1440px; margin:0 auto; }
-  .copy { position:absolute; left:160px; top:316px; width:560px; display:flex; flex-direction:column; }
-  .hline { height:1px; background:var(--text-secondary); opacity:.7; }
-  .copy-link { background:none; border:0; padding:0; cursor:pointer; }
-  .rule { border:0; height:1px; background:var(--border-default); margin:0; }
-  .logos { display:flex; gap:20px; align-items:center; }
-  .np { position:absolute; left:1020px; top:315px; width:300px; }
-  .segs { display:flex; gap:4px; }
-  .seg { flex:1; height:2px; padding:0; border:0; background:var(--border-divider); position:relative; cursor:pointer; }
-  .seg::before { content:''; position:absolute; inset:-6px 0; }
-  .seg span { position:absolute; inset:0; background:var(--text-primary); transform:scaleX(var(--p,0)); transform-origin:left; }
-  .np-items { display:grid; margin-top:28px; }
-  .np-item { grid-area:1/1; display:flex; flex-direction:column; opacity:0; visibility:hidden; transform:translateY(6px); transition:opacity 400ms var(--ease-em), transform 400ms var(--ease-em), visibility 0s 400ms; }
-  .np-item.on { opacity:1; visibility:visible; transform:none; transition:opacity 400ms var(--ease-em), transform 400ms var(--ease-em); }
-  .counter { display:flex; gap:10px; }
-  .np-title { font:900 16px/20px var(--f-display); text-transform:uppercase; color:var(--text-heading); margin-top:12px; }
-  .np-row { display:flex; padding:3px 0; } .np-row > :first-child { width:96px; flex:none; padding-top:2px; }
-  @media (max-width:767px){ .copy p br { display:none; } }
-  @media (max-width:1439px){ .copy { left:var(--px); } .np { left:auto; right:var(--px); } }
-  @media (max-width:1023px){
-    .hero { height:auto; } .hero-in { padding:200px var(--px) 64px; display:flex; flex-direction:column; gap:56px; }
-    .copy, .np { position:relative; left:auto; right:auto; top:auto; width:100%; max-width:560px; }
-    .reel-label { left:var(--px); top:120px; } .fade { top:120px; }
-  }
-
-  /* How I work: 440 sticky column, gap 138, 622 steps column, steps gap 96 */
-  .hiw { display:flex; gap:138px; }
-  .sticky { width:440px; flex:none; position:sticky; top:104px; align-self:flex-start; display:flex; flex-direction:column; }
-  .steplist a { display:flex; align-items:center; gap:20px; padding:11px 0; border-bottom:1px solid var(--border-default); }
-  .steplist .num { color:var(--text-subtle); } .steplist .nm { font:500 13px/20px var(--f-body); color:var(--text-muted); }
-  .steplist a.on { border-bottom-color:var(--border-active); } .steplist a.on .num, .steplist a.on .nm { color:var(--text-primary); }
-  .steps { width:622px; display:flex; flex-direction:column; gap:96px; }
-  .step { display:flex; flex-direction:column; scroll-margin-top:120px; }
-  .wins { position:relative; height:380px; }
-  .mt24 { margin-top:24px; }
-  .notebox { position:relative; min-height:100px; padding:16px 120px 16px 16px; }
-  .nb-text { font:400 14px/21px var(--f-body); color:var(--text-primary); max-width:480px; }
-  .nb-copy { position:absolute; right:14px; top:14px; }
-  @media (max-width:1279px){ .hiw { gap:64px; } .sticky { width:360px; } .steps { flex:1; width:auto; } .wins { height:auto; display:flex; flex-direction:column; gap:16px; } .wwrap { position:relative!important; left:auto!important; top:auto!important; width:100%!important; height:240px!important; translate:none!important; } }
-  @media (max-width:1023px){ .hiw { flex-direction:column; } .sticky { position:static; width:100%; } .notebox { padding-right:16px; padding-bottom:56px; } .nb-copy { top:auto; bottom:14px; } }
-
-  .devimg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top; border-radius:inherit; }
-  .ph-in { inset:6px; width:calc(100% - 12px); height:calc(100% - 12px); border-radius:18px; }
-  .tin { inset:32px 8px 8px; width:calc(100% - 16px); height:calc(100% - 40px); border-radius:4px; object-position:top left; }
-  .tcode { position:absolute; left:12px; top:30px; margin:0; font-size:10.5px; line-height:16px; }
-  /* Selected work */
-  .work { display:flex; flex-direction:column; }
-  .cap { display:flex; flex-direction:column; gap:8px; padding-top:16px; }
-  .work:hover :global(.cover-ph) { border-color:var(--border-strong); }
-  .wgrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
-  .duo-h { display:flex; align-items:center; gap:16px; margin-bottom:16px; }
-  .duo-rule { flex:1; height:1px; background:var(--border-default); }
-  .duo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-  @media (max-width:1023px){ .wgrid, .duo { grid-template-columns:1fr; } .duo-h .eyebrow.c-muted { display:none; } .work :global(.big) { height:auto!important; aspect-ratio:16/10; } }
-
-  /* Points list (right column) */
-  .points { gap:0; }
-  .pt { display:flex; flex-direction:column; gap:8px; padding:20px 0 24px; border-top:1px solid var(--border-default); }
-
-  /* Scaled diagrams: drawn at Figma size, scaled to fit */
-  .dg { position:relative; width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-  .dg::-webkit-scrollbar { display:none; }
-  .dg-in { position:relative; zoom:var(--k,1); }
-  .dg.swipe::after { content:'Swipe'; position:sticky; left:calc(100% - 64px); bottom:8px; display:inline-block; padding:3px 8px; font:500 10px/14px var(--f-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); background:var(--bg-page); border:1px solid var(--border-default); }
-  .codewin { background:var(--bg-code); border:1px solid var(--border-divider); border-radius:10px; overflow:hidden; }
-  .cbar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid var(--border-default); }
-  .code { display:flex; gap:16px; padding:16px 16px 18px; }
-  .code pre { margin:0; white-space:pre; }
-  .watch { display:flex; align-items:center; gap:6px; padding:4px 8px; background:var(--bg-page); border:1px solid var(--border-default); border-radius:4px; }
-  .dot { width:6px; height:6px; border-radius:50%; background:var(--text-muted); animation:blink 1.6s ease-in-out infinite; }
-  @keyframes blink { 50% { opacity:.3; } }
-  .box { background:var(--bg-alt); border:1px solid var(--border-default); border-radius:10px; }
-  .box > * { position:absolute; }
-  .scr { background:var(--bg-page); border:1px solid var(--border-default); border-radius:8px; overflow:hidden; }
-  .scr > * { position:absolute; }
-  .bar6 { background:var(--border-strong); border-radius:3px; }
-  .cta { background:var(--text-secondary); border-radius:4px; }
-  .arrow { background:var(--spectrum-x); }
-  .me { display:flex; flex-direction:column; gap:8px; padding:14px; background:var(--bg-alt); border:1px solid var(--border-strong); border-radius:8px; }
-  .phone { background:#0B0B10; border:1px solid var(--border-strong); border-radius:22px; overflow:hidden; }
-  .phone > * { position:absolute; border-radius:6px; }
-  .pb { background:var(--bg-alt); } .pr { background:var(--border-default); }
-  .dev { background:var(--bg-alt); border:1px solid var(--border-strong); overflow:hidden; }
-  .dev > * { position:absolute; }
-  .bar5 { background:var(--border-strong); border-radius:2px; }
-  .core { display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 16px; background:var(--bg-alt); border:1px solid var(--border-active); border-radius:6px; }
-
-  .caps3 { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; }
-  .c3 { display:flex; flex-direction:column; gap:8px; padding-top:16px; border-top:1px solid var(--border-default); }
-  .surf { display:grid; grid-template-columns:repeat(8,1fr); gap:16px; }
-  .sf { display:flex; flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid var(--border-default); }
-  @media (max-width:1023px){ .caps3 { grid-template-columns:1fr; } .surf { grid-template-columns:repeat(2,1fr); } }
-
-  /* Compare table */
-  .cmp { width:100%; border-collapse:collapse; }
-  .cmp th { text-align:left; padding:12px 0; border-bottom:1px solid var(--border-strong); }
-  .cmp td { padding:18px 0; border-bottom:1px solid var(--border-default); }
-  .cmp th:not(:first-child), .cmp td:not(:first-child) { width:90px; text-align:center; }
-
-  /* Why teams */
-  .why { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:56px 32px; }
-  .wcell { display:flex; flex-direction:column; min-width:0; }
-  .panel { background:var(--bg-alt); border:1px solid var(--border-default); }
-  .chip { padding:7px 14px; border:1px solid var(--border-strong); border-radius:4px; background:var(--bg-page); font:400 13px/19.5px var(--f-body); color:var(--text-secondary); white-space:nowrap; }
-  .chip.fill { background:var(--border-strong); color:var(--text-primary); }
-  .hl { background:var(--border-strong); }
-  .dot8 { border-radius:50%; background:var(--text-primary); }
-  .tool { background:var(--bg-page); border:1px solid var(--border-strong); border-radius:6px; overflow:hidden; }
-  .tool > * { position:absolute; }
-  .bar4 { background:var(--border-strong); }
-  .stat { font:900 40px/48px var(--f-display); color:var(--text-secondary); }
-  @media (max-width:1023px){ .why { grid-template-columns:minmax(0,1fr); } }
-
-  /* In production */
-  .marks { display:flex; flex-wrap:wrap; gap:16px 48px; }
-  .marks span { font:500 18px/20px var(--f-body); color:var(--text-subtle); }
-  .tms { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; }
-  .tm { display:flex; flex-direction:column; gap:16px; padding-top:24px; border-top:1px solid var(--border-strong); }
-  .person { display:flex; align-items:center; gap:12px; } .person > span:last-child { display:flex; flex-direction:column; gap:2px; }
-  .av { width:28px; height:28px; background:var(--bg-alt); border:1px solid var(--border-strong); }
-
-  /* Newsletter */
-  .nl { display:flex; justify-content:space-between; align-items:center; gap:40px; }
-  .nl-l { width:520px; display:flex; flex-direction:column; gap:16px; }
-  .nl-form { display:flex; gap:8px; align-items:center; }
-  .nl-form input { width:320px; height:46px; padding:12px 14px; background:var(--bg-page); color:var(--text-primary); border:1px solid var(--border-strong); border-radius:4px; }
-  .nl-form input::placeholder { color:var(--text-subtle); }
-  @media (max-width:1023px){ .nl { flex-direction:column; align-items:flex-start; } .nl-l { width:100%; } .nl-form { width:100%; } .nl-form input { flex:1; width:auto; } }
-  /* ---- motion details ---- */
-  .np-line { height:1px; background:var(--border-divider); }
-  .frame { transform:scale(1.04); transition:opacity 900ms var(--ease), transform 7000ms linear; }
-  .frame.on { transform:scale(1); }
-  .np-title { overflow:hidden; }
-  .np-title span { display:block; transform:translateY(100%); transition:transform 600ms var(--ease-dec) 120ms; }
-  .np-item.on .np-title span { transform:none; }
-  .lg { display:inline-flex; transition:transform var(--dur-2) var(--ease-dec); }
-  .lg { cursor:default; user-select:none; }
-  .motion .rule.grow { transform-origin:left; transform:scaleX(0); transition:transform 900ms var(--ease-dec) var(--d,0ms); opacity:1; }
-  .motion .rule.grow.in { transform:none; }
-  .steplist { position:relative; }
-  .ind { position:absolute; left:0; height:1px; width:100%; background:var(--border-active); top:var(--iy,42px); transition:top 500ms var(--ease-dec); z-index:1; }
-  .steplist a.on { border-bottom-color:var(--border-default); }
-  .steplist a { transition:padding-left var(--dur-3) var(--ease-dec); }
-  .steplist a:hover { padding-left:6px; }
-  .steplist .num, .steplist .nm { transition:color var(--dur-2); }
-  .work :global(.cover-ph) { transition:border-color var(--dur-2); }
-  .work :global(.cover-ph > *) { transition:transform 900ms var(--ease-dec); }
-  .work:hover :global(.cover-ph > *) { transform:scale(1.03); }
-  .ttl { display:inline-flex; align-items:center; gap:6px; }
-  .ttl :global(.go) { opacity:0; transform:translate(-4px, 4px); transition:opacity var(--dur-2), transform var(--dur-3) var(--ease-dec); }
-  .work:hover .ttl :global(.go) { opacity:1; transform:none; }
-  .motion .grow { transform-origin:left; transform:scaleX(0); transition:transform 1000ms var(--ease-dec) var(--d,0ms); }
-  .motion .grow.in { transform:none; }
-  .motion .travel { opacity:0; }
-  .motion .travel.in { opacity:1; animation:travel 1600ms var(--ease-dec) 200ms both; }
-  @keyframes travel { from { transform:translateX(0); } to { transform:translateX(248px); } }
-  @keyframes pulse { 50% { box-shadow:0 0 0 4px color-mix(in srgb, var(--text-primary) 15%, transparent); } }
-  .motion .travel.in { transform:translateX(248px); }
-  .chip { transition:border-color var(--dur-2), transform var(--dur-3) var(--ease-dec); }
-  .chip:hover { border-color:var(--border-active); transform:translateY(-2px); }
-  .sense { transition:transform 600ms var(--ease-dec); }
-  .wcell:hover .sense { transform:translate(calc(var(--n) * -14px), calc(var(--n) * 10px)); }
-  .dev { transition:border-color var(--dur-2), transform var(--dur-3) var(--ease-dec); }
-  .dev:hover { border-color:var(--border-active); transform:translateY(-4px); }
-  .core { }
-  @keyframes breathe { 50% { border-color:var(--border-strong); } }
-  .sf :global(.icon) { transition:transform var(--dur-3) var(--ease-dec); }
-  .sf:hover :global(.icon) { transform:translateY(-3px) scale(1.1); }
-  .sf { transition:border-color var(--dur-2); } .sf:hover { border-top-color:var(--border-active); }
-  .cmp tbody tr { transition:background var(--dur-2); } .cmp tbody tr:hover { background:var(--bg-page); }
-  .marks span { transition:color var(--dur-2); } .marks span:hover { color:var(--text-primary); }
-  .after .phone > * { overflow:hidden; position:absolute; }
-  .motion .after.in .pr { animation:fillin 900ms var(--ease-dec) both; }
-  .motion .after.in .pr:nth-of-type(3) { animation-delay:150ms; } .motion .after.in .pr:nth-of-type(4) { animation-delay:300ms; }
-  @keyframes fillin { from { transform:scaleX(.2); transform-origin:left; opacity:.3; } to { transform:none; opacity:1; } }
-  .wwrap { transition:transform var(--dur-3) var(--ease-dec); }
-  .wins:hover .wwrap:last-child { transform:translate(8px, 8px); }
-  .notebox { transition:transform var(--dur-3) var(--ease-dec); } .notebox:hover { transform:translateY(-2px); }
-</style>
+    </section>
+  </div>
+</Shell>
 
 <script>
-  import { play } from '../lib/sensory';
-
-  // Scale Figma-size diagrams to the available width.
-  const fit = () => document.querySelectorAll<HTMLElement>('.dg').forEach(d => {
-    // Scale to fit, but never below a readable size. On phones, the rest scrolls sideways.
-    const w = Number(d.dataset.w), avail = d.clientWidth, min = d.classList.contains('panel') ? 0.78 : 0.62;
-    const k = Math.min(1, Math.max(min, avail / w));
-    d.style.setProperty('--k', String(k));
-    d.classList.toggle('swipe', k * w > avail + 2);
-  });
-  fit(); addEventListener('resize', fit);
-
-  // Hero reel: left timer line + right segments drive frames and Now Playing.
-  const frames = [...document.querySelectorAll<HTMLElement>('.reel .frame')];
-  const items = [...document.querySelectorAll<HTMLElement>('.np-item')];
-  const segs = [...document.querySelectorAll<HTMLElement>('.seg span')];
-  const DUR = 7000, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Rive hero scenes: one player per frame, only the frame on screen plays.
-  const rives = new Map<HTMLElement, any>();
-  if (document.querySelector('canvas[data-rive]')) import('@rive-app/canvas').then(({ Rive, Layout, Fit, Alignment, RuntimeLoader }) => {
-  RuntimeLoader.setWasmUrl('/rive/rive.wasm');
-  frames.forEach(f => {
-    const c = f.querySelector<HTMLCanvasElement>('canvas[data-rive]'); if (!c) return;
-    const r = new Rive({ src: c.dataset.rive!, canvas: c, autoplay: false, stateMachines: 'State Machine 1',
-      layout: new Layout({ fit: Fit.Contain, alignment: Alignment.TopCenter }),
-      onLoad: () => { r.resizeDrawingSurfaceToCanvas(); if (f.classList.contains('on') && !reduce) r.play(); } });
-    rives.set(f, r);
-  });
-  addEventListener('resize', () => rives.forEach(r => r.resizeDrawingSurfaceToCanvas()));
-  });
-  let i = 0, t0 = performance.now();
-  const show = (n: number) => {
-    i = (n + items.length) % items.length; t0 = performance.now();
-    frames.forEach((f, k) => {
-      f.classList.toggle('on', k === i);
-      const v = f.querySelector('video'); if (v) k === i ? v.play().catch(() => {}) : v.pause();
-      const r = rives.get(f); if (r && !reduce) k === i ? r.play() : r.pause();
-      f.querySelector('[data-film]')?.dispatchEvent(new Event(k === i ? 'film:play' : 'film:stop'));
-    });
-    items.forEach((f, k) => f.classList.toggle('on', k === i));
-    segs.forEach((s, k) => s.style.setProperty('--p', k < i ? '1' : '0'));
-  };
-  const tick = (now: number) => {
-    if (!document.hidden && !reduce) {
-      const p = Math.min(1, (now - t0) / (Number(frames[i]?.dataset.dur) || DUR));
-      segs[i]?.style.setProperty('--p', String(p));
-      if (p >= 1) show(i + 1);
+  document.addEventListener('astro:page-load', () => {
+    const R = document.querySelector<HTMLElement>('[data-radio]'); if (!R) return;
+    const slides = [...R.querySelectorAll<HTMLElement>('.slide')];
+    const st = [...R.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const meta = st.map((b) => b.textContent!.trim());
+    const info = (window as any).__RADIO__;
+    let cur = 0, timer = 0;
+    function show(i: number) {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => { let d = k - cur; if (d > slides.length / 2) d -= slides.length; if (d < -slides.length / 2) d += slides.length; s.dataset.d = String(Math.max(-3, Math.min(3, d))); });
+      st.forEach((b, k) => b.classList.toggle('on', k === cur));
+      const p = info[cur]; R.querySelector('[data-name]')!.textContent = p.name; R.querySelector('[data-kind]')!.textContent = p.kind; R.querySelector('[data-line]')!.textContent = p.line; R.querySelector('[data-fm]')!.textContent = 'FM ' + p.fm;
+      R.querySelector<HTMLElement>('.stations')!.style.transform = `translateX(${-st[cur].offsetLeft - st[cur].offsetWidth / 2 + R.querySelector<HTMLElement>('.stations')!.parentElement!.clientWidth / 2}px)`;
     }
-    requestAnimationFrame(tick);
-  };
-    document.querySelectorAll<HTMLElement>('[data-go]').forEach(b => b.addEventListener('click', () => { show(Number(b.dataset.go)); play('tick'); }));
-  show(0); requestAnimationFrame(tick);
-  addEventListener('intro-done', () => show(0), { once: true });
-
-
-  // How I work: the step in the middle of the screen lights up in the list.
-  const links = new Map([...document.querySelectorAll<HTMLElement>('[data-step]')].map(a => [a.dataset.step!, a]));
-  const stepsEls = [...document.querySelectorAll<HTMLElement>('.step')];
-  const ind = document.querySelector<HTMLElement>('.ind');
-  let cur = '';
-  const pickStep = () => {
-    let id = stepsEls[0]?.id ?? '';
-    for (const st of stepsEls) if (st.getBoundingClientRect().top < innerHeight * 0.5) id = st.id;
-    if (id === cur) return; cur = id;
-    links.forEach(a => a.classList.remove('on'));
-    const a = links.get(id.replace('step-', ''));
-    if (a) { a.classList.add('on'); ind?.style.setProperty('--iy', `${a.offsetTop + a.offsetHeight - 1}px`); }
-  };
-  addEventListener('scroll', pickStep, { passive: true }); pickStep();
+    const auto = () => { clearInterval(timer); timer = window.setInterval(() => show(cur + 1), 3800); };
+    st.forEach((b, k) => b.addEventListener('click', () => { show(k); auto(); }));
+    slides.forEach((s, k) => s.addEventListener('click', (e) => { if (k !== cur) { e.preventDefault(); show(k); auto(); } }));
+    let sx = 0; R.addEventListener('pointerdown', (e) => (sx = e.clientX)); R.addEventListener('pointerup', (e) => { const dx = e.clientX - sx; if (Math.abs(dx) > 40) { show(cur + (dx < 0 ? 1 : -1)); auto(); } });
+    show(1); auto();
+    // Lagos time and weather (Open-Meteo, no key).
+    const clock = document.querySelector('[data-clock]');
+    const tick = () => { if (clock) clock.textContent = 'Lagos ' + new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }).format(new Date()).toUpperCase(); };
+    tick(); setInterval(tick, 30000);
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=6.45&longitude=3.39&current=temperature_2m').then((r) => r.json()).then((j) => { const w = document.querySelector('[data-weather]'); if (w && j.current) w.textContent = Math.round(j.current.temperature_2m) + '°C'; }).catch(() => {});
+  });
 </script>
+<script is:inline define:vars={{ items: radio.map(({ name, kind, line, fm }) => ({ name, kind, line, fm })) }}>window.__RADIO__ = items;</script>
+
+<style>
+  .statusline{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line);margin:-16px 0 34px}
+  .st{display:flex;align-items:center;gap:14px}
+  .statusline .mono{font-size:10px}
+  .ink{color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+  .hero{display:grid;grid-template-columns:1fr 380px;gap:40px;align-items:end}
+  .hero h1{font-size:40px;line-height:44px;letter-spacing:-.03em;font-weight:600;margin:14px 0 16px}
+  .hero .g{color:var(--ink2)}
+  .hero mark{background:var(--hl);color:var(--ink);padding:0 6px;border-radius:8px}
+  .mk{display:inline-flex;vertical-align:-4px}
+  .worked{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--ink2)}
+  .worked .mono{font-size:9.5px}
+  .right p{color:var(--ink2);font-size:16px;line-height:26px;margin:0 0 22px}
+  .stage{position:relative;height:370px;margin-top:56px;display:flex;justify-content:center}
+  .radio{position:relative;width:420px;height:300px;border-radius:30px;padding:16px 20px 0;overflow:hidden;user-select:none}
+  .rtop{display:flex;justify-content:space-between}
+  .rtop .mono{font-size:9.5px;display:flex;align-items:center;gap:8px}
+  .live{width:6px;height:6px;border-radius:50%;background:#E5484D;display:inline-block;animation:blink 1.4s infinite}
+  @keyframes blink{50%{opacity:.3}}
+  .reel{position:relative;height:150px;margin:12px -20px 0}
+  .slide{position:absolute;top:0;left:50%;width:188px;height:150px;border-radius:18px;overflow:hidden;transition:transform .6s cubic-bezier(.2,0,0,1),opacity .5s,filter .5s;box-shadow:0 10px 30px rgba(0,0,0,.14);border:3px solid #fff}
+  .slide img{width:100%;height:100%}
+  .slide[data-d="0"]{transform:translateX(-50%) scale(1);z-index:3}
+  .slide[data-d="-1"]{transform:translateX(-128%) scale(.7);z-index:2;filter:saturate(.8)}
+  .slide[data-d="1"]{transform:translateX(28%) scale(.7);z-index:2;filter:saturate(.8)}
+  .slide[data-d="-2"],.slide[data-d="-3"]{transform:translateX(-190%) scale(.5);opacity:.6;z-index:1}
+  .slide[data-d="2"],.slide[data-d="3"]{transform:translateX(90%) scale(.5);opacity:.6;z-index:1}
+  .rname{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px}
+  .rname b{font-size:17px;font-weight:600}
+  .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--ink2)}
+  .rline{text-align:center;font-size:13px;color:var(--ink2);margin:4px 0 0}
+  .dial{position:relative;margin:10px -20px 0;height:40px;overflow:hidden}
+  .stations{display:flex;gap:28px;white-space:nowrap;transition:transform .6s cubic-bezier(.2,0,0,1)}
+  .stations button{font-family:'Geist Mono',monospace;font-size:9.5px;color:var(--ink2);opacity:.6}
+  .stations button.on{color:var(--ink);opacity:1}
+  .ticks{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:space-between;padding:0 12px;-webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+  .ticks i{width:1px;height:7px;background:var(--ink2)}.ticks i.l{height:12px}
+  .needle{position:absolute;left:50%;bottom:4px;width:2px;height:16px;background:#E5484D;border-radius:2px}
+  .fl{position:absolute;width:132px;padding:8px 8px 12px;border-radius:20px;display:flex;flex-direction:column;gap:4px;transition:transform .3s cubic-bezier(.2,0,0,1)}
+  .fl:hover{transform:translateY(-4px) rotate(0deg)!important}
+  .fl .th{display:block;height:84px;border-radius:14px;overflow:hidden;margin-bottom:6px}
+  .fl .th :global(.pv){border-radius:14px}
+  .fl .pink{background:#F7D9DE;display:flex;align-items:center;justify-content:center}
+  .fl .gray{background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+  .fl .mono{font-size:9px}
+  .fl b{font-size:13px;font-weight:600}
+  .fl :global(.go){position:absolute;right:14px;top:14px;width:22px;height:22px;padding:5px;border-radius:50%;background:#fff;color:#111}
+  .f1{left:calc(50% - 374px);top:-14px;transform:rotate(-3deg)}
+  .f2{left:calc(50% - 360px);top:178px;transform:rotate(2deg)}
+  .f3{right:calc(50% - 374px);top:-6px;transform:rotate(3deg)}
+  .f4{right:calc(50% - 364px);top:184px;transform:rotate(-2deg)}
+  .ring{animation:ring 3s ease-in-out infinite alternate}
+  @keyframes ring{from{stroke-dashoffset:110}to{stroke-dashoffset:30}}
+  @media (max-width:1180px){.hero{grid-template-columns:1fr}.f1,.f2{left:0}.f3,.f4{right:0}}
+  @media (max-width:1023px){
+    .statusline{display:none}
+    .right .btn:not(.dark){display:none}
+    .hero h1{font-size:30px;line-height:34px}
+    .stage{height:auto;flex-direction:column;gap:12px;margin-top:28px}
+    .radio{width:100%;order:-1}
+    .fl{position:relative;left:auto!important;right:auto!important;top:auto!important;transform:none!important;width:auto}
+    .stage{display:grid;grid-template-columns:1fr 1fr}
+    .radio{grid-column:1/-1}
+    .fl .th{height:100px}
+  }
+</style>

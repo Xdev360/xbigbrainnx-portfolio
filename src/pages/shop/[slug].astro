@@ -1,0 +1,53 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import Icon from '../../components/Icon.astro';
+import Preview from '../../components/Preview.astro';
+import Bag from '../../components/Bag.astro';
+import { ITEMS } from '../../data/shop';
+export function getStaticPaths() { return ITEMS.map((it) => ({ params: { slug: it.slug }, props: { it } })); }
+const { it } = Astro.props;
+const more = ITEMS.filter((x) => x.slug !== it.slug && x.cat === it.cat).concat(ITEMS.filter((x) => x.cat !== it.cat)).slice(0, 3);
+---
+<Shell active="Shop" title={`${it.name} · Shop · Ibraheem Oladele`} description={it.desc}>
+  <div class="crumb"><span class="mono"><a class="link" href="/shop">Shop</a> &nbsp;/&nbsp; {it.cat} &nbsp;/&nbsp; {it.name}</span><button class="bagbtn" data-bag-open><Icon name="bag" size={16} />Bag · <span data-bag-n>0</span></button></div>
+  <div class="pd">
+    <div><div class="big card"><Preview slug={it.slug} size={504} /></div></div>
+    <div class="det">
+      <span class="mono">{it.meta.split(' · ')[0]}</span><h1>{it.name}</h1><p class="muted">{it.desc}</p><b class="price">${it.price}</b>
+      {it.sizes && <div class="opt"><span>Size</span><div class="row" data-sizes>{it.sizes.map((s, i) => <button class={'chip' + (i ? '' : ' on')} data-s={s}>{s}</button>)}</div></div>}
+      <div class="row"><button class="btn dark" data-add={it.slug}><Icon name="bag" size={18} />Add to bag</button><button class="btn" data-buy={it.slug}>Buy now</button></div>
+      <div class="gets card"><span class="mono">What you get</span>{it.gets.map(([ic, t]) => <span class="g"><Icon name={ic} size={15} />{t}</span>)}</div>
+    </div>
+  </div>
+  <h2 class="mh">You might also like</h2>
+  <div class="more">{more.map((m) => <a class="mc card" href={`/shop/${m.slug}`}><Preview slug={m.slug} size={180} /><span><b>{m.name}</b><span class="mono">${m.price}</span></span></a>)}</div>
+  <Bag />
+</Shell>
+<script>
+  import { play } from '../../lib/sensory';
+  document.addEventListener('astro:page-load', () => {
+    const S = document.querySelector('[data-sizes]'); let size = S ? 'A3' : undefined;
+    S?.querySelectorAll<HTMLElement>('[data-s]').forEach((b) => b.addEventListener('click', () => { size = b.dataset.s; S.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); play('tick'); }));
+    document.querySelector<HTMLElement>('[data-add]')?.addEventListener('click', (e) => (window as any).bagAdd((e.currentTarget as HTMLElement).dataset.add, size));
+    document.querySelector<HTMLElement>('[data-buy]')?.addEventListener('click', (e) => { (window as any).bagAdd((e.currentTarget as HTMLElement).dataset.buy, size); setTimeout(() => document.querySelector<HTMLElement>('[data-pay]')?.click(), 450); });
+  });
+</script>
+<style>
+  .crumb{display:flex;justify-content:space-between;align-items:center;margin-top:-12px}
+  .bagbtn{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--chip);border:1px solid var(--stroke);font-size:13px}
+  .pd{display:grid;grid-template-columns:520px 1fr;gap:48px;margin-top:32px}
+  .big{padding:8px;border-radius:34px}
+  .det{display:flex;flex-direction:column;gap:16px;max-width:440px;padding-top:4px}
+  .det h1{margin:0;font-size:44px;line-height:1.05;letter-spacing:-.03em;font-weight:600}
+  .det p{margin:0;font-size:16px;line-height:25px}
+  .price{font-size:30px;font-weight:600;letter-spacing:-.02em}
+  .opt{display:flex;flex-direction:column;gap:10px;font-size:13px}
+  .gets{padding:20px;display:flex;flex-direction:column;gap:10px;border-radius:22px}
+  .g{display:flex;align-items:center;gap:10px;font-size:14px}
+  .mh{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:64px 0 16px}
+  .more{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .mc{padding:8px;border-radius:22px;display:flex;flex-direction:column;gap:10px}
+  .mc span{display:flex;justify-content:space-between;padding:0 6px 6px}.mc b{font-weight:600;font-size:14px}
+  @media (max-width:1180px){.pd{grid-template-columns:1fr 1fr}}
+  @media (max-width:1023px){.pd{grid-template-columns:1fr;gap:24px}.more{grid-template-columns:1fr 1fr}.det h1{font-size:34px}}
+</style>

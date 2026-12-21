@@ -1,0 +1,45 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import Title from '../../components/Title.astro';
+import Icon from '../../components/Icon.astro';
+---
+<Shell active="Playground" title="Playground · Ibraheem Oladele" hint="What is the playground?">
+  <Title k="Playground" a="A lo-fi world to get lost in." b="Press play, then wander." />
+  <a class="world card" href="/playground/world?scene=village">
+    <span class="im" style="background:#F2EDE2"><img src="/img/village.webp" alt="The village, seen from above" /></span>
+    <span class="pill"><span class="dot"></span><span class="mono" style="color:#111" data-pt>Lagos time</span></span>
+    <span class="enter"><Icon name="play" size={14} />Enter the world</span>
+  </a>
+  <div class="scenes">
+    <a class="sc card" href="/playground/world?scene=village"><span class="th" style="background:url(/img/village.webp) center/cover #F2EDE2"></span><span><b>The village</b><small>Market day. The sheep are plotting.</small></span></a>
+    <a class="sc card" href="/playground/world?scene=beach"><span class="th" style="background:url(/img/beach.webp) center/cover"></span><span><b>The beach</b><small>Waves, crabs and a bottle.</small></span></a>
+    <div class="sc card locked"><span class="th lk"><Icon name="lock" size={18} /></span><span><b>The forest</b><small>Opens after your first visit.</small></span></div>
+  </div>
+  <p class="np mono"><Icon name="music" size={13} /> Now playing &nbsp; Harmattan Morning &nbsp;·&nbsp; village set</p>
+</Shell>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const t = document.querySelector('[data-pt]'); if (!t) return;
+    const f = () => (t.textContent = 'Lagos ' + new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }).format(new Date()).toUpperCase());
+    f(); try { if (localStorage.getItem('visited-world')) { const l = document.querySelector('.locked'); if (l) { l.classList.remove('locked'); l.querySelector('small')!.textContent = 'Coming next. You will hear it first here.'; } } } catch {}
+  });
+</script>
+<style>
+  .world{position:relative;display:block;margin-top:36px;padding:8px;border-radius:30px}
+  .im{display:block;height:440px;border-radius:24px;overflow:hidden}
+  .im img{width:100%;height:100%;object-fit:contain;transition:transform 1.2s cubic-bezier(.2,0,0,1)}
+  .world:hover img{transform:scale(1.04)}
+  .pill{position:absolute;left:24px;top:24px;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.9)}
+  .pill .mono{font-size:10px}
+  .enter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:13px 20px;border-radius:999px;background:#111;color:#fff;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .2s}
+  .world:hover .enter{transform:translate(-50%,-50%) scale(1.04)}
+  .scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+  .sc{display:flex;align-items:center;gap:14px;padding:8px 16px 8px 8px;border-radius:22px;transition:transform .2s}
+  .sc:hover{transform:translateY(-2px)}
+  .th{width:76px;height:76px;border-radius:16px;flex:none}
+  .lk{background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+  .sc b{display:block;font-weight:600;font-size:15px}.sc small{font-size:12.5px;color:var(--ink2)}
+  .locked{opacity:.75}
+  .np{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:10px}
+  @media (max-width:1023px){.im{height:260px}.scenes{grid-template-columns:1fr}}
+</style>

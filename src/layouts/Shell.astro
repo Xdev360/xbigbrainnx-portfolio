@@ -1,0 +1,178 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import { NAV, SITE, THEMES, WATER_ICON, themeCSS } from '../data/site';
+import Logo from '../components/Logo.astro';
+import NavIcon from '../components/NavIcon.astro';
+import Icon from '../components/Icon.astro';
+import Brainz from '../components/Brainz.astro';
+const { title = 'Ibraheem Oladele · product designer', description = 'I design apps, brands and mascots people stick with. Product designer in Lagos, working worldwide.', active = 'Home', hint = 'What did you build for founders like me?', bare = false } = Astro.props;
+const path = Astro.url.pathname;
+const water = ['lagoon', 'deep', 'reef', 'winter', 'meadow'];
+const css = themeCSS();
+---
+<!doctype html>
+<html lang="en" data-theme="light" data-panel="open" data-sound="off">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content="/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="canonical" href={new URL(path, 'https://xbigbrainnx.xyz')} />
+  <style is:inline set:html={css}></style>
+  <script is:inline>
+    (function(){var d=document.documentElement,t,p,s;try{t=localStorage.getItem('theme');p=localStorage.getItem('panel');s=localStorage.getItem('sound')}catch(e){}
+    d.dataset.theme=t||'light';d.dataset.panel=p||'open';d.dataset.sound=s==='on'?'on':'off';})();
+  </script>
+  <ClientRouter />
+</head>
+<body>
+  <div id="bg" transition:persist="bg"><canvas></canvas></div>
+
+  <div class="app">
+    {!bare && <>
+    <aside class="side" aria-label="Site">
+      <div class="brand"><a href="/" aria-label="Home"><Logo h={28} /></a><span class="push"></span>
+        <button class="icon-btn" data-panel-toggle aria-label="Collapse the panel"><span style="transform:rotate(180deg);display:flex"><Icon name="arrow" size={14} /></span></button></div>
+      {NAV.map(([ic, l, href]) => {
+        const on = l === active;
+        return <a class={'nav' + (on ? ' on' : '')} href={href} aria-current={on ? 'page' : undefined}><NavIcon name={ic} duo={on} />{l}{l === 'Shop' && <span class="new">New</span>}</a>;
+      })}
+      <div class="h6 mono">Start a project</div>
+      <a class="cta" href="/create"><NavIcon name="gauge" size={20} />Check if we fit</a>
+      <a class="cta" href={SITE.telegram} target="_blank" rel="noopener"><NavIcon name="send" size={20} />Chat on Telegram</a>
+      <a class={'cta' + (active === 'Send an inquiry' ? ' on' : '')} href="/inquiry"><NavIcon name="mail" size={20} />Send an inquiry</a>
+      <div class="grow"></div>
+      <div class="status"><span class="dot"></span>Open for projects and roles</div>
+      <button class="sound" data-sound-toggle><span class="s-on"><NavIcon name="sound" size={20} /></span><span class="s-off"><NavIcon name="mute" size={20} /></span><span class="s-label">Sound off</span>
+        <span class="eq">{[8, 14, 10, 16, 6].map((h, i) => <i style={`--h:${h}px;--i:${i}`}></i>)}</span></button>
+      <div class="tdock">
+        <div class="head"><span class="mono" style="font-size:10px">Theme</span><span class="t-name" style="font-size:12px">Light</span></div>
+        <div class="seg"><button data-theme-set="light"><Icon name="sun" size={14} />Light</button><button data-theme-set="dark"><Icon name="moon" size={14} />Dark</button></div>
+        <div class="sw">{water.map((k) => <button data-theme-set={k} aria-label={THEMES[k].name + ' theme'} style={`background:linear-gradient(180deg,${THEMES[k].water.map(([p, c]) => `${c} ${p * 100}%`).join(',')});color:${THEMES[k].ink}`}><Icon name={WATER_ICON[k]} size={14} /></button>)}</div>
+      </div>
+    </aside>
+
+    <button class="open-panel card" data-panel-toggle aria-label="Open the panel"><Icon name="arrow" size={16} /></button>
+    <nav class="dock" aria-label="Dock">
+      <a href="/" class="d-logo" aria-label="Home"><Logo h={28} sig={false} /></a><span class="dv"></span>
+      {NAV.map(([ic, l, href]) => <a class={'d-it' + (l === active ? ' on' : '')} href={href} data-tip={l} aria-label={l}><NavIcon name={ic} size={28} duo={l === active} /><i></i></a>)}
+      <span class="dv"></span>
+      <button class="d-it" data-sound-toggle aria-label="Sound"><span class="s-on"><NavIcon name="sound" size={24} /></span><span class="s-off"><NavIcon name="mute" size={24} /></span></button>
+      <button class="d-it" data-theme-cycle aria-label="Next theme"><NavIcon name="theme" size={24} /></button>
+      <span class="dv"></span>
+      <button class="ask" data-chat-open style="width:300px"><span class="av"><Brainz size={30} /></span><span class="t"><b>Ask Brainz</b><span>Ask me anything</span></span><span class="send"><Icon name="send" size={18} /></span></button>
+    </nav>
+
+    <header class="topbar glass">
+      <a href="/" aria-label="Home"><Logo h={24} /></a>
+      <button data-menu-toggle aria-label="Open menu" style="display:flex;padding:6px"><Icon name="menu" size={24} /></button>
+    </header>
+    <div class="msheet glass" aria-label="Menu">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><Logo h={24} /><button data-menu-toggle aria-label="Close menu" style="display:flex;padding:6px"><Icon name="x" size={24} /></button></div>
+      {NAV.map(([ic, l, href]) => <a class={'nav' + (l === active ? ' on' : '')} href={href}><NavIcon name={ic} size={24} duo={l === active} />{l}</a>)}
+      <div class="h6 mono">Start a project</div>
+      <a class="cta" href="/create"><NavIcon name="gauge" size={22} />Check if we fit</a>
+      <a class="cta" href={SITE.telegram} target="_blank" rel="noopener"><NavIcon name="send" size={22} />Chat on Telegram</a>
+      <a class="cta" href="/inquiry"><NavIcon name="mail" size={22} />Send an inquiry</a>
+      <div class="grow" style="flex:1;min-height:16px"></div>
+      <button class="sound" data-sound-toggle><span class="s-on"><NavIcon name="sound" size={20} /></span><span class="s-off"><NavIcon name="mute" size={20} /></span><span class="s-label">Sound off</span><span class="eq">{[8, 14, 10, 16, 6].map((h, i) => <i style={`--h:${h}px;--i:${i}`}></i>)}</span></button>
+      <div class="tdock">
+        <div class="head"><span class="mono" style="font-size:10px">Theme</span><span class="t-name" style="font-size:12px">Light</span></div>
+        <div class="seg"><button data-theme-set="light"><Icon name="sun" size={14} />Light</button><button data-theme-set="dark"><Icon name="moon" size={14} />Dark</button></div>
+        <div class="sw">{water.map((k) => <button data-theme-set={k} aria-label={THEMES[k].name + ' theme'} style={`background:linear-gradient(180deg,${THEMES[k].water.map(([p, c]) => `${c} ${p * 100}%`).join(',')});color:${THEMES[k].ink}`}><Icon name={WATER_ICON[k]} size={14} /></button>)}</div>
+      </div>
+    </div>
+    </>}
+
+    <main class={bare ? 'bare' : 'sheet'} transition:animate="fade"><div class={bare ? '' : 'inner'}><slot /></div></main>
+
+    {!bare && <>
+    <div class="ask-pin"><button class="ask" data-chat-open><span class="av"><Brainz size={30} /></span><span class="t"><b>Ask Brainz</b><span>{hint}</span></span><span class="send"><Icon name="send" size={20} /></span></button></div>
+    <section class="chatp" aria-label="Ask Brainz">
+      <header><span class="ask-av" style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center"><Brainz size={30} /></span>
+        <span><b style="display:block;font-size:15px;font-weight:600">Brainz</b><span style="font-size:12.5px;opacity:.55">Answers from Ibraheem’s work</span></span>
+        <button class="x" data-chat-close aria-label="Close"><Icon name="x" size={14} /></button></header>
+      <div class="thread" data-thread>
+        <div class="m-bot">Hi. Ask me about the work, the process or how to start a project.</div>
+        <div class="sugg"><button data-q="What did you build for founders like me?">What did you build?</button><button data-q="Show me mascots">Show me mascots</button><button data-q="How do I start?">How do I start?</button><button data-q="Is he free now?">Is he free now?</button></div>
+      </div>
+      <form data-chat-form><input name="q" autocomplete="off" placeholder="Ask about the work, process or timing…" aria-label="Your question" /><button aria-label="Send"><Icon name="send" size={16} /></button></form>
+      <div class="note">For anything private, Telegram is better.</div>
+    </section>
+    </>}
+  </div>
+
+  <script>
+    import { startBg } from '../lib/bg';
+    import { play, setSound, soundOn } from '../lib/sensory';
+    import type { ThemeKey } from '../data/site';
+    const NAMES: Record<string, string> = { light: 'Light', dark: 'Dark', lagoon: 'Lagoon', deep: 'Deep Sea', reef: 'Coral Reef', winter: 'Winter Tide', meadow: 'Meadow' };
+    const ORDER = Object.keys(NAMES);
+    const d = document.documentElement;
+    const store = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
+    function applyTheme(k: string) {
+      d.dataset.theme = k; store('theme', k);
+      document.querySelectorAll<HTMLElement>('.t-name').forEach((e) => (e.textContent = NAMES[k]));
+      document.querySelectorAll<HTMLElement>('[data-theme-set]').forEach((b) => b.classList.toggle('on', b.dataset.themeSet === k));
+      const c = document.querySelector<HTMLCanvasElement>('#bg canvas'); if (c) startBg(c, k as ThemeKey);
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: k }));
+    }
+    function syncSound() {
+      const on = soundOn();
+      document.querySelectorAll<HTMLElement>('.s-label').forEach((e) => (e.textContent = on ? 'Sound on' : 'Sound off'));
+      document.querySelectorAll<HTMLElement>('.s-on').forEach((e) => (e.style.display = on ? 'flex' : 'none'));
+      document.querySelectorAll<HTMLElement>('.s-off').forEach((e) => (e.style.display = on ? 'none' : 'flex'));
+    }
+    let history: { role: string; content: string }[] = [];
+    function addMsg(cls: string, html: string) { const t = document.querySelector('[data-thread]')!; const m = document.createElement('div'); m.className = cls; m.innerHTML = html; t.appendChild(m); t.scrollTop = t.scrollHeight; return m; }
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    async function ask(q: string) {
+      if (!q.trim()) return;
+      document.querySelector('.thread .sugg')?.remove();
+      addMsg('m-you', esc(q)); play('pop');
+      const wait = addMsg('m-bot', '<span class="typing"><i></i><i></i><i></i></span>');
+      history.push({ role: 'user', content: q });
+      try {
+        const r = await fetch('/api/brainz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-8) }) });
+        const j = await r.json();
+        history.push({ role: 'assistant', content: j.text });
+        wait.innerHTML = esc(j.text) + (j.links || []).map((l: any) => `<a class="proj" href="${l.href}"><img src="${l.img}" alt=""><span><b style="display:block;font-size:14px">${esc(l.name)}</b><span class="mono" style="color:rgba(255,255,255,.55);font-size:9.5px">${esc(l.kind)}</span></span></a>`).join('');
+      } catch { wait.innerHTML = 'I could not reach the server just now. Telegram works every time.'; }
+    }
+    function init() {
+      applyTheme(d.dataset.theme || 'light'); syncSound();
+      document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => { applyTheme((b as HTMLElement).dataset.themeSet!); play('toggle'); }));
+      document.querySelectorAll('[data-theme-cycle]').forEach((b) => b.addEventListener('click', () => { applyTheme(ORDER[(ORDER.indexOf(d.dataset.theme!) + 1) % ORDER.length]); play('toggle'); }));
+      document.querySelectorAll('[data-sound-toggle]').forEach((b) => b.addEventListener('click', () => { setSound(!soundOn()); syncSound(); }));
+      document.querySelectorAll('[data-panel-toggle]').forEach((b) => b.addEventListener('click', () => { d.dataset.panel = d.dataset.panel === 'closed' ? 'open' : 'closed'; store('panel', d.dataset.panel); play('click'); }));
+      document.querySelectorAll('[data-menu-toggle]').forEach((b) => b.addEventListener('click', () => { d.dataset.menu = d.dataset.menu === 'open' ? '' : 'open'; play('click'); }));
+      document.querySelectorAll('[data-chat-open]').forEach((b) => b.addEventListener('click', () => { d.dataset.chat = 'open'; play('pop'); setTimeout(() => document.querySelector<HTMLInputElement>('[data-chat-form] input')?.focus(), 200); }));
+      document.querySelectorAll('[data-chat-close]').forEach((b) => b.addEventListener('click', () => { d.dataset.chat = ''; }));
+      document.querySelectorAll<HTMLElement>('[data-q]').forEach((b) => b.addEventListener('click', () => ask(b.dataset.q!)));
+      document.querySelector('[data-chat-form]')?.addEventListener('submit', (e) => { e.preventDefault(); const i = (e.target as HTMLFormElement).q as HTMLInputElement; ask(i.value); i.value = ''; });
+      document.querySelectorAll('a,button').forEach((el) => el.addEventListener('pointerdown', () => play('tick')));
+      d.dataset.menu = ''; d.dataset.chat = '';
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { d.dataset.chat = ''; d.dataset.menu = ''; } });
+    document.addEventListener('astro:page-load', init);
+    document.addEventListener('astro:before-swap', (e: any) => { const n = e.newDocument.documentElement; for (const k of ['theme', 'panel', 'sound']) n.dataset[k] = d.dataset[k]; });
+  </script>
+  <style>
+    .s-on,.s-off{display:flex}
+    .dock .dv{width:1px;height:28px;background:var(--ink2);opacity:.3;margin:0 4px}
+    .dock .d-logo{padding:6px 8px}
+    .d-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 7px;border-radius:16px;color:var(--ink2)}
+    .d-it i{width:4px;height:4px;border-radius:50%;background:transparent}
+    .d-it.on{background:var(--nav-on);color:var(--ink)}.d-it.on i{background:var(--ink)}
+    .d-it:hover{color:var(--ink)}
+    .d-it[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:#111;color:#fff;font-size:12px;padding:6px 10px;border-radius:10px;white-space:nowrap}
+    .bare{min-height:100vh}
+  </style>
+</body>
+</html>

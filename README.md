@@ -1,17 +1,17 @@
 # xbigbrainnx.xyz
 
-Ibraheem Oladele's portfolio. Astro, static output, deployed on Vercel.
+Ibraheem Oladele's portfolio. Astro 5 on Vercel. Built from the Figma file "Become better (Brainx)",
+page "Portfolio · Website (all themes)".
 
-    npm install
-    npm run dev      # http://localhost:4321
-    npm run build    # outputs to dist/
+- Seven themes (Light, Dark, Lagoon, Deep Sea, Coral Reef, Winter Tide, Meadow) with a live ASCII sea behind the glass.
+- Pages: Home, Work and six case studies, Services, Let's create (five-tap fit check), Send an inquiry, About,
+  Playground and the lo-fi world, Shop with product pages and a bag, Writing, 404.
+- Copy, links and facts live in `src/data` (site.ts, projects.ts, shop.ts, plans.ts, me.ts).
 
-## Where things go
-- `src/data/projects.ts`: one entry per project (name, line, role, use case, media paths).
-- `public/work/<slug>/`: covers (16:10, webp), hero reels (mp4, muted, 6 to 8s), case study images.
-- `public/rive/`: .riv files for the playground and section visuals.
-- `public/sound/`: UI sound sprite (sound is off by default).
-- `public/cv/Ibraheem-Oladele-CV.pdf`: the CV the site links to.
-- `src/styles/global.css`: tokens copied from the Figma "Site" variables. Change them in Figma first, then here.
+## Settings on Vercel (Environment Variables)
+- `ANTHROPIC_API_KEY` makes Ask Brainz answer with Claude. Without it Brainz uses short scripted answers.
+- `RESEND_API_KEY` makes the inquiry form email you (with attachments up to 4 MB). Optional `INQUIRY_FROM` for a verified sender.
+  Without it the form offers email or Telegram instead.
+- Card payments are not live: `src/pages/api/checkout.ts` returns 503 and the bag points buyers to Telegram.
 
-The previous plain-HTML site is kept in `_old/` for reference.
+The previous site is in `archive/portfolio-dec-2026`.

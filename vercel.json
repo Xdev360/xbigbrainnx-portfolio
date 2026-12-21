@@ -1,14 +1,4 @@
 {
-  "framework": "astro",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
   "cleanUrls": true,
-  "trailingSlash": false,
-  "redirects": [
-    {
-      "source": "/work/virelle",
-      "destination": "/work/virelle-store",
-      "permanent": true
-    }
-  ]
+  "trailingSlash": false
 }

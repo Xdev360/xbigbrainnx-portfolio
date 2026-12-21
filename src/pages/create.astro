@@ -1,0 +1,142 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Title from '../components/Title.astro';
+import Icon from '../components/Icon.astro';
+import { PLANS } from '../data/plans';
+import { SITE } from '../data/site';
+const STEPS = [
+  { q: 'What do you need?', h: 'Pick as many as you like.', multi: true, key: 'need', label: 'What you need', opts: ['Mobile app', 'Website', 'Brand identity', 'Mascot', 'Motion', 'Frontend build'] },
+  { q: 'Where are you right now?', h: 'Pick the closest one.', key: 'stage', label: 'Where you are', opts: ['Just an idea', 'Designs, no product yet', 'Live product'] },
+  { q: 'What budget are you working with?', h: 'A range is fine. It helps me pick the right plan.', key: 'budget', label: 'Budget', opts: ['Not sure yet', 'Under $1k', '$1k to $3k', '$3k to $8k', '$8k and up'] },
+  { q: 'When do you need it?', h: 'Roughly.', key: 'time', label: 'Timeline', opts: ['As soon as possible', 'Within a month', 'Within two months', 'No rush'] },
+  { q: 'Anything I should look at?', h: 'Links to your product, competitors or designs you like. Optional.', key: 'refs', label: 'References', text: true },
+];
+---
+<Shell active="Let's create" title="Check if we're a fit · Ibraheem Oladele">
+  <div data-quiz>
+    <div data-ask>
+      <Title k="Let's create" a="Tell me what you are building." b="Five taps. I reply within a day." />
+      <div class="wrap">
+        <div class="qcard card">
+          {STEPS.map((s, i) => (
+            <div class="step" data-step={i} hidden={i > 0}>
+              <div class="prog"><span class="mono">0{i + 1} / 05</span><span class="bar"><i style={`width:${(i + 1) * 20}%`}></i></span></div>
+              <h2>{s.q}</h2><p class="muted">{s.h}</p>
+              {s.text ? <textarea data-key={s.key} rows="4" placeholder="Paste links, one per line"></textarea>
+                : <div class="row">{s.opts!.map((o) => <button class="chip" data-key={s.key} data-multi={s.multi ? '1' : ''} data-val={o}><span class="i-on"><Icon name="check" size={13} /></span>{o}</button>)}</div>}
+              <div class="nav2">{i > 0 ? <button class="btn sm" data-back>Back</button> : <span></span>}<button class="btn dark sm" data-next>{i === 4 ? 'See my plan' : 'Next'} <Icon name="arrow" size={14} /></button></div>
+            </div>
+          ))}
+        </div>
+        <div class="ready card"><span class="mono" style="font-size:9.5px">How ready are you</span>
+          <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="10"/><circle data-arc cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)"/></svg><b data-pct>0%</b></div>
+          <ul>{STEPS.map((s) => <li data-done={s.key}><span class="tick"><Icon name="check" size={11} /></span>{s.label}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+
+    <div data-result hidden>
+      <Title k="Let's create  ·  Result" a="You are a fit." b="Here is the plan I would start with." />
+      <div class="wrap res">
+        <div class="pick card"><div class="pt"><span class="mono">My pick for you</span><span class="badge" data-r-time></span></div>
+          <h2 data-r-name></h2><p data-r-why></p><hr />
+          <ul data-r-items></ul>
+          <div class="row" style="margin-top:6px"><a class="b1" href={SITE.telegram} target="_blank" rel="noopener"><Icon name="send" size={15} />Start on Telegram</a><a class="b2" data-r-inq href="/inquiry"><Icon name="mail" size={15} />Send an inquiry</a></div>
+        </div>
+        <div class="ans card"><div class="ah"><span class="mono" style="font-size:9.5px">Your answers</span><b>100% ready</b></div>
+          <div data-r-ans></div><span style="flex:1"></span><button class="btn xs" data-restart>Change answers</button></div>
+      </div>
+      <div class="compare"><span>Want to compare? All three plans are on the services page.</span><a class="btn dark sm" href="/services">See all plans <Icon name="arrow" size={14} /></a></div>
+    </div>
+  </div>
+</Shell>
+<script define:vars={{ PLANS, STEPS }}>window.__FIT__ = { PLANS, STEPS };</script>
+<script>
+  import { play } from '../lib/sensory';
+  document.addEventListener('astro:page-load', () => {
+    const Q = document.querySelector<HTMLElement>('[data-quiz]'); if (!Q) return;
+    const { PLANS, STEPS } = (window as any).__FIT__;
+    const ans: Record<string, string[]> = {}; let cur = 0;
+    const steps = [...Q.querySelectorAll<HTMLElement>('[data-step]')];
+    const answered = (k: string) => (ans[k] || []).length > 0;
+    function ready() {
+      const n = STEPS.filter((s: any) => s.text || answered(s.key)).length - (answered('refs') ? 0 : 0);
+      const done = STEPS.filter((s: any) => answered(s.key)).length; const pct = Math.round(done / 5 * 100);
+      Q.querySelector('[data-pct]')!.textContent = pct + '%';
+      Q.querySelector<SVGCircleElement>('[data-arc]')!.style.strokeDashoffset = String(314 - 314 * pct / 100);
+      STEPS.forEach((s: any) => Q.querySelector(`[data-done="${s.key}"]`)!.classList.toggle('on', answered(s.key)));
+    }
+    function go(i: number) { cur = i; steps.forEach((s, k) => (s.hidden = k !== i)); play('tick'); }
+    Q.querySelectorAll<HTMLElement>('.chip[data-key]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.key!, v = b.dataset.val!; ans[k] ||= [];
+      if (b.dataset.multi) { b.classList.toggle('on'); ans[k] = b.classList.contains('on') ? [...ans[k], v] : ans[k].filter((x) => x !== v); }
+      else { Q.querySelectorAll(`.chip[data-key="${k}"]`).forEach((c) => c.classList.toggle('on', c === b)); ans[k] = [v]; setTimeout(() => cur < 4 && go(cur + 1), 260); }
+      play('click'); ready();
+    }));
+    Q.querySelector<HTMLTextAreaElement>('textarea')!.addEventListener('input', (e) => { const v = (e.target as HTMLTextAreaElement).value.trim(); ans.refs = v ? v.split(/\s+/).filter(Boolean) : []; ready(); });
+    Q.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => go(cur - 1)));
+    Q.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => {
+      const s = STEPS[cur]; if (!s.text && !answered(s.key)) { (steps[cur].querySelector('.row') as HTMLElement).animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], 260); play('miss'); return; }
+      if (cur < 4) go(cur + 1); else result();
+    }));
+    function result() {
+      const need = ans.need || [], stage = (ans.stage || [''])[0], time = (ans.time || [''])[0];
+      let id = 'design'; if (stage === 'Live product') id = 'fix'; else if ((need.includes('Mascot') && need.includes('Motion')) || need.includes('Frontend build')) id = 'launch';
+      const P = PLANS.find((p: any) => p.id === id); const add = id === 'design' && need.includes('Mascot');
+      const what = need.length ? need.join(' and ').toLowerCase() : 'help with a product';
+      const why = id === 'fix' ? `Your product is live, so the fastest win is finding where people drop off and fixing that part first.`
+        : id === 'launch' ? `You need ${what}, so this plan ships the product, the character and the motion together.`
+        : `You need ${what}, and you are ${stage === 'Just an idea' ? 'starting fresh' : 'past the idea stage'}. This plan covers every screen${add ? ', with the mascot added on' : ''}.`;
+      const R = Q.querySelector<HTMLElement>('[data-result]')!;
+      R.querySelector('[data-r-name]')!.textContent = P.n; R.querySelector('[data-r-time]')!.textContent = P.time; R.querySelector('[data-r-why]')!.textContent = why;
+      const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+      R.querySelector('[data-r-items]')!.innerHTML = [...P.items, ...(add ? ['Add-on: a mascot with a face system'] : [])].map((t: string) => `<li>${ck}${t}</li>`).join('');
+      R.querySelector('[data-r-ans]')!.innerHTML = STEPS.map((s: any) => `<div class="ar"><span class="tick on">${ck}</span><span class="muted">${s.label}</span><b>${s.text ? ((ans.refs || []).length ? (ans.refs!.length + ' link' + (ans.refs!.length > 1 ? 's' : '') + ' added') : 'None') : (ans[s.key] || []).join(', ')}</b></div>`).join('');
+      const qs = new URLSearchParams({ plan: id, need: need.join(','), budget: (ans.budget || [''])[0], time, stage, refs: (ans.refs || []).join(' ') });
+      R.querySelector<HTMLAnchorElement>('[data-r-inq]')!.href = '/inquiry?' + qs.toString();
+      Q.querySelector<HTMLElement>('[data-ask]')!.hidden = true; R.hidden = false; play('success'); scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    Q.querySelector('[data-restart]')!.addEventListener('click', () => { Q.querySelector<HTMLElement>('[data-ask]')!.hidden = false; Q.querySelector<HTMLElement>('[data-result]')!.hidden = true; go(0); });
+    ready();
+  });
+</script>
+<style>
+  [hidden]{display:none!important}
+  .wrap{display:grid;grid-template-columns:1fr 372px;gap:16px;margin-top:36px;align-items:start}
+  .qcard{padding:22px 22px 22px}
+  .step{display:flex;flex-direction:column;gap:14px}
+  .prog{display:flex;align-items:center;gap:14px}.prog .mono{font-size:9.5px}
+  .bar{flex:1;height:3px;border-radius:2px;background:var(--line)}.bar i{display:block;height:100%;border-radius:2px;background:var(--ink);transition:width .4s}
+  .step h2{margin:6px 0 0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+  .step p{margin:0;font-size:14px}
+  .chip .i-on{display:none}.chip.on .i-on{display:flex}
+  textarea{width:100%;border-radius:14px;border:1px solid var(--stroke);background:var(--soft);padding:14px 16px;font-size:14px;resize:vertical;outline:0}
+  textarea:focus{border-color:var(--ink)}
+  .nav2{display:flex;justify-content:space-between;margin-top:6px}
+  .ready{padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .ring{position:relative;width:120px;height:120px}.ring svg{width:100%;height:100%}.ring circle[data-arc]{transition:stroke-dashoffset .6s cubic-bezier(.2,0,0,1)}
+  .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;letter-spacing:-.02em}
+  .ready ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;align-self:stretch;padding:0 18px}
+  .ready li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
+  .ready li.on{color:var(--ink)}
+  .tick{width:18px;height:18px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;color:transparent}
+  .ready li.on .tick,.tick.on{color:var(--ink);background:var(--line)}
+  .res{grid-template-columns:620px 372px}
+  .pick{background:var(--acc);color:var(--acc-ink);border-color:transparent;padding:28px;display:flex;flex-direction:column;gap:14px}
+  .pick .pt{display:flex;justify-content:space-between;align-items:center}.pick .mono{color:var(--acc-ink);opacity:.7;font-size:9.5px}
+  .badge{font-size:11px;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc-ink) 16%,transparent)}
+  .pick h2{margin:0;font-size:34px;letter-spacing:-.02em;font-weight:600}
+  .pick p{margin:0;font-size:15px;line-height:23px;opacity:.78}
+  .pick hr{border:0;border-top:1px solid currentColor;opacity:.14;margin:0}
+  .pick :global(ul){list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:14px}
+  .pick :global(li){display:flex;align-items:center;gap:10px}
+  .b1,.b2{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;font-size:14px}
+  .b1{background:var(--acc-ink);color:var(--acc)}.b2{border:1px solid color-mix(in srgb,var(--acc-ink) 35%,transparent)}
+  .ans{padding:24px;display:flex;flex-direction:column;align-self:stretch}
+  .ah{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ah b{font-size:13px;font-weight:600}
+  .ans :global(.ar){display:flex;align-items:center;gap:10px;padding:12px 0;font-size:13px}
+  .ans :global(.ar b){margin-left:auto;font-weight:600;text-align:right;font-size:13.5px}
+  .ans .btn{align-self:flex-start;margin-top:10px}
+  .compare{margin-top:28px;display:inline-flex;align-items:center;gap:14px;padding:14px 14px 14px 18px;border-radius:999px;background:var(--soft);font-size:14px}
+  @media (max-width:1023px){.wrap,.res{grid-template-columns:1fr}.compare{border-radius:24px;flex-direction:column;align-items:flex-start}}
+</style>

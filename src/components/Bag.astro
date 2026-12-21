@@ -1,0 +1,65 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+import { ITEMS } from '../data/shop';
+---
+<div class="scrim" data-bag-close></div>
+<aside class="bag card" aria-label="Your bag">
+  <div class="bh"><b>Your bag</b><span class="muted" data-bag-count>0 items</span><button class="x" data-bag-close aria-label="Close"><Icon name="x" size={14} /></button></div>
+  <div class="items" data-bag-items></div>
+  <div class="empty" data-bag-empty><span class="muted">Your bag is empty.</span><a class="btn sm" href="/shop">Browse the shop</a></div>
+  <div class="tot" data-bag-tot><div><span class="muted">Subtotal</span><span data-sub>$0</span></div><div><span class="muted">Delivery</span><span>Instant download</span></div><div class="t"><span>Total</span><span data-total>$0</span></div>
+    <button class="btn dark pay" data-pay><Icon name="lock" size={16} />Pay and download</button>
+    <p class="muted note" data-pay-note>Files land in your inbox and on the next screen.</p></div>
+</aside>
+<script define:vars={{ items: ITEMS.map(({ slug, name, meta, price }) => ({ slug, name, meta, price })), tg: SITE.telegram }}>window.__SHOP__ = { items, tg };</script>
+<script>
+  import { play } from '../lib/sensory';
+  const COL: Record<string, string> = { 'lagos-at-3am': '#101010', 'low-tide': '#F3EEE3', 'harmattan-sun': '#F26B2A', 'brainz-in-type': '#141414', waitlist: '#EDECEA', 'studio-folio': '#1A1A1A', 'duo-icon-kit': '#F3EEE3', 'brainz-stickers': '#D9F1EC' };
+  const get = (): { slug: string; size?: string }[] => { try { return JSON.parse(localStorage.getItem('bag') || '[]'); } catch { return []; } };
+  const set = (b: any[]) => { try { localStorage.setItem('bag', JSON.stringify(b)); } catch {} render(); };
+  function render() {
+    const S = (window as any).__SHOP__; if (!S) return; const bag = get();
+    document.querySelectorAll('[data-bag-n]').forEach((e) => (e.textContent = String(bag.length)));
+    const box = document.querySelector('[data-bag-items]'); if (!box) return;
+    let sum = 0;
+    box.innerHTML = bag.map((b, i) => { const it = S.items.find((x: any) => x.slug === b.slug); if (!it) return ''; sum += it.price;
+      return `<div class="bi"><span class="th" style="background:${COL[it.slug] || '#111'}"></span><span><b>${it.name}</b><span class="mono">${it.meta}${b.size ? ' · ' + b.size : ''}</span></span><span class="pr"><b>$${it.price}</b><button data-rm="${i}">Remove</button></span></div>`; }).join('');
+    box.querySelectorAll<HTMLElement>('[data-rm]').forEach((r) => r.addEventListener('click', () => { const b = get(); b.splice(+r.dataset.rm!, 1); set(b); play('tick'); }));
+    document.querySelector('[data-bag-count]')!.textContent = bag.length + (bag.length === 1 ? ' item' : ' items');
+    document.querySelector('[data-sub]')!.textContent = '$' + sum; document.querySelector('[data-total]')!.textContent = '$' + sum;
+    (document.querySelector('[data-bag-empty]') as HTMLElement).style.display = bag.length ? 'none' : 'flex';
+    (document.querySelector('[data-bag-tot]') as HTMLElement).style.display = bag.length ? 'flex' : 'none';
+  }
+  (window as any).bagAdd = (slug: string, size?: string) => { set([...get(), { slug, size }]); play('success'); document.documentElement.dataset.bag = 'open'; };
+  document.addEventListener('astro:page-load', () => {
+    const bag = document.querySelector('.bag'), scr = document.querySelector('.scrim');
+    if (bag && scr && bag.parentElement !== document.body) document.body.append(scr, bag);
+    render();
+    document.querySelectorAll('[data-bag-open]').forEach((b) => b.addEventListener('click', () => { document.documentElement.dataset.bag = 'open'; play('pop'); }));
+    document.querySelectorAll('[data-bag-close]').forEach((b) => b.addEventListener('click', () => (document.documentElement.dataset.bag = '')));
+    document.querySelector('[data-pay]')?.addEventListener('click', async () => {
+      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bag: get() }) }).catch(() => null);
+      const j = r && r.ok ? await r.json() : null;
+      if (j?.url) { location.href = j.url; return; }
+      const n = document.querySelector('[data-pay-note]')!; n.innerHTML = `Card payments open soon. To buy now, <a class="link" href="${(window as any).__SHOP__.tg}" target="_blank" rel="noopener">message me on Telegram</a> and I will send the files.`; play('miss');
+    });
+  });
+</script>
+<style>
+  .scrim{position:fixed;inset:0;z-index:80;background:rgba(17,17,17,.2);opacity:0;pointer-events:none;transition:opacity .3s}
+  .bag{position:fixed;z-index:81;top:24px;right:24px;bottom:24px;width:420px;border-radius:30px;padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--card2);transform:translateX(110%);transition:transform .45s cubic-bezier(.2,0,0,1)}
+  :global(html[data-bag="open"]) .bag{transform:none}
+  :global(html[data-bag="open"]) .scrim{opacity:1;pointer-events:auto}
+  .bh{display:flex;align-items:center;gap:8px}.bh b{font-size:22px;font-weight:600;letter-spacing:-.01em}.bh .muted{font-size:13px}
+  .x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center}
+  .items{display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+  .items :global(.bi){display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:var(--soft)}
+  .items :global(.bi .th){width:64px;height:64px;border-radius:12px;flex:none;border:1px solid var(--line)}
+  .items :global(.bi b){display:block;font-weight:600;font-size:15px}.items :global(.bi .mono){font-size:9px}
+  .items :global(.pr){margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.items :global(.pr button){font-size:12px;color:var(--ink2)}
+  .empty{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  .tot{margin-top:auto;flex-direction:column;gap:10px}.tot div{display:flex;justify-content:space-between;font-size:14px}.tot .t{font-size:16px;font-weight:600}
+  .pay{justify-content:center;margin-top:6px}.note{text-align:center;font-size:12.5px;margin:0}
+  @media (max-width:1023px){.bag{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:80vh;transform:translateY(110%)}}
+</style>
