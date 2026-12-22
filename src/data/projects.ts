@@ -14,14 +14,20 @@ export type Block =
   | { t: 'phones'; label: string; items: string[]; bg?: string }
   | { t: 'pair'; label?: string; items: Img[] }
   | { t: 'features'; label: string; items: [string, string][] }
+  | { t: 'agents' }
+  | { t: 'worlds' }
+  | { t: 'play'; k: 'ded' | 'flame' | 'monora' | 'mylo' | 'goalden' }
+  | { t: 'proto'; k: 'flame' | 'goalden' | 'monora'; label: string }
+  | { t: 'cards'; label: string; items: Img[] }
   | { t: 'cta'; h: string };
 
 export type Project = {
   slug: string; name: string; kind: string; year: string; cats: string[]; img: string; fit?: 'cover' | 'contain'; bg?: string;
-  cover: string; live?: [string, string]; studio?: boolean;
+  cover: string; play?: 'ded' | 'flame' | 'monora' | 'mylo' | 'goalden'; live?: [string, string]; studio?: boolean;
   line: string; meta: [string, string][]; caption?: string; stats?: [string, string][]; chapters: string[]; blocks: Block[];
 };
 const W = '/img/work/';
+const P = '/img/play/';
 const sl = (n: string, k: number, from = 0) => Array.from({ length: k - from }, (_, i) => ({ src: `${W}${n}-${i + from}.webp`, alt: '' }));
 
 export const PROJECTS: Project[] = [
@@ -37,6 +43,7 @@ export const PROJECTS: Project[] = [
       { t: 'section', k: 'The problem', h: 'Productivity apps are lonely. Social apps are loud.', p: 'To-do apps assume you will hold yourself accountable. Feeds reward performing, not doing. The people who actually keep you honest, a partner, a friend, a study buddy, live in a group chat that forgets everything by morning.' },
       { t: 'quote', q: '“Productive together. Creative together. Not always talking, but always knowing what the other person is doing.”', by: 'What Mylo is for, in one line' },
       { t: 'section', k: 'The character', h: 'Meet Mylo. Pick a persona, get a friend who shows up.', p: 'One soft, round character carries the whole product: the onboarding, the AI chat, the stickers you send, the reactions when you finish. Accessories make it yours. The first version had low retention. After Mylo joined, day 10 retention went from 30% to 70%.' },
+      { t: 'play', k: 'mylo' },
       { t: 'image', label: 'The Mylo Kingdom', src: W + 'mylo-kingdom-1200.webp', h: 640, fit: 'cover' },
       { t: 'section', k: 'The app', h: 'Five screens. One room.', p: 'Today is the heartbeat: a streak, a progress bar with everyone’s face on it, and goals grouped by the time of day. Apps holds the games. Chat is where Mylo lives.' },
       { t: 'gallery', label: 'From the case study', items: sl('mylo-behance', 7) },
@@ -84,100 +91,107 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    slug: 'goalden', name: 'Goalden', kind: 'App', year: '2026', cats: ['Apps', 'Mascots'], img: '/img/goalden.webp', bg: '#FDF1D8', cover: 'goalden',
+    slug: 'goalden', name: 'Goalden', kind: 'App', year: '2026', cats: ['Apps', 'Mascots'], img: P + 'cover-goalden.webp', cover: 'goalden', play: 'goalden',
     line: 'Coaches that check in, so people come back.',
     meta: [['Role', 'Brand, website, app, characters'], ['Platform', 'iOS, Android and web'], ['Stage', 'V2 in testing'], ['Year', '2026']],
-    caption: 'Fitness coach, one of eight',
-    stats: [['~100', 'testers on V1, most didn’t stick'], ['8', 'coach characters, one per goal type'], ['3', 'things designed: brand, site, app']],
-    chapters: ['Problem', 'Insight', 'Characters', 'Screens', 'What is next'],
+    stats: [['~100', 'testers on V1, most didn’t stick'], ['11', 'coaches, one face system'], ['3', 'things designed: brand, site, app']],
+    chapters: ['Problem', 'Insight', 'The app', 'What is next'],
     blocks: [
       { t: 'section', k: 'Problem', h: 'People set goals, then disappear.', p: 'V1 went to about 100 testers. Most of them did not stick. That was not a marketing problem. It was a design problem.' },
       { t: 'quote', q: '“A checklist does not care if you show up. A friend does.”', by: 'The idea behind V2' },
-      { t: 'section', k: 'Insight', h: 'People don’t quit goals. They quit when nobody notices.', p: 'So the app needed people to answer to. Duolingo proved characters bring people back, so Goalden got a coach for every kind of goal.' },
-      { t: 'swatches', items: [['Career', '#2E6FD8'], ['Fitness', '#E85D4A'], ['Finance', '#2FB67C'], ['Relationship', '#F28CB4'], ['Reflection', '#8E6FD8'], ['Productivity', '#F2B43C'], ['Mindfulness', '#2C9A8F'], ['Spirituality', '#C9A55A']], label: 'Coach' },
+      { t: 'section', k: 'Insight', h: 'People don’t quit goals. They quit when nobody notices.', p: 'So the app needed people to answer to. Duolingo proved characters bring people back, so Goalden got a coach for every kind of goal, each one in the place where they do the work.' },
       { t: 'beforeAfter' },
-      { t: 'phones', label: 'The app', items: [W + 'goalden-today.webp', W + 'goalden-focus.webp', W + 'goalden-plan.webp'], bg: '#EEF4EE' },
-      { t: 'gallery', label: 'Brand and screens', items: sl('goalden-behance', 10) },
-      { t: 'section', k: 'What is next', h: 'V2 is in testing now.', p: 'The retention numbers go here the day they land. Until then, here is what shipped: the brand, the website, the app and eight coaches.' },
+      { t: 'section', k: 'The app', h: 'Plan the day. Do one thing. Tell your coach the truth.', p: 'Today shows what is next. Focus locks you into one task. The coach checks in after, and if you missed it, tomorrow’s plan changes.' },
+      { t: 'proto', k: 'goalden', label: 'The app, working' },
+      { t: 'section', k: 'What is next', h: 'V2 is in testing now.', p: 'The retention numbers go here the day they land. Until then, here is what is done: the brand, the website, the app and the coaches.' },
+      { t: 'cta', h: 'Need people to come back to your app?' },
       { t: 'tools', items: ['Figma', 'Next.js', 'Supabase', 'Vercel', 'Paystack'] },
     ],
   },
   {
-    slug: 'onlyflame', name: 'OnlyFlame', kind: 'Mascot', year: '2025', cats: ['Mascots', 'Web3'], img: '/img/onlyflame.webp', cover: 'onlyflame',
+    slug: 'onlyflame', name: 'OnlyFlame', kind: 'Mascot', year: '2025', cats: ['Mascots', 'Web3'], img: P + 'cover-onlyflame.webp', cover: 'onlyflame', play: 'flame',
     line: 'A flame people meme and share.',
-    meta: [['Role', 'Mascot and launch visuals'], ['Project', 'OnlyFlame ($FLAME)'], ['Type', 'Meme coin'], ['Year', '2025']],
-    chapters: ['The brief', 'The character', 'Stickers', 'Launch'],
+    meta: [['Role', 'Mascot, stickers, app, launch visuals'], ['Project', 'OnlyFlame ($FLAME)'], ['Type', 'Meme coin'], ['Year', '2025']],
+    chapters: ['The brief', 'The character', 'The app', 'Launch'],
     blocks: [
       { t: 'section', k: 'The brief', h: 'A coin needs a face people want to repost.', p: 'OnlyFlame is a meme coin. Memes travel on characters, so the job was Flame: a mascot people would screenshot, sticker and share.' },
-      { t: 'section', k: 'The character', h: 'Same eyes, same face, every pose.', p: 'Flame only works if you can spot him at a glance. Every pose keeps the same eyes, face, body and hands, so a new sticker never looks like a different character.' },
-      { t: 'section', k: 'Stickers', h: 'A reaction for every chat.', p: 'The sticker pack grows from the original body and hands, in brighter red and orange, made for X, Instagram and LinkedIn.' },
-      { t: 'gallery', label: 'Launch visuals', items: sl('flame-behance', 3) },
-      { t: 'section', k: 'Launch', h: 'Flame on the launch page.', p: 'The visuals above went out with the launch. Results go here once the numbers are in.' },
+      { t: 'section', k: 'The character', h: 'Same body, same hands, twelve moods.', p: 'Flame only works if you can spot him at a glance. Every pose keeps the same head, body and hands, so a new sticker never looks like a different character. Then he went 3D, for the coin, the app icon and the launch.' },
+      { t: 'pair', items: [{ src: P + 'fl-hero.webp', alt: 'Flame in 3D', bg: '#FFE9DF' }, { src: P + 'fl-rocket.webp', alt: 'Flame riding a rocket in 3D', bg: '#FFD9CB' }] },
+      { t: 'section', k: 'The app', h: 'Tell Flame a name. He launches the token.', p: 'No code and no crypto know-how. Flame sets up the token, the logo and the fan page, then turns up everywhere: in chat, on the leaderboard, in the stickers.' },
+      { t: 'proto', k: 'flame', label: 'The app, working. Numbers are sample data' },
+      { t: 'section', k: 'Launch', h: 'We are live.', p: 'The visuals that went out with the launch.' },
+      { t: 'gallery', items: [{ src: P + 'fl-live.webp', alt: 'We are live, OnlyFlame launch banner' }, { src: P + 'fl-launch.webp', alt: 'Launch your own tokens with Only Flame today' }, { src: P + 'fl-live2.webp', alt: 'Only Flame now live banner' }] },
       { t: 'cta', h: 'Launching a token or a community?' },
     ],
   },
   {
-    slug: 'ded-agent', name: 'DED Agent', kind: 'NFT', year: '2025', cats: ['Web3', 'Mascots'], img: '/img/ded.webp', cover: 'ded',
+    slug: 'ded-agent', name: 'DED Agent', kind: 'NFT', year: '2025', cats: ['Web3', 'Mascots'], img: P + 'cover-ded.webp', cover: 'ded', play: 'ded',
     line: 'Ten thousand one-of-one agents, ready to mint.',
-    meta: [['Role', 'Character design, collection'], ['Type', 'NFT collection'], ['Mint', 'Free mint on Zora'], ['Year', '2025']],
-    chapters: ['The idea', 'The system', 'Rarity', 'Launch'],
+    meta: [['Role', 'Character design, trait system, collection'], ['Type', 'NFT collection'], ['Mint', 'Free mint on Zora'], ['Year', '2025']],
+    stats: [['10,000', 'agents, every one is one of one'], ['4', 'tiers: common, rare, epic, legendary'], ['441', 'mixes in the builder above']],
+    chapters: ['The idea', 'The system', 'The Director'],
     blocks: [
-      { t: 'section', k: 'The idea', h: 'One agent, ten thousand ways.', p: 'DED is spelled D-E-D. Every agent wears glasses, and every one is one of one. The trick is a system that stays recognisable at ten thousand.' },
-      { t: 'section', k: 'The system', h: 'Four colourways, endless outfits.', p: 'Agents come in blue, orange, yellow and lemon, with glasses, hats and outfits mixed on top.' },
-      { t: 'swatches', items: [['Blue', '#2E6FD8'], ['Orange', '#EE6A2C'], ['Yellow', '#F2C23C'], ['Lemon', '#D7E85A']] },
-      { t: 'section', k: 'Rarity', h: 'Common to legendary.', p: 'Four tiers, with gold and white agents at the top.' },
-      { t: 'tiles', items: ['Common', 'Rare', 'Epic', 'Legendary'], label: 'Tier' },
-      { t: 'section', k: 'Launch', h: 'Live as a free mint on Zora.', p: 'Mint numbers go here when they land.' },
+      { t: 'section', k: 'The idea', h: 'One agent, ten thousand ways.', p: 'DED is spelled D-E-D. One hand-drawn bird in a suit, built so the feathers, the tailoring and the accessories all swap without ever losing the character.' },
+      { t: 'section', k: 'The system', h: 'Suits, shades, pearls, fedoras and gold.', p: 'Commons are 80% of supply. Rares are 13%, epics 6%, and legendaries 1%. The recruit button above uses the same odds.' },
+      { t: 'agents' },
+      { t: 'gallery', label: 'The collection', items: [{ src: P + 'ded-10k.webp', alt: 'The collection' }] },
+      { t: 'section', k: 'The Director', h: 'Gold, one of one.', p: 'Agent #0000 runs the agency. He comes in a white suit and a black one, and nobody else gets the gold.' },
+      { t: 'gallery', label: 'DED Agent #0000', items: [{ src: P + 'ded-dir.webp', alt: 'DED Agent #0000' }] },
+      { t: 'cta', h: 'Building a collection people want to hold?' },
     ],
   },
   {
-    slug: 'game-track', name: 'Game Track', kind: 'App', year: '2024', cats: ['Apps', 'Web3'], img: '/img/gametrack.webp', cover: 'gametrack',
+    slug: 'game-track', name: 'Game Track', kind: 'App', year: '2024', cats: ['Apps', 'Web3'], img: P + 'gt-desk.webp', cover: 'gametrack',
     line: 'Earn for the time you spend playing.',
     meta: [['Role', 'App design'], ['Type', 'Play-to-earn app'], ['Stage', 'Concept, redesigned'], ['Year', '2024']],
-    chapters: ['The idea', 'The redesign'],
+    chapters: ['The idea', 'On desktop', 'On a phone'],
     blocks: [
       { t: 'section', k: 'The idea', h: 'Your play time is worth something.', p: 'Players earn a token airdrop for the time they spend playing, streaming or watching games.' },
-      { t: 'section', k: 'The redesign', h: 'Same idea, more minimal.', p: 'I designed it a while back, then came back to it and made the whole thing more minimal.' },
-      { t: 'gallery', label: 'Dashboard and phone', items: sl('gametrack-behance', 5) },
+      { t: 'section', k: 'On desktop', h: 'Your games, your friends and your hours, in one place.', p: 'The dashboard puts the game you are playing first, then who is online, then the hours that turn into tokens.' },
+      { t: 'gallery', items: [{ src: P + 'gt-desk.webp', alt: 'Game Track desktop dashboard' }] },
+      { t: 'section', k: 'On a phone', h: 'Play, watch, claim.', p: 'Every second you play or watch adds up. Slide to claim it, then cash out, subscribe or gift a streamer from the wallet.' },
+      { t: 'gallery', items: [{ src: P + 'gt-m1.webp', alt: 'Game Track phone: new games, welcome and statistics' }, { src: P + 'gt-m2.webp', alt: 'Game Track phone: live now, session earnings and wallet' }] },
+      { t: 'cta', h: 'Designing a product people open every day?' },
     ],
   },
   {
-    slug: 'monora-land', name: 'Monora Land', kind: 'Brand', year: '2025', cats: ['Brands', 'Mascots', 'Web3'], img: '/img/monora.webp', fit: 'contain', bg: '#FFFFFF', cover: 'monora',
-    line: 'A flock of birds for an NFT world.',
+    slug: 'monora-land', name: 'Monora Land', kind: 'Brand', year: '2025', cats: ['Brands', 'Mascots', 'Web3'], img: P + 'cover-monora.webp', cover: 'monora', play: 'monora',
+    line: 'Round birds. Real holders.',
     meta: [['Role', 'Brand, mascots, website'], ['Type', 'NFT collection'], ['Stage', 'Never minted'], ['Year', '2025']],
-    chapters: ['The idea', '2D to 3D'],
+    stats: [['12', 'colours'], ['12', 'worlds, one for every colour'], ['10', 'hats and accessories, cut to fit']],
+    chapters: ['The idea', 'The crew', 'The website'],
     blocks: [
-      { t: 'section', k: 'The idea', h: 'Made for myself, during the Monad wave.', p: 'Monora Land started in the early Monad NFT launch wave: a purple brand, a website and a cast of bird mascots. It never got minted, and this is the first time it is shown.' },
-      { t: 'section', k: '2D to 3D', h: 'One bird, two worlds.', p: 'I took the 2D birds into 3D renders, then brought the 2D back in line with the 3D look so both feel like the same character.' },
-      { t: 'gallery', label: 'The website', items: sl('monora-behance', 4) },
+      { t: 'section', k: 'The idea', h: 'Made for myself, during the Monad wave.', p: 'Monora Land started in the early Monad NFT launch wave: a purple brand, a website and a cast of birds. It never got minted, and this is the first time it is shown.' },
+      { t: 'section', k: 'The crew', h: 'Same bird, whole new worlds.', p: 'Every Monora shares the same body, eyes and belly. Soft light and shadow took the flat drawing to 3D, every hat is cut to the head so nothing floats, and each colour got its own place to live.' },
+      { t: 'worlds' },
+      { t: 'section', k: 'The website', h: 'Five pages, from first look to mint.', p: 'Home, collection, bird page, mint and roadmap.' },
+      { t: 'proto', k: 'monora', label: 'The website, working. Prices and numbers are sample data' },
+      { t: 'cta', h: 'Want a brand with a character people remember?' },
     ],
   },
   {
-    slug: 'icon-pack', name: 'Icon pack', kind: 'System', year: '2026', cats: ['Brands'], img: '/img/icons.webp', fit: 'cover', bg: '#F5F3EF', cover: 'icons',
+    slug: 'icon-pack', name: 'Icon pack', kind: 'System', year: '2026', cats: ['Brands'], img: P + 'cover-icons.webp', cover: 'icons',
     line: 'Painted app icons and duotone UI icons, in three themes.',
     meta: [['Role', 'Icon design'], ['Themes', 'Polar Bear, Green Bird, Parrot'], ['Grid', '24px'], ['Year', '2026']],
     chapters: ['The set'],
     blocks: [
       { t: 'section', k: 'The set', h: 'Three themes, one grid.', p: 'Each theme has a painted app icon and 24 filled duotone UI icons, with gradients on both tones, all on a 24px grid.' },
-      { t: 'image', label: 'All three themes', src: '/img/icons.webp', h: 1100, fit: 'contain', bg: '#F5F3EF' },
+      { t: 'gallery', label: 'All three themes', items: [{ src: P + 'icons.webp', alt: 'Polar Bear, Green Bird and Parrot icon themes' }] },
+      { t: 'cta', h: 'Need icons that feel like your brand?' },
     ],
   },
   {
-    slug: 'mylo-mascot', name: 'Mylo, the mascot', kind: 'Mascot', year: '2026', cats: ['Mascots'], img: W + 'mylo-mascot-hero.webp', cover: 'mylo-mascot',
+    slug: 'mylo-mascot', name: 'Mylo, the mascot', kind: 'Mascot', year: '2026', cats: ['Mascots'], img: P + 'cover-mylo-mascot.webp', cover: 'mylo-mascot', play: 'mylo',
     line: 'A soft, round buddy who reacts to how your week is going.',
-    meta: [['Role', 'Character design'], ['Product', 'Mylo app'], ['Set', '4 colourways, 8 faces, 7 outfits'], ['Year', '2026']],
-    stats: [['30% → 70%', 'day 10 retention after he joined the app'], ['4', 'colourways, front, side and back'], ['8', 'faces that fit every colourway']],
-    chapters: ['The job', 'Colourways', 'Faces', 'Where he shows up'],
+    meta: [['Role', 'Character design'], ['Product', 'Mylo app'], ['Set', '10 colours, 12 faces, 30 outfit cards'], ['Year', '2026']],
+    stats: [['30% → 70%', 'day 10 retention after he joined the app'], ['12', 'faces that fit every colour'], ['30', 'outfits to collect in Season 1']],
+    chapters: ['The job', 'The wardrobe', 'Animal skins', 'Where he shows up'],
     blocks: [
       { t: 'section', k: 'The job', h: 'A character with a job, not a decoration.', p: 'Mylo lives in the app and carries it: he greets you, cheers you on, and sulks a little when you skip. The first version of the app had low retention. After Mylo joined, day 10 retention went from 30% to 70%.' },
-      { t: 'image', label: 'Mylo in the app', src: W + 'mylo-mascot-hero.webp', h: 600, fit: 'cover', bg: '#111' },
-      { t: 'section', k: 'Colourways', h: 'Plain, Berry, Zebra and Chameleon.', p: 'Four skins, each drawn from the front, side and back, so Mylo turns the same way in every colour.' },
-      { t: 'pair', items: [{ src: W + 'mylo-colour-0.webp', alt: 'Plain Mylo' }, { src: W + 'mylo-colour-1.webp', alt: 'Berry Mylo with spots' }] },
-      { t: 'pair', items: [{ src: W + 'mylo-colour-2.webp', alt: 'Zebra Mylo with stripes' }, { src: W + 'mylo-colour-3.webp', alt: 'Chameleon Mylo with bands' }] },
-      { t: 'section', k: 'Faces', h: 'One set of faces for every colourway.', p: 'The face sits on his body, so happy, blushing, crying laughing, sad, angry, in love, surprised and crowned work on all four skins. Add headphones, glasses, a bow, a hat, a party hat, a crown or shades and he is yours.' },
-      { t: 'image', label: 'Outfits', src: W + 'mylo-skins.webp', h: 520, fit: 'cover', bg: '#B1CAD2' },
+      { t: 'section', k: 'The wardrobe', h: '30 outfits. Each card says where it comes from.', p: 'Show up for the week and a chest opens. Commons drop from any chest, epics and legendaries only from gold, so there is always a reason to come back on Sunday.' },
+      { t: 'cards', label: 'Outfit cards, Season 1. Drag to see more', items: ['cozy', 'studio', 'chef', 'king', 'galaxy', 'festival', 'night', 'queen', 'garden', 'newyear'].map((n, i) => ({ src: `${P}mc-${n}.webp`, alt: ['Winter Cozy', 'Studio Vibes', 'Head Chef', 'Mylo King', 'Galaxy Drip', 'Festival Vibes', 'Night Study', 'Mylo Queen', 'Garden Party', 'New Year Sparkle'][i] + ' outfit card' })) },
+      { t: 'section', k: 'Animal skins', h: 'Berry, Zebra and Chameleon.', p: 'Each skin is drawn from the front, side and back, so he turns the same way in every one. Open the Skin tab above and drag him around.' },
       { t: 'section', k: 'Where he shows up', h: 'At the moments that matter.', p: 'Ticking a task, earning a first badge, reaching a new level. The mascot is part of the reward.' },
-      { t: 'image', label: 'In the app', src: W + 'mylo-mascot-where.webp', h: 520, fit: 'contain', bg: '#000' },
       { t: 'cta', h: 'Want a mascot that brings people back?' },
     ],
   },

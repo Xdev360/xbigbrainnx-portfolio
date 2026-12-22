@@ -2,6 +2,12 @@
 import Shell from '../../layouts/Shell.astro';
 import Icon from '../../components/Icon.astro';
 import Cover from '../../components/Cover.astro';
+import Play from '../../components/Play.astro';
+import Proto from '../../components/Proto.astro';
+import { PROTO } from '../../data/protos';
+const AGENTS = ['midas', 'seraph', 'onyx', 'empress', 'chrome', 'neon', 'royal', 'rose', 'prism', 'ruby', 'cobalt', 'velvet', 'sunset', 'jade', 'arctic', 'sky', 'sage', 'peach', 'lilac', 'sand', 'fern'];
+const AGBG: Record<string, string> = JSON.parse('{"sky": "linear-gradient(180deg,#dceeff,#a8cff2)", "sage": "linear-gradient(180deg,#e6f0e0,#b9cfae)", "peach": "linear-gradient(180deg,#ffe9de,#f7c1a8)", "lilac": "linear-gradient(180deg,#f1ebff,#cdbdf2)", "sand": "linear-gradient(180deg,#f4ebdd,#d9c4a3)", "fern": "linear-gradient(180deg,#e3f7ef,#aedfc9)", "ruby": "linear-gradient(180deg,#b3132b,#3a0610)", "cobalt": "linear-gradient(180deg,#2b59e0,#0a1a4f)", "velvet": "linear-gradient(180deg,#8e2c8e,#2a0a2e)", "sunset": "linear-gradient(180deg,#ff8a5c,#7a1e5a)", "jade": "linear-gradient(180deg,#1fa88a,#05332a)", "arctic": "linear-gradient(180deg,#bfe7ff,#4c8fc2)", "chrome": "linear-gradient(180deg,#0e2a3a,#05080c)", "neon": "linear-gradient(180deg,#3a0a40,#07020a)", "royal": "linear-gradient(180deg,#2a1466,#08041a)", "rose": "linear-gradient(180deg,#5a2333,#1a0910)", "prism": "linear-gradient(180deg,#1e1440,#05030c)", "seraph": "linear-gradient(180deg,#fff6dc,#e6c77a)", "midas": "linear-gradient(180deg,#f2c14e,#6b4508)", "onyx": "linear-gradient(180deg,#2a2416,#030302)", "empress": "linear-gradient(180deg,#3a1f66,#0a0614)"}');
+const WORLDS: [string, string][] = [['purple', 'Neon city'], ['yellow', 'Beach'], ['grey', 'Rainy city'], ['blue', 'Above the clouds'], ['red', 'Autumn park'], ['green', 'Forest'], ['pink', 'Cherry blossom'], ['black', 'Space'], ['orange', 'Desert sunset'], ['teal', 'Lagoon'], ['gold', 'Golden fields'], ['ice', 'Snowy peaks']];
 import { WORK as PROJECTS } from '../../data/projects';
 export function getStaticPaths() { return PROJECTS.map((p, i) => ({ params: { slug: p.slug }, props: { i } })); }
 const { i } = Astro.props;
@@ -23,8 +29,9 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     <a class={'btn' + (p.live ? '' : ' dark')} href="/create"><Icon name="gauge" size={16} />Want one like this?</a>
   </div>
   <div class="meta">{p.meta.map(([a, b]) => <div><span class="mono">{a}</span><b>{b}</b></div>)}</div>
+  {p.play ? <div class="playhero"><Play k={p.play} /></div> : <>
   <div class="hero card"><div class="hi cvh"><Cover k={p.cover} big /></div>
-    {p.caption && <span class="cap"><i></i>{p.caption}</span>}</div>
+    {p.caption && <span class="cap"><i></i>{p.caption}</span>}</div></>}
   {p.stats && <div class="stats">{p.stats.map(([a, b]) => <div><b>{a}</b><span>{b}</span></div>)}</div>}
 
   <div class="body">
@@ -40,8 +47,13 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         if (b.t === 'gallery') return <figure class="fig">{b.label && <span class="mono">{b.label}</span>}<div class="card frame gal"><div class="gi">{b.items.map((im) => <img src={im.src} alt={im.alt} loading="lazy" />)}</div></div></figure>;
         if (b.t === 'browser') return <figure class="fig"><span class="mono">{b.label}</span><div class="card frame"><div class="brw" data-brw><span class="bbar"><i></i><i></i><i></i><em>{b.url}</em></span><div class="bscr"><img src={b.src} alt={`${b.url} home page`} loading="lazy" /></div></div></div><span class="mono hint">Scroll inside the window, or let it play</span></figure>;
         if (b.t === 'phones') return <figure class="fig"><span class="mono">{b.label}</span><div class="card frame"><div class="phs" style={`background:${b.bg || 'var(--soft)'}`}>{b.items.map((src) => <img src={src} alt="" loading="lazy" />)}</div></div></figure>;
-        if (b.t === 'pair') return <figure class="fig">{b.label && <span class="mono">{b.label}</span>}<div class="pair">{b.items.map((im) => <div class="card frame"><img class="pi" src={im.src} alt={im.alt} loading="lazy" /></div>)}</div></figure>;
+        if (b.t === 'pair') return <figure class="fig">{b.label && <span class="mono">{b.label}</span>}<div class="pair">{b.items.map((im) => <div class="card frame"><img class="pi" src={im.src} alt={im.alt} loading="lazy" style={im.bg ? `background:${im.bg}` : undefined} /></div>)}</div></figure>;
         if (b.t === 'features') return <div class="feat"><span class="mono">{b.label}</span><div class="fg">{b.items.map(([h, d], k) => <div class="card fc"><span class="mono">{String(k + 1).padStart(2, '0')}</span><b>{h}</b><span class="muted">{d}</span></div>)}</div></div>;
+        if (b.t === 'play') return <Play k={b.k} />;
+        if (b.t === 'proto') return <figure class="fig"><span class="mono">{b.label}</span><div class="card frame gal"><Proto {...PROTO[b.k]} /></div></figure>;
+        if (b.t === 'cards') return <figure class="fig"><span class="mono">{b.label}</span><div class="deckrow" data-drag>{b.items.map((im) => <span class="ocard" data-tilt><img src={im.src} alt={im.alt} width="720" height="992" draggable="false" loading="lazy" /></span>)}</div></figure>;
+        if (b.t === 'agents') return <figure class="fig"><span class="mono">All 21 so far. Drag to see more</span><div class="deckrow" data-drag>{AGENTS.map((a) => <span class="acard" data-tilt style={`background:${AGBG[a]}`}><img src={`/img/play/ded-${a}.webp`} alt={`DED Agent ${a}`} draggable="false" loading="lazy" /><b>{a === 'rose' ? 'Rosé' : a[0].toUpperCase() + a.slice(1)}</b></span>)}</div></figure>;
+        if (b.t === 'worlds') return <figure class="fig"><span class="mono">12 colours, 12 worlds. Drag to see more</span><div class="deckrow" data-drag>{WORLDS.map(([c, n]) => <span class="wcardm" data-tilt><img src={`/play/monora/w-${c}.svg`} alt="" draggable="false" loading="lazy" /><img class="bd" src={`/play/monora/bird-${c}.svg`} alt={`${c} Monora, ${n}`} draggable="false" loading="lazy" /><b>{n}</b></span>)}</div></figure>;
         if (b.t === 'cta') return <div class="card ctab"><div><span class="mono">Work with me</span><b>{b.h}</b><span class="muted">Five quick taps and I reply within a day.</span></div><div class="row"><a class="btn dark" href="/create"><Icon name="gauge" size={16} />Check if we're a fit</a><a class="btn" href="/inquiry"><Icon name="mail" size={16} />Send an inquiry</a></div></div>;
         if (b.t === 'beforeAfter') return <div class="ba">
           <div class="card bx"><span class="mono">Before · V1</span><b class="muted">A checklist you forget</b>{['Gym at 6', 'Read 20 pages', 'Save 5k'].map((t) => <span class="ck"><i></i>{t}</span>)}</div>
@@ -61,6 +73,15 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-ch]')]; if (!links.length) return;
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle('on', l.dataset.ch === e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
     links.forEach((l) => { const t = document.getElementById(l.dataset.ch!); if (t) io.observe(t); });
+  });
+  // Card rows: drag to scroll with a mouse, tilt towards the pointer.
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-drag]').forEach((r) => { let x = 0, s0 = 0, on = false;
+      r.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; on = true; x = e.clientX; s0 = r.scrollLeft; r.classList.add('drag'); });
+      addEventListener('pointermove', (e) => { if (on) r.scrollLeft = s0 - (e.clientX - x); }); addEventListener('pointerup', () => { on = false; r.classList.remove('drag'); }); });
+    document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((c) => {
+      c.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = c.getBoundingClientRect(); c.style.transform = `perspective(700px) rotateY(${((e.clientX - b.left) / b.width - .5) * 16}deg) rotateX(${((e.clientY - b.top) / b.height - .5) * -14}deg) translateY(-4px)`; });
+      c.addEventListener('pointerleave', () => (c.style.transform = '')); });
   });
   // Long website shots scroll by themselves until someone scrolls them by hand.
   document.addEventListener('astro:page-load', () => {
@@ -82,6 +103,17 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   .big{margin-top:14px!important}
   .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
   .cvh{position:relative}
+  .playhero{margin-top:36px}
+  .deckrow{display:flex;gap:16px;overflow-x:auto;padding:14px 4px 26px;margin:0 -4px;scrollbar-width:thin;cursor:grab;scroll-snap-type:x proximity}
+  .deckrow.drag{cursor:grabbing;scroll-snap-type:none}
+  .deckrow>span{flex:none;scroll-snap-align:start;transition:transform .25s cubic-bezier(.2,0,0,1);position:relative;user-select:none}
+  .ocard img{height:360px;width:auto;display:block}
+  .acard{width:236px;height:300px;border-radius:26px;overflow:hidden}
+  .acard img{position:absolute;left:0;bottom:-1px;width:100%;height:auto}
+  .wcardm{width:250px;height:312px;border-radius:26px;overflow:hidden}
+  .wcardm>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .wcardm .bd{position:absolute;left:50%;bottom:3%;height:76%;transform:translateX(-50%)}
+  .acard b,.wcardm b{position:absolute;left:12px;top:12px;padding:6px 11px;border-radius:999px;background:rgba(12,12,16,.62);color:#fff;font-size:12px;font-weight:500}
   .gal{height:auto!important}
   .gi{border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
   .gi img{width:100%;height:auto;display:block}

@@ -115,7 +115,8 @@ html[data-sound="off"] .eq i{height:3px}
   border-radius:30px;background:var(--ai);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.3);backdrop-filter:blur(24px);color:#fff;display:flex;flex-direction:column;overflow:hidden;
   transition:opacity .25s,transform .35s cubic-bezier(.2,0,0,1)}
 html[data-chat="open"] .chatp{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
-html[data-chat="open"] .ask-pin{opacity:0;pointer-events:none}
+html[data-chat="open"] .ask-pin,html[data-playing] .ask-pin{opacity:0;pointer-events:none}
+.ask-pin{transition:opacity .25s}
 html[data-panel="closed"] .chatp,html[data-panel="closed"] .ask-pin{left:50%}
 .chatp header{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
 .chatp header .x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}

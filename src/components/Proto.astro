@@ -1,0 +1,49 @@
+---
+// A clickable run through real Figma screens. Hotspots are percentages of the screen.
+import Icon from './Icon.astro';
+type Hot = [number, number, number, number, string, string];
+interface Props { kind?: 'phone' | 'web'; url?: string; bg?: string; screens: { id: string; name: string; src: string; hot: Hot[] }[]; nav?: Hot[] }
+const { kind = 'phone', url = '', bg = 'var(--soft)', screens, nav = [] } = Astro.props;
+---
+<div class={`pt pt-${kind}`} data-proto style={`background:${bg}`}>
+  <div class="dev">
+    {kind === 'web' && <span class="bbar"><i></i><i></i><i></i><em>{url}</em></span>}
+    <div class="view" tabindex={kind === 'web' ? 0 : undefined}>{screens.map((s, i) => (
+      <div class={'sc' + (i ? '' : ' on')} data-sc={s.id} aria-hidden={i ? 'true' : 'false'}><img src={s.src} alt={`${s.name} screen`} loading="lazy" />
+        {[...nav, ...s.hot].map(([x, y, w, h, to, l]) => <button type="button" class="hot" data-to={to} aria-label={l} style={`left:${x}%;top:${y}%;width:${w}%;height:${h}%`}></button>)}
+      </div>))}</div>
+  </div>
+  <div class="tabs2">{screens.map((s, i) => <button type="button" class={'chip' + (i ? '' : ' on')} data-to={s.id}>{s.name}</button>)}</div>
+  <span class="tip"><Icon name="hand" size={14} />Tap around, the buttons work</span>
+</div>
+<script>
+  import { play } from '../lib/sensory';
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-proto]:not([data-up])').forEach((p) => { p.dataset.up = '1';
+    const sc = [...p.querySelectorAll<HTMLElement>('[data-sc]')], view = p.querySelector<HTMLElement>('.view')!; let last = 0;
+    const go = (id: string) => { const n = sc.findIndex((s) => s.dataset.sc === id); if (n < 0) return; sc.forEach((s, i) => { s.classList.toggle('on', i === n); s.setAttribute('aria-hidden', String(i !== n)); }); p.style.setProperty('--dir', n >= last ? '1' : '-1'); last = n; p.querySelectorAll<HTMLElement>('.tabs2 [data-to]').forEach((b) => b.classList.toggle('on', b.dataset.to === id)); view.scrollTop = 0; play('tick'); };
+    p.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-to]'); if (b) { go(b.dataset.to!); return; } if ((e.target as HTMLElement).closest('.view')) { p.classList.add('show'); setTimeout(() => p.classList.remove('show'), 600); } }); }));
+</script>
+<style>
+  .pt{border-radius:26px;padding:40px 24px 26px;display:flex;flex-direction:column;align-items:center;gap:20px}
+  .dev{position:relative}
+  .pt-phone .dev{width:min(320px,82%);padding:9px;border-radius:46px;background:#0B0B0E;box-shadow:0 34px 60px -26px rgba(0,0,0,.45)}
+  .pt-phone .view{position:relative;border-radius:38px;overflow:hidden;aspect-ratio:402/874;background:#fff}
+  .pt-web{padding:24px 24px 22px}
+  .pt-web .dev{width:100%;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -30px rgba(20,10,60,.4)}
+  .pt-web .view{height:600px;overflow-y:auto;scrollbar-width:thin;position:relative}
+  .bbar{display:flex;align-items:center;gap:7px;height:40px;padding:0 16px;background:#F2F3F6;border-bottom:1px solid #E3E5EA}
+  .bbar i{width:10px;height:10px;border-radius:50%;background:#D5D8DF}
+  .bbar em{margin:0 auto;font:400 12px 'Geist Mono',monospace;color:#6F7480;transform:translateX(-20px)}
+  .sc{display:none;position:relative}
+  .sc.on{display:block;animation:sc .35s cubic-bezier(.2,0,0,1)}
+  @keyframes sc{from{opacity:0;transform:translateX(calc(var(--dir,1)*24px))}}
+  .sc img{width:100%;height:auto;display:block}
+  .hot{all:unset;position:absolute;cursor:pointer;border-radius:12px;transition:background .2s;box-sizing:border-box}
+  .hot:hover{background:rgba(120,120,140,.12)}
+  .hot:focus-visible{outline:2px solid #2F6BF0}
+  .pt.show .hot{background:rgba(47,107,240,.2)}
+  .tabs2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  .tip{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);background:var(--chip);padding:6px 12px;border-radius:999px}
+  @media (max-width:700px){.pt{padding:26px 10px 20px}.pt-web .view{height:460px}.pt-web .sc img{width:100%}}
+  @media (prefers-reduced-motion:reduce){.sc.on{animation:none}}
+</style>
