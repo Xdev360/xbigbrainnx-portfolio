@@ -2,9 +2,11 @@
 import Shell from '../../layouts/Shell.astro';
 import Icon from '../../components/Icon.astro';
 import Cover from '../../components/Cover.astro';
+import MyloApp from '../../components/MyloApp.astro';
 import Play from '../../components/Play.astro';
 import Proto from '../../components/Proto.astro';
 import { PROTO } from '../../data/protos';
+const FITS: [string, string, string][] = [['party', 'Party Host', '#FFE1EC,#FFC2D6'], ['gala', 'Gala Night', '#E9E0FF,#CDBCF7'], ['space', 'Space Cadet', '#DCE4FF,#AEBFF5'], ['chef', 'Head Chef', '#FFF1DC,#FFD9A8'], ['festival', 'Festival Vibes', '#FFF6D6,#F7DF98'], ['ballet', 'Ballet Day', '#FFEAF1,#FBC6D8'], ['doctor', 'Doctor Mylo', '#DFF7F2,#B2E6DA'], ['beach', 'Beach Day', '#DFF3FF,#A9DAF7'], ['winter', 'Winter Cozy', '#E7EEFA,#C3D2EC'], ['varsity', 'Varsity', '#FFE6DD,#FBBFA9'], ['pilates', 'Pink Pilates', '#FFE4EF,#FFBBD5']];
 const AGENTS = ['midas', 'seraph', 'onyx', 'empress', 'chrome', 'neon', 'royal', 'rose', 'prism', 'ruby', 'cobalt', 'velvet', 'sunset', 'jade', 'arctic', 'sky', 'sage', 'peach', 'lilac', 'sand', 'fern'];
 const AGBG: Record<string, string> = JSON.parse('{"sky": "linear-gradient(180deg,#dceeff,#a8cff2)", "sage": "linear-gradient(180deg,#e6f0e0,#b9cfae)", "peach": "linear-gradient(180deg,#ffe9de,#f7c1a8)", "lilac": "linear-gradient(180deg,#f1ebff,#cdbdf2)", "sand": "linear-gradient(180deg,#f4ebdd,#d9c4a3)", "fern": "linear-gradient(180deg,#e3f7ef,#aedfc9)", "ruby": "linear-gradient(180deg,#b3132b,#3a0610)", "cobalt": "linear-gradient(180deg,#2b59e0,#0a1a4f)", "velvet": "linear-gradient(180deg,#8e2c8e,#2a0a2e)", "sunset": "linear-gradient(180deg,#ff8a5c,#7a1e5a)", "jade": "linear-gradient(180deg,#1fa88a,#05332a)", "arctic": "linear-gradient(180deg,#bfe7ff,#4c8fc2)", "chrome": "linear-gradient(180deg,#0e2a3a,#05080c)", "neon": "linear-gradient(180deg,#3a0a40,#07020a)", "royal": "linear-gradient(180deg,#2a1466,#08041a)", "rose": "linear-gradient(180deg,#5a2333,#1a0910)", "prism": "linear-gradient(180deg,#1e1440,#05030c)", "seraph": "linear-gradient(180deg,#fff6dc,#e6c77a)", "midas": "linear-gradient(180deg,#f2c14e,#6b4508)", "onyx": "linear-gradient(180deg,#2a2416,#030302)", "empress": "linear-gradient(180deg,#3a1f66,#0a0614)"}');
 const WORLDS: [string, string][] = [['purple', 'Neon city'], ['yellow', 'Beach'], ['grey', 'Rainy city'], ['blue', 'Above the clouds'], ['red', 'Autumn park'], ['green', 'Forest'], ['pink', 'Cherry blossom'], ['black', 'Space'], ['orange', 'Desert sunset'], ['teal', 'Lagoon'], ['gold', 'Golden fields'], ['ice', 'Snowy peaks']];
@@ -29,7 +31,7 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     <a class={'btn' + (p.live ? '' : ' dark')} href="/create"><Icon name="gauge" size={16} />Want one like this?</a>
   </div>
   <div class="meta">{p.meta.map(([a, b]) => <div><span class="mono">{a}</span><b>{b}</b></div>)}</div>
-  {p.play ? <div class="playhero"><Play k={p.play} /></div> : <>
+  {p.app ? <div class="playhero"><MyloApp /></div> : p.play ? <div class="playhero"><Play k={p.play} /></div> : <>
   <div class="hero card"><div class="hi cvh"><Cover k={p.cover} big /></div>
     {p.caption && <span class="cap"><i></i>{p.caption}</span>}</div></>}
   {p.stats && <div class="stats">{p.stats.map(([a, b]) => <div><b>{a}</b><span>{b}</span></div>)}</div>}
@@ -53,6 +55,8 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         if (b.t === 'proto') return <figure class="fig"><span class="mono">{b.label}</span><div class="card frame gal"><Proto {...PROTO[b.k]} /></div></figure>;
         if (b.t === 'cards') return <figure class="fig"><span class="mono">{b.label}</span><div class="deckrow" data-drag>{b.items.map((im) => <span class="ocard" data-tilt><img src={im.src} alt={im.alt} width="720" height="992" draggable="false" loading="lazy" /></span>)}</div></figure>;
         if (b.t === 'agents') return <figure class="fig"><span class="mono">All 21 so far. Drag to see more</span><div class="deckrow" data-drag>{AGENTS.map((a) => <span class="acard" data-tilt style={`background:${AGBG[a]}`}><img src={`/img/play/ded-${a}.webp`} alt={`DED Agent ${a}`} draggable="false" loading="lazy" /><b>{a === 'rose' ? 'Rosé' : a[0].toUpperCase() + a.slice(1)}</b></span>)}</div></figure>;
+        if (b.t === 'fits') return <figure class="fig"><span class="mono">Some of the 30 outfits. Drag to see more</span><div class="deckrow" data-drag>{FITS.map(([f, n, g]) => <span class="fcard" data-tilt style={`background:linear-gradient(180deg,${g})`}><img src={`/play/mylo/fits/mylo-${f}.svg`} alt={`Mylo in ${n}`} draggable="false" loading="lazy" /><b>{n}</b></span>)}</div></figure>;
+        if (b.t === 'film') return <figure class="fig"><span class="mono">{b.label}</span><div class="card frame"><div class="film"><video controls playsinline preload="none" poster={b.poster} src={b.src}></video></div></div></figure>;
         if (b.t === 'worlds') return <figure class="fig"><span class="mono">12 colours, 12 worlds. Drag to see more</span><div class="deckrow" data-drag>{WORLDS.map(([c, n]) => <span class="wcardm" data-tilt><img src={`/play/monora/w-${c}.svg`} alt="" draggable="false" loading="lazy" /><img class="bd" src={`/play/monora/bird-${c}.svg`} alt={`${c} Monora, ${n}`} draggable="false" loading="lazy" /><b>{n}</b></span>)}</div></figure>;
         if (b.t === 'cta') return <div class="card ctab"><div><span class="mono">Work with me</span><b>{b.h}</b><span class="muted">Five quick taps and I reply within a day.</span></div><div class="row"><a class="btn dark" href="/create"><Icon name="gauge" size={16} />Check if we're a fit</a><a class="btn" href="/inquiry"><Icon name="mail" size={16} />Send an inquiry</a></div></div>;
         if (b.t === 'beforeAfter') return <div class="ba">
@@ -113,7 +117,9 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   .wcardm{width:250px;height:312px;border-radius:26px;overflow:hidden}
   .wcardm>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .wcardm .bd{position:absolute;left:50%;bottom:3%;height:76%;transform:translateX(-50%)}
-  .acard b,.wcardm b{position:absolute;left:12px;top:12px;padding:6px 11px;border-radius:999px;background:rgba(12,12,16,.62);color:#fff;font-size:12px;font-weight:500}
+  .fcard{width:236px;height:290px;border-radius:26px;overflow:hidden}.fcard img{position:absolute;left:50%;bottom:20px;height:214px;width:auto;max-width:none;transform:translateX(-50%)}
+  .film{background:#08080A;border-radius:26px;display:grid;place-items:center;padding:26px}.film video{width:min(340px,100%);aspect-ratio:9/16;border-radius:22px;display:block;background:#000}
+  .acard b,.wcardm b,.fcard b{position:absolute;left:12px;top:12px;padding:6px 11px;border-radius:999px;background:rgba(12,12,16,.62);color:#fff;font-size:12px;font-weight:500}
   .gal{height:auto!important}
   .gi{border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
   .gi img{width:100%;height:auto;display:block}

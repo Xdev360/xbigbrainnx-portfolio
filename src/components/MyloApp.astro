@@ -1,0 +1,78 @@
+---
+// The real Mylo app, running in the page on sample data (public/mylo-app is its own static build).
+import Icon from './Icon.astro';
+const GO: [string, string, string][] = [
+  ['today', 'Today', 'Tick something off'], ['chats/morning', 'Rooms', 'Send a message, they reply'], ['ai', 'Mylo AI', 'Ask for a plan'],
+  ['goals', 'Goals', 'Steps and streaks'], ['rewards', 'Rewards', 'Keys, chests, cards'], ['mylo', 'Your Mylo', 'Dress him up'],
+  ['house', 'Mylo’s house', 'Six rooms to visit'], ['pets', 'Pets', 'Tap Pip, hold to cuddle'], ['games/rush', 'Colour Rush', 'Beat Mylo at cards'],
+  ['games/chess', 'Chess', 'You are white'], ['feed', 'Vibe feed', 'Friends only'], ['profile', 'Profile', 'What friends see'],
+];
+---
+<section class="ma card" data-mapp aria-label="The Mylo app, working">
+  <div class="mstage">
+    <div class="mdev">
+      <div class="mview">
+        <img class="mpos lt" src="/img/work/mylo-app-light.webp" alt="Mylo, Today screen" /><img class="mpos dk" src="/img/work/mylo-app-dark.webp" alt="" />
+      </div>
+    </div>
+  </div>
+  <div class="mpanel">
+    <div class="mph"><h2>This is the real app. Use it.</h2><p>Same code as the product, filled with sample people. Nothing you do here is saved.</p></div>
+    <div class="mgo">{GO.map(([p, n, d], i) => <button type="button" class={'mb' + (i ? '' : ' on')} data-go={p}><b>{n}</b><span>{d}</span></button>)}</div>
+    <div class="mft">
+      <div class="mseg" role="group" aria-label="Screen size"><button type="button" class="on" data-size="phone">Phone</button><button type="button" data-size="desk">Desktop</button></div>
+      <button type="button" class="mi" data-again aria-label="Start over" title="Start over"><Icon name="reset" size={16} /></button>
+      <a class="mi" href="/mylo-app/today?fresh=1" target="_blank" rel="noopener" aria-label="Open full screen" title="Open full screen"><Icon name="arrow" size={16} /></a>
+    </div>
+  </div>
+</section>
+<script>
+  import { play } from '../lib/sensory';
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-mapp]:not([data-up])').forEach((r) => {
+    r.dataset.up = '1';
+    const view = r.querySelector<HTMLElement>('.mview')!, root = document.documentElement; let f: HTMLIFrameElement | null = null, desk = false, cur = 'today';
+    const fit = () => { const w = desk ? 1280 : 393, h = desk ? 832 : 852, k = view.clientWidth / w; view.style.height = `${Math.round(h * k)}px`; if (f) { f.style.width = `${w}px`; f.style.height = `${h}px`; f.style.transform = `scale(${k})`; } };
+    const skin = () => { const t = root.dataset.mode === 'dark' ? 'dark' : 'light'; try { localStorage.setItem('mylo.world.theme.v1', JSON.stringify(t)); if (f?.contentDocument) f.contentDocument.documentElement.dataset.theme = t; } catch { /* storage blocked */ } };
+    const url = (p: string, fresh = false) => `/mylo-app/${p}${fresh ? '?fresh=1' : ''}`;
+    const boot = () => { if (f) return; f = document.createElement('iframe'); f.title = 'Mylo app demo'; f.src = url(cur, true); f.addEventListener('load', () => { skin(); f!.classList.add('ok'); r.classList.add('ok'); mark(); }); view.append(f); fit(); };
+    const mark = () => { try { const p = f!.contentWindow!.location.pathname.replace('/mylo-app/', '').replace(/\/$/, ''); r.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.classList.toggle('on', p === b.dataset.go || (p.startsWith(b.dataset.go!.split('/')[0] + '/') && !p.startsWith('games')))); } catch { /* not ready */ } };
+    const go = (p: string) => { cur = p; if (!f) boot(); else f.contentWindow!.location.assign(url(p)); r.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === p)); };
+    r.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return; play('tick');
+      if (b.dataset.go) { go(b.dataset.go); if (innerWidth < 900) r.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      if (b.dataset.size) { desk = b.dataset.size === 'desk'; r.classList.toggle('desk', desk); r.querySelectorAll('[data-size]').forEach((x) => x.classList.toggle('on', x === b)); requestAnimationFrame(fit); }
+      if ('again' in b.dataset) { cur = 'today'; if (f) f.contentWindow!.location.assign(url('today', true)); else boot(); } });
+    new ResizeObserver(fit).observe(view); fit();
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); boot(); } }, { rootMargin: '200px' }); io.observe(r);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) root.dataset.playing = '1'; else delete root.dataset.playing; }, { rootMargin: '-45% 0px -45% 0px' }).observe(r);
+    const mo = new MutationObserver(skin); mo.observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    const tick = setInterval(() => { if (!r.isConnected) { clearInterval(tick); mo.disconnect(); return; } if (f?.classList.contains('ok')) mark(); }, 1500);
+  }));
+</script>
+<style is:global>
+  .ma{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:8px;padding:8px;border-radius:34px;text-align:left;scroll-margin-top:90px}
+  .ma .mstage{border-radius:26px;background:linear-gradient(180deg,#E9E3FF,#D9E9FF);display:grid;place-items:center;padding:28px 16px;min-width:0}
+  html[data-mode="dark"] .ma .mstage{background:linear-gradient(180deg,#2A2440,#182338)}
+  .ma .mdev{width:min(340px,100%);padding:9px;border-radius:52px;background:#0B0B0E;box-shadow:0 34px 60px -26px rgba(20,10,60,.5);box-sizing:border-box}
+  .ma .mview{position:relative;border-radius:43px;overflow:hidden;background:var(--chip);isolation:isolate}
+  .ma .mpos{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+  .ma .mpos.dk,html[data-mode="dark"] .ma .mpos.lt{display:none}html[data-mode="dark"] .ma .mpos.dk{display:block}
+  .ma iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;opacity:0;transition:opacity .3s;background:#fff;color-scheme:normal}
+  html[data-mode="dark"] .ma iframe{background:#161618}
+  .ma iframe.ok{opacity:1}
+  .ma.desk{grid-template-columns:minmax(0,1fr)}
+  .ma.desk .mdev{width:100%;border-radius:22px;padding:7px}.ma.desk .mview{border-radius:16px}.ma.desk .mpos{display:none!important}
+  .ma .mpanel{display:flex;flex-direction:column;gap:14px;padding:18px 16px 16px;min-width:0}
+  .ma h2{font-size:20px;line-height:1.2;letter-spacing:-.025em;font-weight:600;margin:0}
+  .ma .mph p{margin:6px 0 0;font-size:13.5px;line-height:20px;color:var(--ink2)}
+  .ma .mgo{display:grid;grid-template-columns:1fr 1fr;gap:7px}.ma.desk .mgo{grid-template-columns:repeat(4,1fr)}
+  .ma .mb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:12px 13px;border-radius:16px;background:var(--soft);transition:transform .2s,background .2s}
+  .ma .mb:hover{transform:translateY(-2px)}.ma .mb b{font-size:14px;font-weight:500}.ma .mb span{font-size:12px;line-height:16px;color:var(--ink2)}
+  .ma .mb.on{background:var(--acc);color:var(--acc-ink)}.ma .mb.on span{color:inherit;opacity:.72}
+  .ma button:focus-visible,.ma a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .ma .mft{display:flex;gap:7px;margin-top:auto}
+  .ma .mseg{display:flex;flex:1;gap:4px;padding:4px;border-radius:999px;background:var(--soft)}
+  .ma .mseg button{all:unset;cursor:pointer;flex:1;text-align:center;padding:9px 0;border-radius:999px;font-size:13px}
+  .ma .mseg button.on{background:var(--chip);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+  .ma .mi{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft)}
+  @container sheet (max-width:860px){.ma,.ma.desk{grid-template-columns:minmax(0,1fr)}.ma .mstage{padding:16px 8px}.ma .mpanel{padding:14px 8px 10px}.ma.desk .mgo{grid-template-columns:1fr 1fr}.ma .mseg{flex:1}}
+</style>

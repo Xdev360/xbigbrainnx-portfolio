@@ -16,6 +16,8 @@ export type Block =
   | { t: 'features'; label: string; items: [string, string][] }
   | { t: 'agents' }
   | { t: 'worlds' }
+  | { t: 'fits' }
+  | { t: 'film'; src: string; poster: string; label: string }
   | { t: 'play'; k: 'ded' | 'flame' | 'monora' | 'mylo' | 'goalden' }
   | { t: 'proto'; k: 'flame' | 'goalden' | 'monora'; label: string }
   | { t: 'cards'; label: string; items: Img[] }
@@ -23,7 +25,7 @@ export type Block =
 
 export type Project = {
   slug: string; name: string; kind: string; year: string; cats: string[]; img: string; fit?: 'cover' | 'contain'; bg?: string;
-  cover: string; play?: 'ded' | 'flame' | 'monora' | 'mylo' | 'goalden'; live?: [string, string]; studio?: boolean;
+  cover: string; app?: boolean; play?: 'ded' | 'flame' | 'monora' | 'mylo' | 'goalden'; live?: [string, string]; studio?: boolean;
   line: string; meta: [string, string][]; caption?: string; stats?: [string, string][]; chapters: string[]; blocks: Block[];
 };
 const W = '/img/work/';
@@ -32,24 +34,25 @@ const sl = (n: string, k: number, from = 0) => Array.from({ length: k - from }, 
 
 export const PROJECTS: Project[] = [
   {
-    slug: 'mylo', name: 'Mylo', kind: 'App', year: '2026', cats: ['Apps', 'Mascots'], img: W + 'mylo-kingdom-1200.webp', cover: 'mylo', live: ['staymylo.com', 'https://staymylo.com'],
+    slug: 'mylo', name: 'Mylo', kind: 'App', year: '2026', cats: ['Apps', 'Mascots'], img: W + 'mylo-kingdom-1200.webp', cover: 'mylo', app: true, live: ['staymylo.com', 'https://staymylo.com'],
     line: 'It is hard to do it alone. So do it together.',
-    meta: [['Role', 'Founder · product, brand, build'], ['Product', 'Web app (installable) and waitlist site'], ['Built with', 'Supabase, Vercel, AI'], ['Status', 'Live, invites going out in batches']],
-    caption: 'Live at staymylo.com',
-    stats: [['30% → 70%', 'day 10 retention after Mylo the mascot joined'], ['5', 'screens, one room'], ['7', 'outfits and accessories for Mylo']],
-    chapters: ['The product', 'The problem', 'The character', 'The app', 'The waitlist'],
+    meta: [['Role', 'Founder · product, brand, build'], ['Product', 'App for phone and desktop, plus the website'], ['Built with', 'Figma, Next.js, Supabase'], ['Status', 'Live, invites going out in batches']],
+    stats: [['30% → 70%', 'day 10 retention after Mylo the mascot joined'], ['300+', 'screens designed, in light and dark'], ['8', 'levels, from Spark to Supernova']],
+    chapters: ['The problem', 'The loop', 'The character', 'The website', 'The film'],
     blocks: [
-      { t: 'section', k: 'The product', h: 'An accountability app that feels like a group chat, not a to-do list.', p: 'Mylo is a private room for the people you are building a life with: shared goals, honest check-ins, games, and an AI friend who lives inside the room.' },
-      { t: 'section', k: 'The problem', h: 'Productivity apps are lonely. Social apps are loud.', p: 'To-do apps assume you will hold yourself accountable. Feeds reward performing, not doing. The people who actually keep you honest, a partner, a friend, a study buddy, live in a group chat that forgets everything by morning.' },
+      { t: 'section', k: 'The problem', h: 'Productivity apps are lonely. Social apps are loud.', p: 'To-do apps assume you will hold yourself accountable. Feeds reward performing, not doing. The people who actually keep you honest, a partner, a friend, a gym crew, live in a group chat that forgets everything by morning.' },
       { t: 'quote', q: '“Productive together. Creative together. Not always talking, but always knowing what the other person is doing.”', by: 'What Mylo is for, in one line' },
-      { t: 'section', k: 'The character', h: 'Meet Mylo. Pick a persona, get a friend who shows up.', p: 'One soft, round character carries the whole product: the onboarding, the AI chat, the stickers you send, the reactions when you finish. Accessories make it yours. The first version had low retention. After Mylo joined, day 10 retention went from 30% to 70%.' },
-      { t: 'play', k: 'mylo' },
-      { t: 'image', label: 'The Mylo Kingdom', src: W + 'mylo-kingdom-1200.webp', h: 640, fit: 'cover' },
-      { t: 'section', k: 'The app', h: 'Five screens. One room.', p: 'Today is the heartbeat: a streak, a progress bar with everyone’s face on it, and goals grouped by the time of day. Apps holds the games. Chat is where Mylo lives.' },
-      { t: 'gallery', label: 'From the case study', items: sl('mylo-behance', 7) },
-      { t: 'section', k: 'The waitlist', h: 'A waitlist that sells the feeling first.', p: 'staymylo.com leads with the emotion, shows the product without the clutter, and sends people to the room. Three plans, priced in naira, and mobile first with the answers up front.' },
+      { t: 'section', k: 'The loop', h: 'Half of Mylo gets things done. The other half makes you come back.', p: 'Everything in the app feeds one loop, so no screen is there for decoration.' },
+      { t: 'features', label: 'How a week works', items: [['Plan the day', 'Tasks, quick to-dos and routines land in one list. Type it, say it, or let Mylo AI draft it.'], ['Tick it', 'Every tick earns XP and marks the day as active.'], ['Show up with people', 'Your room sees who showed up. They cheer, nudge and dare you. Private tasks stay private.'], ['Open the chest', 'Five active days earn a key. On Sunday it opens a chest: wood, then silver, then gold.']] },
+      { t: 'section', k: 'The character', h: 'One soft, round friend carries the whole product.', p: 'Mylo greets you, drafts your plans, sits in your chats as stickers and celebrates when you finish. The first version of the app had low retention. After he joined, day 10 retention went from 30% to 70%.' },
+      { t: 'fits' },
+      { t: 'section', k: 'The website', h: 'A waitlist page you can play with.', p: 'Every picture on staymylo.com is a live vector, so it stays sharp at any size. There is a board where you crack eggs, drop outfits on Mylo and open chests before you ever sign up.' },
+      { t: 'browser', label: 'The home page', url: 'staymylo.com', src: W + 'mylo-site-home.webp' },
+      { t: 'gallery', label: 'The playground', items: [{ src: W + 'mylo-site-play.webp', alt: 'The Mylo playground page: a board of cards, chests, eggs and pets you can drag' }] },
+      { t: 'section', k: 'The film', h: '42 seconds to say what it is.', p: 'The launch film, with sound. Script, motion and characters.' },
+      { t: 'film', src: '/video/mylo-film.mp4', poster: '/video/mylo-film.webp', label: 'Mylo, launch film' },
       { t: 'cta', h: 'Need people to come back to your app?' },
-      { t: 'tools', items: ['Figma', 'Supabase', 'Vercel', 'Claude'] },
+      { t: 'tools', items: ['Figma', 'Next.js', 'React', 'Supabase', 'Vercel'] },
     ],
   },
   {
@@ -190,6 +193,7 @@ export const PROJECTS: Project[] = [
       { t: 'section', k: 'The job', h: 'A character with a job, not a decoration.', p: 'Mylo lives in the app and carries it: he greets you, cheers you on, and sulks a little when you skip. The first version of the app had low retention. After Mylo joined, day 10 retention went from 30% to 70%.' },
       { t: 'section', k: 'The wardrobe', h: '30 outfits. Each card says where it comes from.', p: 'Show up for the week and a chest opens. Commons drop from any chest, epics and legendaries only from gold, so there is always a reason to come back on Sunday.' },
       { t: 'cards', label: 'Outfit cards, Season 1. Drag to see more', items: ['cozy', 'studio', 'chef', 'king', 'galaxy', 'festival', 'night', 'queen', 'garden', 'newyear'].map((n, i) => ({ src: `${P}mc-${n}.webp`, alt: ['Winter Cozy', 'Studio Vibes', 'Head Chef', 'Mylo King', 'Galaxy Drip', 'Festival Vibes', 'Night Study', 'Mylo Queen', 'Garden Party', 'New Year Sparkle'][i] + ' outfit card' })) },
+      { t: 'fits' },
       { t: 'section', k: 'Animal skins', h: 'Berry, Zebra and Chameleon.', p: 'Each skin is drawn from the front, side and back, so he turns the same way in every one. Open the Skin tab above and drag him around.' },
       { t: 'section', k: 'Where he shows up', h: 'At the moments that matter.', p: 'Ticking a task, earning a first badge, reaching a new level. The mascot is part of the reward.' },
       { t: 'cta', h: 'Want a mascot that brings people back?' },
