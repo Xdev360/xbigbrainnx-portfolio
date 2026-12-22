@@ -6,8 +6,8 @@ import Brainz from '../components/Brainz.astro';
 import Preview from '../components/Preview.astro';
 import { PROJECTS } from '../data/projects';
 import { SITE } from '../data/site';
-const FM: Record<string, string> = { onlyflame: '85.3', goalden: '88.1', 'ded-agent': '92.4', 'game-track': '95.7', 'monora-land': '98.2', 'icon-pack': '101.5' };
-const radio = ['onlyflame', 'goalden', 'ded-agent', 'game-track', 'monora-land', 'icon-pack'].map((s) => ({ ...PROJECTS.find((p) => p.slug === s)!, fm: FM[s] }));
+const FM: Record<string, string> = { onlyflame: '85.3', goalden: '88.1', 'ded-agent': '92.4', mylo: '95.7', wincaly: '98.2', win360: '101.5', 'monora-land': '104.6' };
+const radio = ['onlyflame', 'goalden', 'ded-agent', 'mylo', 'wincaly', 'win360', 'monora-land'].map((s) => ({ ...PROJECTS.find((p) => p.slug === s)!, fm: FM[s] }));
 ---
 <Shell active="Home">
   <div class="statusline">

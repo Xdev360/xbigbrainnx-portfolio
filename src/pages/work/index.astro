@@ -1,18 +1,24 @@
 ---
 import Shell from '../../layouts/Shell.astro';
 import Title from '../../components/Title.astro';
-import { PROJECTS, CATS } from '../../data/projects';
+import Cover from '../../components/Cover.astro';
+import Icon from '../../components/Icon.astro';
+import { WORK, CATS } from '../../data/projects';
 ---
 <Shell active="Work" title="Work · Ibraheem Oladele">
   <div class="top">
     <Title k="Work" a="Selected work." />
     <div class="row" data-filters>{CATS.map((c, i) => <button class={'chip' + (i ? '' : ' on')} data-cat={c}>{c}</button>)}</div>
   </div>
+  <a class="studio card" href="/wintech" data-cats="Apps,Brands">
+    <span class="sim"><Cover k="wintech" /></span>
+    <span class="st"><span class="mono">Founder · Studio</span><b>Wintech Studio</b><span class="muted">The studio I started to be the team I never had. Wincaly and Win360 are built here, alongside client brands.</span><span class="btn dark sm">See the studio <Icon name="arrow" size={14} /></span></span>
+  </a>
   <div class="grid" data-grid>
-    {PROJECTS.map((p) => (
+    {WORK.map((p) => (
       <a class="wcard card" href={`/work/${p.slug}`} data-cats={p.cats.join(',')}>
-        <span class="im" style={`background:${p.bg || '#eee'}`}><img src={p.img} alt={p.name} loading="lazy" style={`object-fit:${p.fit || 'cover'}`} /></span>
-        <span class="meta"><b>{p.name}</b><span class="mono">{p.kind}</span><span class="yr mono">{p.year}</span></span>
+        <span class="im"><Cover k={p.cover} />{p.live && <span class="live"><i></i>Live</span>}</span>
+        <span class="meta"><b>{p.name}</b><span class="mono">{p.kind}</span><span class="yr mono">{p.studio ? 'Wintech' : p.year}</span></span>
       </a>
     ))}
   </div>
@@ -33,16 +39,23 @@ import { PROJECTS, CATS } from '../../data/projects';
 </script>
 <style>
   .top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
   .wcard{display:flex;flex-direction:column;padding:6px;transition:transform .3s cubic-bezier(.2,0,0,1),box-shadow .3s}
   .wcard:hover{transform:translateY(-4px)}
-  .wcard:hover img{transform:scale(1.03)}
-  .im{display:block;aspect-ratio:1.32;border-radius:20px;overflow:hidden}
-  .im img{width:100%;height:100%;transition:transform .6s cubic-bezier(.2,0,0,1)}
+  .im{position:relative;display:block;aspect-ratio:1.32;border-radius:20px;overflow:hidden;isolation:isolate}
+  .live{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:rgba(10,10,10,.62);backdrop-filter:blur(10px);color:#fff;font:500 10px 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+  .live i{width:6px;height:6px;border-radius:50%;background:#2FD07A}
   .meta{display:flex;align-items:center;gap:8px;padding:14px 10px 10px}
   .meta b{font-size:15px;font-weight:600}
   .meta .mono{font-size:9px}
   .yr{margin-left:auto}
+  .studio{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;padding:6px;margin-bottom:20px;transition:transform .3s}
+  .studio:hover{transform:translateY(-3px)}
+  .sim{position:relative;display:block;aspect-ratio:1.9;border-radius:20px;overflow:hidden}
+  .st{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:16px 26px}
+  .st b{font-size:36px;line-height:1.05;letter-spacing:-.04em;font-weight:600}
+  .st .muted{font-size:14px;line-height:21px;max-width:380px}
+  .st .btn{margin-top:6px}
+  @container sheet (max-width:760px){.studio{grid-template-columns:1fr}.st{padding:14px 12px 10px}.st b{font-size:28px}}
   [hidden]{display:none!important}
-
 </style>

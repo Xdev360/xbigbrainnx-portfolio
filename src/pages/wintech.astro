@@ -1,0 +1,106 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Icon from '../components/Icon.astro';
+import Cover from '../components/Cover.astro';
+import { PROJECTS } from '../data/projects';
+const products = ['wincaly', 'win360'].map((s) => PROJECTS.find((p) => p.slug === s)!);
+const clients: [string, string, string][] = [
+  ['Tobel Pearls', 'Cargo and clearing', 'Brand identity'],
+  ['Virelle Wellness', 'Wellness store', 'Store, brand and content'],
+  ['BlackGold Studio', 'Photo and video studio', 'Brand and promo posts'],
+];
+const does: [string, string][] = [
+  ['Product design and build', 'Apps and web apps, from the first screen to live.'],
+  ['Brand identity', 'Logos, colour, type and the posts that launch them.'],
+  ['Websites', 'Sites that sell, built to load fast on phones.'],
+  ['AI automation', 'Lead capture and the busywork, handled for you.'],
+];
+---
+<Shell active="Work" title="Wintech Studio · Ibraheem Oladele" description="Wintech Studio, the product and brand studio Ibraheem Oladele founded in Lagos. Wincaly and Win360 are built here.">
+  <div class="cnav"><span class="mono"><a href="/work" class="link">Work</a> &nbsp;/&nbsp; Wintech Studio</span></div>
+  <div class="tags"><span class="tag">Founder</span><span class="tag">Lagos · since 2020</span></div>
+  <h1 class="big">Wintech Studio.</h1>
+  <p class="line">I started it to be the team I never had.</p>
+  <div class="acts">
+    <a class="btn dark" href="https://wintechstudio.com" target="_blank" rel="noopener">Visit wintechstudio.com <Icon name="arrow" size={14} /></a>
+    <a class="btn" href="/create"><Icon name="gauge" size={16} />Work with the studio</a>
+  </div>
+  <div class="hero card"><div class="hi"><Cover k="wintech" big /></div></div>
+
+  <section class="story">
+    <span class="mono">The story</span>
+    <h2 class="h2">Five businesses failed before this one. None of them for lack of drive.</h2>
+    <p class="lead">I started building businesses at 16. A frozen food brand, a skincare brand, a design service for clothing brands, dropshipping home appliances, a YouTube channel. I built every one alone, next to a 9 to 5, with no team, no guidance and no one to ask.</p>
+    <p class="lead">Wintech Studio is the studio I wish existed while I was failing. We solve problems and put tech into other people’s businesses, and we build our own products in the same room.</p>
+  </section>
+
+  <section class="blk">
+    <div class="bh"><span class="mono">Built at Wintech</span><h2 class="h2">Our own products.</h2></div>
+    <div class="prods">
+      {products.map((p) => (
+        <div class="card prod">
+          <a class="pim" href={`/work/${p.slug}`}><Cover k={p.cover} /><span class="live"><i></i>Live</span></a>
+          <div class="pt">
+            <b>{p.name}</b><span class="muted">{p.line}</span>
+            <div class="row"><a class="btn dark sm" href={`/work/${p.slug}`}>Read the case <Icon name="arrow" size={14} /></a>{p.live && <a class="btn sm" href={p.live[1]} target="_blank" rel="noopener">{p.live[0]}</a>}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="bh"><span class="mono">Clients</span><h2 class="h2">Brands we have worked with.</h2></div>
+    <div class="cl">{clients.map(([n, t, w]) => <div class="card cc"><b>{n}</b><span class="muted">{t}</span><span class="mono">{w}</span></div>)}</div>
+    <a class="link more" href="/work/graphic-design">See the brand work <Icon name="arrow" size={12} /></a>
+  </section>
+
+  <section class="blk">
+    <div class="bh"><span class="mono">What the studio does</span><h2 class="h2">One team, from idea to people using it.</h2></div>
+    <div class="dg">{does.map(([h, d], k) => <div class="card dc"><span class="mono">{String(k + 1).padStart(2, '0')}</span><b>{h}</b><span class="muted">{d}</span></div>)}</div>
+  </section>
+
+  <div class="card ctab">
+    <div><span class="mono">Start a project</span><b>Have something to build? Tell me what it is.</b><span class="muted">Five quick taps and I reply within a day.</span></div>
+    <div class="row"><a class="btn dark" href="/create"><Icon name="gauge" size={16} />Check if we're a fit</a><a class="btn" href="/inquiry"><Icon name="mail" size={16} />Send an inquiry</a></div>
+  </div>
+</Shell>
+<style>
+  .cnav{margin-top:-12px}
+  .tags{display:flex;gap:8px;margin-top:36px;flex-wrap:wrap}
+  .tag{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--soft);font-size:12px}
+  .big{font-size:112px;line-height:1;letter-spacing:-.05em;font-weight:600;margin:14px 0 4px -5px}
+  .line{font-size:30px;line-height:36px;letter-spacing:-.02em;font-weight:600;color:var(--ink2);margin:0;max-width:720px}
+  .acts{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 36px}
+  .hero{position:relative;height:560px;padding:8px;border-radius:34px}
+  .hi{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden}
+  .story{display:flex;flex-direction:column;gap:14px;margin-top:80px;max-width:820px}
+  .blk{margin-top:80px;display:flex;flex-direction:column;gap:22px}
+  .bh{display:flex;flex-direction:column;gap:10px}
+  .prods{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .prod{padding:6px;display:flex;flex-direction:column}
+  .pim{position:relative;display:block;aspect-ratio:1.32;border-radius:20px;overflow:hidden;isolation:isolate}
+  .live{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:rgba(10,10,10,.62);backdrop-filter:blur(10px);color:#fff;font:500 10px 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+  .live i{width:6px;height:6px;border-radius:50%;background:#2FD07A}
+  .pt{display:flex;flex-direction:column;gap:8px;padding:18px 16px 14px}
+  .pt b{font-size:24px;letter-spacing:-.03em;font-weight:600}
+  .pt .row{margin-top:6px}
+  .cl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .cc,.dc{padding:20px;display:flex;flex-direction:column;gap:6px;border-radius:22px}
+  .cc b,.dc b{font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .cc .mono{margin-top:8px;font-size:9px}
+  .more{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+  .dg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .dc .muted{font-size:14px}
+  .ctab{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 30px;border-radius:28px;flex-wrap:wrap;margin-top:80px}
+  .ctab>div:first-child{display:flex;flex-direction:column;gap:8px}
+  .ctab b{font-size:26px;line-height:1.15;letter-spacing:-.03em;font-weight:600;max-width:460px}
+  .ctab .muted{font-size:14px}
+  @container sheet (max-width:900px){.dg{grid-template-columns:1fr 1fr}.big{font-size:80px}}
+  @media (max-width:1023px){
+    .big{font-size:56px;margin-top:10px}.line{font-size:22px;line-height:28px}
+    .hero{height:auto;aspect-ratio:1.1}
+    .prods,.cl,.dg{grid-template-columns:1fr}
+    .story,.blk{margin-top:56px}
+  }
+</style>

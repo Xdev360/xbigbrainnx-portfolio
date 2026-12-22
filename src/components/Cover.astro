@@ -1,0 +1,176 @@
+---
+// Animated project covers. Each one is built from the real design exports in /img/work and
+// plays on its own (paused when off screen, and for people who ask for reduced motion).
+interface Props { k: string; big?: boolean }
+const { k, big = false } = Astro.props;
+const W = '/img/work/';
+---
+<div class={`cv cv-${k}${big ? ' big' : ''}`} data-cover aria-hidden="true">
+  {k === 'mylo' && <div class="stage">
+    <img class="l bg" src={W + 'mylo-k-bg.webp'} alt="" />
+    <img class="l stars" src={W + 'mylo-k-stars.webp'} alt="" />
+    <img class="l clouds" src={W + 'mylo-k-clouds.webp'} alt="" />
+    <img class="phones" src={W + 'mylo-k-phones.webp'} alt="" />
+    <img class="mylo" src={W + 'mylo-k-mylo.webp'} alt="" />
+    {[[25,62],[29,67],[39,66],[44,65],[67,62],[74,72],[83,69]].map(([x, y], i) => <i class="ff" style={`left:${x}%;top:${y}%;animation-delay:${i * .45}s`}></i>)}
+  </div>}
+
+  {k === 'mylo-mascot' && <div class="fill" style="background:#F4F4F6">
+    {[0, 1, 2, 3].map((i) => <img class="pop" src={W + `mylo-front-${i}.webp`} alt="" style={`animation-delay:${i * 2 - 1}s`} />)}
+    <div class="names">{['Plain', 'Berry', 'Zebra', 'Chameleon'].map((n, i) => <span style={`animation-delay:${i * 2 - 1}s`}>{n}</span>)}</div>
+    <div class="strip"><div class="track">{[0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7].map((i) => <img src={W + `mylo-exp-${i}.webp`} alt="" />)}</div></div>
+  </div>}
+
+  {k === 'wincaly' && <div class="fill" style="background:#3B78F0">
+    <img class="sky" src={W + 'wc-hero.webp'} alt="" />
+    <div class="win w1"><span class="bar"><i></i><i></i><i></i><em>wincaly.app</em></span><div class="scr"><img class="a" src={W + 'wc-calendar.webp'} alt="" /><img class="b" src={W + 'wc-composer.webp'} alt="" /></div></div>
+    <span class="toast"><i></i>12 posts approved</span>
+  </div>}
+
+  {k === 'win360' && <div class="fill" style="background:#DDE6F6">
+    <div class="win w2"><span class="bar"><i></i><i></i><i></i><em>win360.app</em></span><div class="scr"><img class="long" src={W + 'w360-home.webp'} alt="" /></div></div>
+    <img class="ph" src={W + 'w360-phone.webp'} alt="" />
+  </div>}
+
+  {k === 'goalden' && <div class="fill" style="background:#EEF4EE">
+    <img class="balloon" src={W + 'goalden-balloon.webp'} alt="" />
+    <div class="phones3">{['today', 'focus', 'plan'].map((s, i) => <img src={W + `goalden-${s}.webp`} alt="" style={`animation-delay:${-i * 3}s`} />)}</div>
+    <img class="gc gc1" src={W + 'goalden-card-progress.webp'} alt="" />
+    <img class="gc gc2" src={W + 'goalden-card-next.webp'} alt="" />
+  </div>}
+
+  {k === 'onlyflame' && <div class="fill" style="background:#7E1717">
+    {[0, 1, 2].map((i) => <img class="slide" src={W + `flame-b${i}.webp`} alt="" style={`animation-delay:${i * 3 - 1}s`} />)}
+  </div>}
+
+  {k === 'monora' && <div class="fill" style="background:#7A3BE0">
+    <span class="word">MONORA</span>
+    {[0, 1, 2, 3].map((i) => <img class="bird" src={W + `monora-bird-${i}.webp`} alt="" style={`left:${8 + i * 22}%;animation-delay:${-i * .7}s`} />)}
+  </div>}
+
+  {k === 'ded' && <div class="fill" style="background:#F4F2EE"><img class="pan" src="/img/ded.webp" alt="" /></div>}
+  {k === 'icons' && <div class="fill" style="background:#F5F3EF"><img class="pan" src="/img/icons.webp" alt="" /></div>}
+
+  {k === 'gametrack' && <div class="fill" style="background:#1652C9">
+    <img class="dash" src={W + 'gt-dash.webp'} alt="" />
+    <img class="gph" src={W + 'gt-phone.webp'} alt="" />
+  </div>}
+
+  {k === 'graphic' && <div class="fill" style="background:#111111">
+    {['goalden', 'credigo', 'blackgold', 'cueafrica'].map((n, i) => <img class="deck" src={W + `gd-${n}-logo.webp`} alt="" style={`animation-delay:${i * 2.5 - 1}s`} />)}
+    {['goalden', 'blackgold', 'credigo', 'cueafrica'].map((n, i) => <img class="post" src={W + `gd-${n}-post${i % 3}.webp`} alt="" style={`animation-delay:${i * 2.5 + .25}s`} />)}
+  </div>}
+
+  {k === 'wintech' && <div class="fill" style="background:#0A0E17">
+    <div class="cards"><img src={W + 'wc-calendar.webp'} alt="" /><img src={W + 'w360-phone.webp'} alt="" /><img src={W + 'mylo-k-phones.webp'} alt="" /></div>
+    <div class="mq"><div class="track">{[0, 1].map(() => ['Wincaly', 'Win360', 'Mylo', 'Goalden', 'Tobel Pearls', 'Virelle Wellness', 'BlackGold Studio'].map((t) => <span>{t}</span>))}</div></div>
+  </div>}
+</div>
+<script>
+  // Covers only animate while on screen.
+  document.addEventListener('astro:page-load', () => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('run', e.isIntersecting)), { rootMargin: '80px' });
+    document.querySelectorAll('[data-cover]').forEach((c) => io.observe(c));
+  });
+</script>
+<style>
+  .cv{position:absolute;inset:0;overflow:hidden;container-type:size}
+  .cv *{animation-play-state:paused!important}
+  .cv.run *{animation-play-state:running!important}
+  @media (prefers-reduced-motion:reduce){.cv.run *{animation-play-state:paused!important}}
+  .fill{position:absolute;inset:0}
+  img{display:block;user-select:none;-webkit-user-drag:none}
+
+  /* Mylo: the Kingdom hero, layer by layer */
+  .stage{position:absolute;top:0;bottom:0;left:50%;aspect-ratio:16/10;transform:translateX(-50%);min-width:100%}
+  .stage .l{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .bg{animation:kb 16s ease-in-out infinite alternate}
+  .stars{animation:tw 3.2s ease-in-out infinite alternate}
+  .clouds{animation:drift 14s ease-in-out infinite alternate}
+  .phones{position:absolute;left:25.8%;top:9.6%;width:27%;animation:float 5s ease-in-out infinite alternate;filter:drop-shadow(0 1.2cqh 1.6cqh rgba(10,6,40,.35))}
+  .mylo{position:absolute;left:77%;top:23.4%;width:7.4%;transform-origin:50% 100%;animation:hop 2.4s cubic-bezier(.3,0,.3,1) infinite}
+  .ff{position:absolute;width:.7cqw;height:.7cqw;border-radius:50%;background:#FFE58A;box-shadow:0 0 1.4cqw #FFD84A;animation:glow 2.6s ease-in-out infinite alternate}
+  @keyframes kb{to{transform:scale(1.06) translateY(-1%)}}
+  @keyframes tw{from{opacity:.35}to{opacity:1}}
+  @keyframes drift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+  @keyframes float{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-4%) rotate(1deg)}}
+  @keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.08,.9)}35%{transform:translateY(-22%) scale(.96,1.05)}60%{transform:translateY(0) scale(1.06,.93)}72%{transform:scale(1,1)}}
+  @keyframes glow{from{opacity:.2;transform:translateY(0)}to{opacity:1;transform:translateY(-40%)}}
+
+  /* Mylo mascot: four colourways take turns, faces roll underneath */
+  .pop{position:absolute;left:50%;top:44%;height:62%;transform:translate(-50%,-50%) scale(.4);opacity:0;animation:pop 8s cubic-bezier(.3,1.5,.5,1) infinite}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.5)}5%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}9%{transform:translate(-50%,-50%) scale(1)}22%{opacity:1;transform:translate(-50%,-50%) scale(1)}27%,100%{opacity:0;transform:translate(-50%,-56%) scale(.9)}}
+  .names span{position:absolute;left:0;right:0;top:6%;text-align:center;font:500 2.6cqw 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#6B6B76;opacity:0;animation:nm 8s linear infinite}
+  @keyframes nm{0%{opacity:0}4%,22%{opacity:1}26%,100%{opacity:0}}
+  .strip{position:absolute;left:0;right:0;bottom:4%;height:15%;overflow:hidden}
+  .track{display:flex;gap:2cqw;width:max-content;height:100%;animation:mq 16s linear infinite}
+  .strip img{height:100%;border-radius:50%;background:#fff}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  /* Wincaly: the beach hero, the app rising into it */
+  .sky{position:absolute;left:0;top:0;width:100%;height:auto;animation:kb 18s ease-in-out infinite alternate}
+  .win{position:absolute;border-radius:1.6cqw;overflow:hidden;background:#fff;box-shadow:0 2cqh 5cqh rgba(15,30,80,.28)}
+  .bar{display:flex;align-items:center;gap:.8cqw;height:5.2cqh;padding:0 1.6cqw;background:#F2F3F6;border-bottom:1px solid #E3E5EA}
+  .bar i{width:1.1cqw;height:1.1cqw;border-radius:50%;background:#D5D8DF}
+  .bar em{margin-left:auto;margin-right:auto;font:400 1.6cqw 'Geist Mono',monospace;font-style:normal;color:#8A8F99;transform:translateX(-2cqw)}
+  .w1{left:12%;width:76%;top:40%;animation:rise 10s cubic-bezier(.3,0,.2,1) infinite}
+  .w1 .scr{position:relative;aspect-ratio:1424/900}
+  .w1 .scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .w1 .b{animation:swap 10s ease-in-out infinite}
+  @keyframes rise{0%{transform:translateY(30%)}14%,86%{transform:translateY(0)}100%{transform:translateY(30%)}}
+  @keyframes swap{0%,46%{opacity:0}52%,86%{opacity:1}92%,100%{opacity:0}}
+  .toast{position:absolute;right:7%;top:30%;display:flex;align-items:center;gap:1cqw;padding:1.2cqh 1.8cqw;border-radius:1.2cqw;background:#0B0D12;color:#fff;font:500 1.9cqw Inter,sans-serif;opacity:0;animation:toast 10s ease infinite}
+  .toast i{width:1.2cqw;height:1.2cqw;border-radius:50%;background:#2FD07A}
+  @keyframes toast{0%,30%{opacity:0;transform:translateY(20%)}34%,48%{opacity:1;transform:none}52%,100%{opacity:0}}
+
+  /* Win360: the whole site scrolls by in a browser, the phone floats in front */
+  .w2{left:7%;width:72%;top:9%;bottom:-6%}
+  .w2 .scr{position:absolute;top:5.2cqh;left:0;right:0;bottom:0;overflow:hidden}
+  .long{width:100%;animation:scroll 22s cubic-bezier(.6,0,.4,1) infinite alternate}
+  @keyframes scroll{0%,6%{transform:translateY(0)}100%{transform:translateY(calc(-100% + 80cqh))}}
+  .ph{position:absolute;right:6%;top:22%;width:24%;border-radius:2.4cqw;box-shadow:0 3cqh 6cqh rgba(15,30,80,.3);animation:float 4.5s ease-in-out infinite alternate}
+
+  /* Goalden: three screens on a carousel, cards floating over */
+  .balloon{position:absolute;left:4%;top:6%;width:13%;animation:float 6s ease-in-out infinite alternate;mix-blend-mode:multiply}
+  .phones3{position:absolute;left:50%;top:9%;height:100%;width:30%;transform:translateX(-50%)}
+  .phones3 img{position:absolute;left:0;top:0;width:100%;border-radius:2.4cqw;box-shadow:0 3cqh 6cqh rgba(20,60,30,.22);animation:car 9s cubic-bezier(.5,0,.2,1) infinite}
+  @keyframes car{0%,28%{transform:translateX(0) scale(1);opacity:1;z-index:3}33%,61%{transform:translateX(-82%) scale(.82);opacity:.55;z-index:1}66%,95%{transform:translateX(82%) scale(.82);opacity:.55;z-index:2}100%{transform:translateX(0) scale(1);opacity:1}}
+  .gc{position:absolute;border-radius:1.6cqw;box-shadow:0 2cqh 4cqh rgba(20,60,30,.2)}
+  .gc1{left:4%;top:56%;width:34%;animation:float 5s ease-in-out infinite alternate}
+  .gc2{right:4%;top:44%;width:24%;animation:float 4s ease-in-out -2s infinite alternate}
+
+  /* OnlyFlame: launch visuals take turns */
+  .slide{position:absolute;left:8%;top:12%;width:84%;border-radius:2cqw;box-shadow:0 3cqh 7cqh rgba(40,0,0,.45);opacity:0;animation:sl 9s cubic-bezier(.3,0,.2,1) infinite}
+  @keyframes sl{0%{opacity:0;transform:translateY(12%) scale(.94)}6%,30%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-8%) scale(1.03)}}
+
+  /* Monora: the flock bobbing over the word */
+  .word{position:absolute;left:0;right:0;top:12%;text-align:center;font:700 15cqw/1 Inter,sans-serif;letter-spacing:-.02em;color:rgba(255,255,255,.16)}
+  .bird{position:absolute;top:30%;width:20%;border-radius:1.4cqw;box-shadow:0 3cqh 5cqh rgba(40,0,90,.35);animation:bob 3.2s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-12%) rotate(2deg)}}
+
+  .pan{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:pan 14s ease-in-out infinite alternate}
+  @keyframes pan{from{transform:scale(1.08) translateX(-3%)}to{transform:scale(1.08) translateX(3%)}}
+
+  /* Game Track */
+  .dash{position:absolute;left:5%;top:12%;width:70%;border-radius:1.6cqw;box-shadow:0 3cqh 6cqh rgba(0,10,60,.4);animation:float 5.5s ease-in-out infinite alternate}
+  .gph{position:absolute;right:6%;top:20%;width:24%;animation:rise2 7s cubic-bezier(.3,0,.2,1) infinite}
+  @keyframes rise2{0%{transform:translateY(40%);opacity:0}12%,88%{transform:none;opacity:1}100%{transform:translateY(-10%);opacity:0}}
+
+  /* Graphic design: logos shuffle like a deck, posts pop beside them */
+  .deck{position:absolute;left:10%;top:16%;width:44%;border-radius:1.8cqw;opacity:0;animation:deck 10s cubic-bezier(.3,0,.2,1) infinite}
+  @keyframes deck{0%{opacity:0;transform:translateX(-10%) rotate(-6deg)}5%,22%{opacity:1;transform:rotate(-2deg)}27%,100%{opacity:0;transform:translateX(8%) rotate(4deg)}}
+  .post{position:absolute;right:10%;top:14%;width:32%;border-radius:1.8cqw;opacity:0;animation:deck 10s cubic-bezier(.3,0,.2,1) infinite}
+
+  /* Wintech */
+  .wt{position:absolute;left:7%;top:12%;display:flex;flex-direction:column;gap:1.4cqh;color:#fff}
+  .wt .mono{font:500 1.8cqw 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7D8597}
+  .wt b{font:600 7cqw/1 Inter,sans-serif;letter-spacing:-.04em}
+  .wt .sub{font:400 2.2cqw Inter,sans-serif;color:#9AA3B5}
+  .cards img{position:absolute;border-radius:1.4cqw;box-shadow:0 3cqh 6cqh rgba(0,0,0,.5)}
+  .cards img:nth-child(1){left:6%;top:14%;width:54%;animation:float 5s ease-in-out infinite alternate}
+  .cards img:nth-child(2){left:63%;top:10%;width:17%;animation:float 4s ease-in-out -1s infinite alternate}
+  .cards img:nth-child(3){left:60%;top:46%;width:36%;box-shadow:none;animation:float 4.6s ease-in-out -2s infinite alternate}
+  .mq{position:absolute;left:0;right:0;bottom:4%;overflow:hidden}
+  .mq .track{gap:4cqw;animation-duration:24s;height:auto}
+  .mq span{font:500 2.2cqw Inter,sans-serif;color:#5D6577;white-space:nowrap}
+</style>

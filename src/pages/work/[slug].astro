@@ -1,7 +1,8 @@
 ---
 import Shell from '../../layouts/Shell.astro';
 import Icon from '../../components/Icon.astro';
-import { PROJECTS } from '../../data/projects';
+import Cover from '../../components/Cover.astro';
+import { WORK as PROJECTS } from '../../data/projects';
 export function getStaticPaths() { return PROJECTS.map((p, i) => ({ params: { slug: p.slug }, props: { i } })); }
 const { i } = Astro.props;
 const p = PROJECTS[i];
@@ -14,10 +15,15 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   <div class="cnav"><span class="mono"><a href="/work" class="link">Work</a> &nbsp;/&nbsp; {p.name}</span><span class="push"></span><span class="mono">Case {n} of {String(PROJECTS.length).padStart(2, '0')}</span>
     <a class="rb" href={`/work/${prev.slug}`} aria-label={`Previous: ${prev.name}`}><span style="display:flex;transform:rotate(180deg)"><Icon name="arrow" size={14} /></span></a>
     <a class="rb" href={`/work/${next.slug}`} aria-label={`Next: ${next.name}`}><Icon name="arrow" size={14} /></a></div>
+  <div class="tags">{p.studio && <a class="tag" href="/wintech">A Wintech Studio product <Icon name="arrow" size={12} /></a>}<span class="tag">{p.kind}</span></div>
   <h1 class="big">{p.name}.</h1>
   <p class="line">{p.line}</p>
+  <div class="acts">
+    {p.live && <a class="btn dark" href={p.live[1]} target="_blank" rel="noopener">Visit {p.live[0]} <Icon name="arrow" size={14} /></a>}
+    <a class={'btn' + (p.live ? '' : ' dark')} href="/create"><Icon name="gauge" size={16} />Want one like this?</a>
+  </div>
   <div class="meta">{p.meta.map(([a, b]) => <div><span class="mono">{a}</span><b>{b}</b></div>)}</div>
-  <div class="hero card"><div class="hi" style={`background:${p.bg || '#eee'}`}><img src={p.img} alt={`${p.name} cover`} style={`object-fit:${p.fit || 'cover'}`} /></div>
+  <div class="hero card"><div class="hi cvh"><Cover k={p.cover} big /></div>
     {p.caption && <span class="cap"><i></i>{p.caption}</span>}</div>
   {p.stats && <div class="stats">{p.stats.map(([a, b]) => <div><b>{a}</b><span>{b}</span></div>)}</div>}
 
@@ -31,6 +37,12 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         if (b.t === 'tiles') return <div class="sw4">{b.items.map((nm) => <div class="card swc"><span class="mono">{b.label}</span><b style="font-size:18px">{nm}</b></div>)}</div>;
         if (b.t === 'tools') return <div class="tools"><span class="mono">Built with</span>{b.items.map((t) => <span class="tool">{t}</span>)}</div>;
         if (b.t === 'image') return <figure class="fig"><span class="mono">{b.label}</span><div class="card frame" style={`height:${b.h || 520}px`}><div class="hi" style={`background:${b.bg || '#eee'}`}><img src={b.src} alt={b.label} loading="lazy" style={`object-fit:${b.fit || 'cover'}`} /></div></div></figure>;
+        if (b.t === 'gallery') return <figure class="fig">{b.label && <span class="mono">{b.label}</span>}<div class="card frame gal"><div class="gi">{b.items.map((im) => <img src={im.src} alt={im.alt} loading="lazy" />)}</div></div></figure>;
+        if (b.t === 'browser') return <figure class="fig"><span class="mono">{b.label}</span><div class="card frame"><div class="brw" data-brw><span class="bbar"><i></i><i></i><i></i><em>{b.url}</em></span><div class="bscr"><img src={b.src} alt={`${b.url} home page`} loading="lazy" /></div></div></div><span class="mono hint">Scroll inside the window, or let it play</span></figure>;
+        if (b.t === 'phones') return <figure class="fig"><span class="mono">{b.label}</span><div class="card frame"><div class="phs" style={`background:${b.bg || 'var(--soft)'}`}>{b.items.map((src) => <img src={src} alt="" loading="lazy" />)}</div></div></figure>;
+        if (b.t === 'pair') return <figure class="fig">{b.label && <span class="mono">{b.label}</span>}<div class="pair">{b.items.map((im) => <div class="card frame"><img class="pi" src={im.src} alt={im.alt} loading="lazy" /></div>)}</div></figure>;
+        if (b.t === 'features') return <div class="feat"><span class="mono">{b.label}</span><div class="fg">{b.items.map(([h, d], k) => <div class="card fc"><span class="mono">{String(k + 1).padStart(2, '0')}</span><b>{h}</b><span class="muted">{d}</span></div>)}</div></div>;
+        if (b.t === 'cta') return <div class="card ctab"><div><span class="mono">Work with me</span><b>{b.h}</b><span class="muted">Five quick taps and I reply within a day.</span></div><div class="row"><a class="btn dark" href="/create"><Icon name="gauge" size={16} />Check if we're a fit</a><a class="btn" href="/inquiry"><Icon name="mail" size={16} />Send an inquiry</a></div></div>;
         if (b.t === 'beforeAfter') return <div class="ba">
           <div class="card bx"><span class="mono">Before · V1</span><b class="muted">A checklist you forget</b>{['Gym at 6', 'Read 20 pages', 'Save 5k'].map((t) => <span class="ck"><i></i>{t}</span>)}</div>
           <div class="card bx"><span class="mono">After · V2</span><b>A coach who checks in</b><div class="msg"><span class="av"></span><span class="bub"><span class="mono" style="font-size:9px">Fitness coach</span>You said gym at 6. Still on?</span></div><div class="row"><span class="chip on">On my way</span><span class="chip">Move it to 7</span></div></div>
@@ -41,7 +53,7 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
   <a class="next card" href={`/work/${next.slug}`}>
     <div class="nt"><span class="mono">Next case</span><b>{next.name}.</b><span class="muted">{next.line}</span><span class="btn dark sm">Read the case <Icon name="arrow" size={14} /></span></div>
-    <div class="ni" style={`background:${next.bg || '#eee'}`}><img src={next.img} alt="" loading="lazy" style={`object-fit:${next.fit || 'cover'}`} /></div>
+    <div class="ni"><Cover k={next.cover} /></div>
   </a>
 </Shell>
 <script>
@@ -50,9 +62,51 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle('on', l.dataset.ch === e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
     links.forEach((l) => { const t = document.getElementById(l.dataset.ch!); if (t) io.observe(t); });
   });
+  // Long website shots scroll by themselves until someone scrolls them by hand.
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-brw] .bscr').forEach((box) => {
+      let dir = 1, held = false, vis = false, last = 0;
+      const io = new IntersectionObserver(([e]) => (vis = e.isIntersecting)); io.observe(box);
+      ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => box.addEventListener(ev, () => { held = true; }, { passive: true }));
+      const step = (t: number) => { if (!box.isConnected) return; const dt = Math.min(48, t - last); last = t;
+        if (vis && !held && !matchMedia('(prefers-reduced-motion: reduce)').matches) { box.scrollTop += dir * dt * .09; if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) dir = -1; if (box.scrollTop <= 0) dir = 1; }
+        requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  });
 </script>
 <style>
   .cnav{display:flex;align-items:center;gap:10px;margin-top:-12px}
+  .tags{display:flex;gap:8px;margin-top:36px;flex-wrap:wrap}
+  .tag{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--soft);font-size:12px}
+  .big{margin-top:14px!important}
+  .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .cvh{position:relative}
+  .gal{height:auto!important}
+  .gi{border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
+  .gi img{width:100%;height:auto;display:block}
+  .brw{border-radius:26px;overflow:hidden;background:#fff}
+  .bbar{display:flex;align-items:center;gap:7px;height:40px;padding:0 16px;background:#F2F3F6;border-bottom:1px solid #E3E5EA}
+  .bbar i{width:10px;height:10px;border-radius:50%;background:#D5D8DF}
+  .bbar em{margin:0 auto;font:400 12px 'Geist Mono',monospace;font-style:normal;color:#8A8F99;transform:translateX(-20px)}
+  .bscr{height:560px;overflow-y:auto;scrollbar-width:thin}
+  .bscr img{width:100%;display:block}
+  .hint{opacity:.6}
+  .phs{display:flex;justify-content:center;gap:24px;padding:48px 24px;border-radius:26px;flex-wrap:wrap}
+  .phs img{width:min(260px,40%);height:auto;border-radius:28px;box-shadow:0 18px 40px -16px rgba(0,0,0,.3)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .pi{width:100%;height:auto;display:block;border-radius:26px}
+  .feat{display:flex;flex-direction:column;gap:14px}
+  .fg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .fc{padding:20px;display:flex;flex-direction:column;gap:8px;border-radius:22px}
+  .fc b{font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .fc .muted{font-size:14px}
+  .ctab{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 30px;border-radius:28px;flex-wrap:wrap}
+  .ctab>div:first-child{display:flex;flex-direction:column;gap:8px}
+  .ctab b{font-size:26px;line-height:1.15;letter-spacing:-.03em;font-weight:600;max-width:460px}
+  .ctab .muted{font-size:14px}
+  .ni{position:relative}
+
   .cnav .push{flex:1}
   .rb{width:30px;height:30px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center}
   .big{font-size:128px;line-height:1;letter-spacing:-.05em;font-weight:600;margin:40px 0 4px -6px}
@@ -66,7 +120,7 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   .cap{position:absolute;left:28px;bottom:28px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(17,17,17,.6);backdrop-filter:blur(12px);color:#fff;font:400 12px 'Geist Mono',monospace}
   .cap i{width:6px;height:6px;border-radius:50%;background:#2FD07A}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:56px}
-  .stats b{display:block;font-size:64px;line-height:1.1;letter-spacing:-.06em;font-weight:600}
+  .stats b{display:block;font-size:clamp(34px,4.4cqw,60px);line-height:1.1;letter-spacing:-.05em;font-weight:600;white-space:nowrap}
   .stats span{font-size:14px;color:var(--ink2)}
   .body{display:grid;grid-template-columns:230px 1fr;margin-top:80px}
   .chapters{position:sticky;top:40px;align-self:start;display:flex;flex-direction:column;gap:10px}
@@ -110,7 +164,11 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     .body{grid-template-columns:1fr;margin-top:48px}.chapters{display:none}
     .sw4{grid-template-columns:1fr 1fr}.ba{grid-template-columns:1fr}
     .quote p{font-size:22px;line-height:30px}
-    .frame{height:auto!important;aspect-ratio:.7}
+    .frame{height:auto!important}
+    .frame:not(.gal) .hi{aspect-ratio:.9}
+    .pair,.fg{grid-template-columns:1fr}
+    .bscr{height:420px}
+    .phs{padding:28px 14px}.phs img{width:70%}
     .next{grid-template-columns:1fr}.nt{padding:20px}.nt b{font-size:44px}.ni{height:200px}
   }
 </style>
