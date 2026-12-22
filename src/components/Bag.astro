@@ -48,8 +48,8 @@ import { ITEMS } from '../data/shop';
 </script>
 <style>
   .scrim{position:fixed;inset:0;z-index:80;background:rgba(17,17,17,.2);opacity:0;pointer-events:none;transition:opacity .3s}
-  .bag{position:fixed;z-index:81;top:24px;right:24px;bottom:24px;width:420px;border-radius:30px;padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--card2);transform:translateX(110%);transition:transform .45s cubic-bezier(.2,0,0,1)}
-  :global(html[data-bag="open"]) .bag{transform:none}
+  .bag{position:fixed;z-index:81;top:24px;right:24px;bottom:24px;width:420px;border-radius:30px;padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--card2);transform:translateX(110%);visibility:hidden;transition:transform .45s cubic-bezier(.2,0,0,1),visibility 0s .45s}
+  :global(html[data-bag="open"]) .bag{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,0,0,1)}
   :global(html[data-bag="open"]) .scrim{opacity:1;pointer-events:auto}
   .bh{display:flex;align-items:center;gap:8px}.bh b{font-size:22px;font-weight:600;letter-spacing:-.01em}.bh .muted{font-size:13px}
   .x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center}

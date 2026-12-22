@@ -45,7 +45,7 @@ export function startBg(canvas: HTMLCanvasElement, key: ThemeKey) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dpr = Math.min(2, devicePixelRatio || 1);
   // Monochrome palette for plain Light/Dark: every sprite letter becomes ink at low alpha.
-  const mono = (ch: string) => rgba(T.ink, 'Wwjegk'.includes(ch) ? (T.dark ? .1 : .06) : (T.dark ? .16 : .1));
+  const mono = (ch: string) => rgba(T.ink, 'Wwjegk'.includes(ch) ? (T.dark ? .05 : .03) : (T.dark ? .09 : .05));
   const ambC = T.ambC || '.·:+', ambD = T.ambD || .05, ambO = T.ambO ?? .07, amb0 = T.amb || T.ink;
   let W = 0, H = 0, cols = 0, rows = 0, cell = 16;
   let amb: { x: number; y: number; ch: string; ph: number; sp: number }[] = [];
@@ -103,7 +103,7 @@ export function startBg(canvas: HTMLCanvasElement, key: ThemeKey) {
     for (const a of amb) { const o = ambO * (.55 + .45 * Math.sin(s * 1.1 + a.ph)); ctx.fillStyle = rgba(amb0, o);
       const x = ((a.x + s * a.sp) % (W + cell)) + cell / 2 - cell / 2, y = a.y + cell / 2 + Math.sin(s * .7 + a.x * .02) * 2.5;
       ctx.fillText(a.ch, x, y); }
-    (CRE[plain ? 'plain' : world] || []).forEach((c, k) => sprite(c, k, t));
+    (plain && W < 1024 ? [] : CRE[plain ? 'plain' : world] || []).forEach((c, k) => sprite(c, k, t));
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer, 0, 0);
   }
   build();

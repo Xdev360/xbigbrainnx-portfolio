@@ -39,5 +39,9 @@ import { ITEMS, SHOP_CATS } from '../../data/shop';
   .idea{margin-top:28px;display:inline-flex;align-items:center;gap:10px;padding:14px 18px;border-radius:18px;background:var(--soft);font-size:13px;color:var(--ink2)}
   .idea button{color:var(--ink)}
   @container sheet (max-width:620px){.top{flex-direction:column}}
-  @media (max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+  @media (max-width:640px){
+    .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+    .meta{flex-direction:column;align-items:flex-start;gap:8px}
+    .meta a,.meta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  }
 </style>
