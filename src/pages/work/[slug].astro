@@ -94,6 +94,7 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   .frame{padding:8px;border-radius:34px}
   .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .tool{padding:7px 12px;border-radius:999px;background:var(--soft);font-size:13px}
+  @container sheet (max-width:900px){.next{grid-template-columns:1fr!important}.ni{height:220px}.big{font-size:88px}}
   .next{display:grid;grid-template-columns:1fr 470px;align-items:center;margin-top:80px;padding:8px;border-radius:34px;min-height:280px;transition:transform .3s}
   .next:hover{transform:translateY(-3px)}
   .nt{display:flex;flex-direction:column;gap:10px;padding:0 28px;align-items:flex-start}

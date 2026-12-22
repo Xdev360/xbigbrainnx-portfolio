@@ -125,5 +125,6 @@ const BUDGETS = ['Not sure yet', 'Under $1k', '$1k to $3k', '$3k to $8k', '$8k a
   .sum{align-self:stretch;background:var(--soft);border-radius:18px;padding:6px 18px}
   .sum :global(div){display:flex;justify-content:space-between;gap:16px;padding:12px 0;font-size:14px;text-align:right}
   .wait .mono{font-size:9.5px;margin-right:4px}
+  @container sheet (max-width:900px){.wrap{grid-template-columns:1fr}}
   @media (max-width:1023px){.wrap{grid-template-columns:1fr}.two{grid-template-columns:1fr}.submit{flex-direction:column;align-items:flex-start;gap:12px}}
 </style>

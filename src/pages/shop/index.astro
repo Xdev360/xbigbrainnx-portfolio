@@ -28,16 +28,16 @@ import { ITEMS, SHOP_CATS } from '../../data/shop';
 <style>
   [hidden]{display:none!important}
   .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-  .bagbtn{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--chip);border:1px solid var(--stroke);font-size:13px}
+  .bagbtn{white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--chip);border:1px solid var(--stroke);font-size:13px}
   .cats{margin:28px 0 24px}
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-  .prod{padding:8px;border-radius:24px;display:flex;flex-direction:column;gap:12px;transition:transform .3s}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+  .prod{min-width:0;padding:8px;border-radius:24px;display:flex;flex-direction:column;gap:12px;transition:transform .3s}
   .prod:hover{transform:translateY(-3px)}
   .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 6px}
   .meta a{min-width:0}.meta b{display:block;font-size:14px;font-weight:600}.meta .mono{font-size:9px;letter-spacing:.06em;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
   .add{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:13px;flex:none}
   .idea{margin-top:28px;display:inline-flex;align-items:center;gap:10px;padding:14px 18px;border-radius:18px;background:var(--soft);font-size:13px;color:var(--ink2)}
   .idea button{color:var(--ink)}
-  @media (max-width:1180px){.grid{grid-template-columns:repeat(3,1fr)}}
-  @media (max-width:1023px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.top{flex-direction:column}}
+  @container sheet (max-width:620px){.top{flex-direction:column}}
+  @media (max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
 </style>

@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
-import { NAV, SITE, THEMES, WATER_ICON, themeCSS } from '../data/site';
+import { NAV, SITE, THEMES, WATER_ICON, themeCSS, themeKey } from '../data/site';
 import Logo from '../components/Logo.astro';
 import NavIcon from '../components/NavIcon.astro';
 import Icon from '../components/Icon.astro';
@@ -9,10 +9,12 @@ import Brainz from '../components/Brainz.astro';
 const { title = 'Ibraheem Oladele · product designer', description = 'I design apps, brands and mascots people stick with. Product designer in Lagos, working worldwide.', active = 'Home', hint = 'What did you build for founders like me?', bare = false } = Astro.props;
 const path = Astro.url.pathname;
 const water = ['lagoon', 'deep', 'reef', 'winter', 'meadow'];
+const grad = (k: string) => 'linear-gradient(180deg,' + THEMES[k as keyof typeof THEMES].water.map(([p, c]) => `${c} ${p * 100}%`).join(',') + ')';
+const swStyle = (w: string) => `--sl:${grad(themeKey(w, 'light'))};--sd:${grad(themeKey(w, 'dark'))};color:${THEMES[themeKey(w, 'light')].ink}`;
 const css = themeCSS();
 ---
 <!doctype html>
-<html lang="en" data-theme="light" data-panel="open" data-sound="off">
+<html lang="en" data-theme="light" data-mode="light" data-world="plain" data-panel="open" data-sound="off">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,7 +29,7 @@ const css = themeCSS();
   <style is:inline set:html={css}></style>
   <script is:inline>
     (function(){var d=document.documentElement,t,p,s;try{t=localStorage.getItem('theme');p=localStorage.getItem('panel');s=localStorage.getItem('sound')}catch(e){}
-    d.dataset.theme=t||'light';d.dataset.panel=p||'open';d.dataset.sound=s==='on'?'on':'off';})();
+    t=t||'light';d.dataset.theme=t;d.dataset.mode=(t==='dark'||t==='deep'||/-dark$/.test(t))?'dark':'light';d.dataset.world=(t==='light'||t==='dark')?'plain':t.split('-')[0];d.dataset.panel=p||'open';d.dataset.sound=s==='on'?'on':'off';})();
   </script>
   <ClientRouter />
 </head>
@@ -53,8 +55,8 @@ const css = themeCSS();
         <span class="eq">{[8, 14, 10, 16, 6].map((h, i) => <i style={`--h:${h}px;--i:${i}`}></i>)}</span></button>
       <div class="tdock">
         <div class="head"><span class="mono" style="font-size:10px">Theme</span><span class="t-name" style="font-size:12px">Light</span></div>
-        <div class="seg"><button data-theme-set="light"><Icon name="sun" size={14} />Light</button><button data-theme-set="dark"><Icon name="moon" size={14} />Dark</button></div>
-        <div class="sw">{water.map((k) => <button data-theme-set={k} aria-label={THEMES[k].name + ' theme'} style={`background:linear-gradient(180deg,${THEMES[k].water.map(([p, c]) => `${c} ${p * 100}%`).join(',')});color:${THEMES[k].ink}`}><Icon name={WATER_ICON[k]} size={14} /></button>)}</div>
+        <div class="seg"><button data-mode-set="light"><Icon name="sun" size={14} />Light</button><button data-mode-set="dark"><Icon name="moon" size={14} />Dark</button></div>
+        <div class="sw"><button data-world="plain" aria-label="Plain background"><Icon name="circle" size={14} /></button>{water.map((k) => <button data-world={k} aria-label={THEMES[k as keyof typeof THEMES].name + ' theme'} style={swStyle(k)}><Icon name={WATER_ICON[k]} size={14} /></button>)}</div>
       </div>
     </aside>
 
@@ -84,8 +86,8 @@ const css = themeCSS();
       <button class="sound" data-sound-toggle><span class="s-on"><NavIcon name="sound" size={20} /></span><span class="s-off"><NavIcon name="mute" size={20} /></span><span class="s-label">Sound off</span><span class="eq">{[8, 14, 10, 16, 6].map((h, i) => <i style={`--h:${h}px;--i:${i}`}></i>)}</span></button>
       <div class="tdock">
         <div class="head"><span class="mono" style="font-size:10px">Theme</span><span class="t-name" style="font-size:12px">Light</span></div>
-        <div class="seg"><button data-theme-set="light"><Icon name="sun" size={14} />Light</button><button data-theme-set="dark"><Icon name="moon" size={14} />Dark</button></div>
-        <div class="sw">{water.map((k) => <button data-theme-set={k} aria-label={THEMES[k].name + ' theme'} style={`background:linear-gradient(180deg,${THEMES[k].water.map(([p, c]) => `${c} ${p * 100}%`).join(',')});color:${THEMES[k].ink}`}><Icon name={WATER_ICON[k]} size={14} /></button>)}</div>
+        <div class="seg"><button data-mode-set="light"><Icon name="sun" size={14} />Light</button><button data-mode-set="dark"><Icon name="moon" size={14} />Dark</button></div>
+        <div class="sw"><button data-world="plain" aria-label="Plain background"><Icon name="circle" size={14} /></button>{water.map((k) => <button data-world={k} aria-label={THEMES[k as keyof typeof THEMES].name + ' theme'} style={swStyle(k)}><Icon name={WATER_ICON[k]} size={14} /></button>)}</div>
       </div>
     </div>
     </>}
@@ -111,15 +113,20 @@ const css = themeCSS();
   <script>
     import { startBg } from '../lib/bg';
     import { play, setSound, soundOn } from '../lib/sensory';
-    import type { ThemeKey } from '../data/site';
-    const NAMES: Record<string, string> = { light: 'Light', dark: 'Dark', lagoon: 'Lagoon', deep: 'Deep Sea', reef: 'Coral Reef', winter: 'Winter Tide', meadow: 'Meadow' };
+    import { themeKey, splitKey, type ThemeKey } from '../data/site';
+    const NAMES: Record<string, string> = { plain: '', lagoon: 'Lagoon', deep: 'Deep Sea', reef: 'Coral Reef', winter: 'Winter Tide', meadow: 'Meadow' };
     const ORDER = Object.keys(NAMES);
+    const label = (w: string, m: string) => (NAMES[w] ? NAMES[w] + ' · ' : '') + (m === 'dark' ? 'Dark' : 'Light');
     const d = document.documentElement;
+    const THEMES_OK: Record<string, 1> = { light: 1, dark: 1, lagoon: 1, 'lagoon-dark': 1, deep: 1, 'deep-light': 1, reef: 1, 'reef-dark': 1, winter: 1, 'winter-dark': 1, meadow: 1, 'meadow-dark': 1 };
     const store = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
     function applyTheme(k: string) {
-      d.dataset.theme = k; store('theme', k);
-      document.querySelectorAll<HTMLElement>('.t-name').forEach((e) => (e.textContent = NAMES[k]));
-      document.querySelectorAll<HTMLElement>('[data-theme-set]').forEach((b) => b.classList.toggle('on', b.dataset.themeSet === k));
+      if (!(k in THEMES_OK)) k = 'light';
+      const { world, mode } = splitKey(k);
+      d.dataset.theme = k; d.dataset.mode = mode; d.dataset.world = world; store('theme', k);
+      document.querySelectorAll<HTMLElement>('.t-name').forEach((e) => (e.textContent = label(world, mode)));
+      document.querySelectorAll<HTMLElement>('[data-mode-set]').forEach((b) => b.classList.toggle('on', b.dataset.modeSet === mode));
+      document.querySelectorAll<HTMLElement>('[data-world]').forEach((b) => { if (b.tagName === 'BUTTON') b.classList.toggle('on', b.dataset.world === world); });
       const c = document.querySelector<HTMLCanvasElement>('#bg canvas'); if (c) startBg(c, k as ThemeKey);
       window.dispatchEvent(new CustomEvent('theme-change', { detail: k }));
     }
@@ -147,8 +154,9 @@ const css = themeCSS();
     }
     function init() {
       applyTheme(d.dataset.theme || 'light'); syncSound();
-      document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => { applyTheme((b as HTMLElement).dataset.themeSet!); play('toggle'); }));
-      document.querySelectorAll('[data-theme-cycle]').forEach((b) => b.addEventListener('click', () => { applyTheme(ORDER[(ORDER.indexOf(d.dataset.theme!) + 1) % ORDER.length]); play('toggle'); }));
+      document.querySelectorAll('[data-mode-set]').forEach((b) => b.addEventListener('click', () => { applyTheme(themeKey(d.dataset.world || 'plain', (b as HTMLElement).dataset.modeSet!)); play('toggle'); }));
+      document.querySelectorAll('button[data-world]').forEach((b) => b.addEventListener('click', () => { applyTheme(themeKey((b as HTMLElement).dataset.world!, d.dataset.mode || 'light')); play('toggle'); }));
+      document.querySelectorAll('[data-theme-cycle]').forEach((b) => b.addEventListener('click', () => { const w = ORDER[(ORDER.indexOf(d.dataset.world || 'plain') + 1) % ORDER.length]; applyTheme(themeKey(w, d.dataset.mode || 'light')); play('toggle'); }));
       document.querySelectorAll('[data-sound-toggle]').forEach((b) => b.addEventListener('click', () => { setSound(!soundOn()); syncSound(); }));
       document.querySelectorAll('[data-panel-toggle]').forEach((b) => b.addEventListener('click', () => { d.dataset.panel = d.dataset.panel === 'closed' ? 'open' : 'closed'; store('panel', d.dataset.panel); play('click'); }));
       document.querySelectorAll('[data-menu-toggle]').forEach((b) => b.addEventListener('click', () => { d.dataset.menu = d.dataset.menu === 'open' ? '' : 'open'; play('click'); }));
@@ -161,7 +169,7 @@ const css = themeCSS();
     }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { d.dataset.chat = ''; d.dataset.menu = ''; } });
     document.addEventListener('astro:page-load', init);
-    document.addEventListener('astro:before-swap', (e: any) => { const n = e.newDocument.documentElement; for (const k of ['theme', 'panel', 'sound']) n.dataset[k] = d.dataset[k]; });
+    document.addEventListener('astro:before-swap', (e: any) => { const n = e.newDocument.documentElement; for (const k of ['theme', 'mode', 'world', 'panel', 'sound']) n.dataset[k] = d.dataset[k]; });
   </script>
   <style>
     .s-on,.s-off{display:flex}

@@ -11,7 +11,7 @@ const more = ITEMS.filter((x) => x.slug !== it.slug && x.cat === it.cat).concat(
 <Shell active="Shop" title={`${it.name} · Shop · Ibraheem Oladele`} description={it.desc}>
   <div class="crumb"><span class="mono"><a class="link" href="/shop">Shop</a> &nbsp;/&nbsp; {it.cat} &nbsp;/&nbsp; {it.name}</span><button class="bagbtn" data-bag-open><Icon name="bag" size={16} />Bag · <span data-bag-n>0</span></button></div>
   <div class="pd">
-    <div><div class="big card"><Preview slug={it.slug} size={504} /></div></div>
+    <div><div class="big card"><Preview slug={it.slug} size={504} mount /></div></div>
     <div class="det">
       <span class="mono">{it.meta.split(' · ')[0]}</span><h1>{it.name}</h1><p class="muted">{it.desc}</p><b class="price">${it.price}</b>
       {it.sizes && <div class="opt"><span>Size</span><div class="row" data-sizes>{it.sizes.map((s, i) => <button class={'chip' + (i ? '' : ' on')} data-s={s}>{s}</button>)}</div></div>}
@@ -34,7 +34,7 @@ const more = ITEMS.filter((x) => x.slug !== it.slug && x.cat === it.cat).concat(
 </script>
 <style>
   .crumb{display:flex;justify-content:space-between;align-items:center;margin-top:-12px}
-  .bagbtn{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--chip);border:1px solid var(--stroke);font-size:13px}
+  .bagbtn{white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--chip);border:1px solid var(--stroke);font-size:13px}
   .pd{display:grid;grid-template-columns:520px 1fr;gap:48px;margin-top:32px}
   .big{padding:8px;border-radius:34px}
   .det{display:flex;flex-direction:column;gap:16px;max-width:440px;padding-top:4px}
@@ -48,6 +48,6 @@ const more = ITEMS.filter((x) => x.slug !== it.slug && x.cat === it.cat).concat(
   .more{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .mc{padding:8px;border-radius:22px;display:flex;flex-direction:column;gap:10px}
   .mc span{display:flex;justify-content:space-between;padding:0 6px 6px}.mc b{font-weight:600;font-size:14px}
-  @media (max-width:1180px){.pd{grid-template-columns:1fr 1fr}}
-  @media (max-width:1023px){.pd{grid-template-columns:1fr;gap:24px}.more{grid-template-columns:1fr 1fr}.det h1{font-size:34px}}
+  @container sheet (max-width:960px){.pd{grid-template-columns:1fr 1fr;gap:28px}}
+  @container sheet (max-width:680px){.pd{grid-template-columns:1fr;gap:24px}.more{grid-template-columns:1fr 1fr}.det h1{font-size:34px}}
 </style>

@@ -33,7 +33,7 @@ const steps = [['Today', 'You pick a plan'], ['Within a day', 'We talk on Telegr
   });
 </script>
 <style>
-  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px;align-items:stretch}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:36px;align-items:stretch}
   .plan{display:flex;flex-direction:column;gap:14px;padding:26px 24px;border-radius:28px}
   .plan.hot{background:var(--acc);color:var(--acc-ink);border-color:transparent}
   .plan.hot .mono,.plan.hot p{color:var(--acc-ink);opacity:.72}

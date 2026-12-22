@@ -130,7 +130,9 @@ const radio = ['onlyflame', 'goalden', 'ded-agent', 'game-track', 'monora-land',
   .f4{right:calc(50% - 364px);top:184px;transform:rotate(-2deg)}
   .ring{animation:ring 3s ease-in-out infinite alternate}
   @keyframes ring{from{stroke-dashoffset:110}to{stroke-dashoffset:30}}
-  @media (max-width:1180px){.hero{grid-template-columns:1fr}.f1,.f2{left:0}.f3,.f4{right:0}}
+  @container sheet (max-width:960px){.hero{grid-template-columns:1fr}}
+  @container sheet (max-width:900px){.f1,.f2{left:0}.f3,.f4{right:0}}
+  @container sheet (max-width:800px){.stage{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}.radio{grid-column:1/-1;width:100%;order:-1}.fl{position:relative;left:auto!important;right:auto!important;top:auto!important;transform:none!important;width:auto}}
   @media (max-width:1023px){
     .statusline{display:none}
     .right .btn:not(.dark){display:none}

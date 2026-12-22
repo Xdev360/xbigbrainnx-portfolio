@@ -18,5 +18,5 @@ export const PRINTS: Record<string, { kind: string; bg: string; fg: string }> = 
   'lagos-at-3am': { kind: 'lagos', bg: '#101010', fg: '#F3C969' },
   'low-tide': { kind: 'tide', bg: '#F3EEE3', fg: '#1F5E8C' },
   'harmattan-sun': { kind: 'sun', bg: '#F26B2A', fg: '#FFF1DC' },
-  'brainz-in-type': { kind: 'brainz', bg: '#141414', fg: '#FF6B7D' },
+  'brainz-in-type': { kind: 'brainz', bg: '#F6EDE6', fg: '#D7364C' },
 };
