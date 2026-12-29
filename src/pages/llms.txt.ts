@@ -13,7 +13,7 @@ export const GET: APIRoute = () => new Response(`# Ibraheem Oladele
 - Based in: Lagos, Nigeria. Works remotely with clients worldwide
 - Studied: B.Sc. Computer Science, Kwara State University, 2021 to 2025
 - Email: ${SITE.email}
-- Websites: ${ORIGIN} and https://oladeleibraheem.xyz
+- Websites: https://xbigbrainnx.xyz and https://oladeleibraheem.xyz
 
 ## What he does
 

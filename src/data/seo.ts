@@ -1,6 +1,6 @@
 // Who I am, written for search engines and AI. Every line here has to be true.
 import { SITE } from './site'; import { WORK } from './projects';
-export const ORIGIN = 'https://xbigbrainnx.xyz';
+export const ORIGIN = 'https://www.xbigbrainnx.xyz';
 export const ABOUT_ME = 'Ibraheem Oladele (also written Oladele Ibraheem or Oladele Ibrahim, known online as xbigbrainnx and Big Brain) is a product designer and design engineer based in Lagos, Nigeria. He designs apps, brands, mascots and motion, builds them in code, and is the founder of Wintech Studio, the studio behind Mylo, Win360 and Wincaly. He works with startups and companies worldwide.';
 export const SAME = [...SITE.socials.map(([, u]) => u), 'https://wintechstudio.com'];
 const ID = ORIGIN + '/#ibraheem';
