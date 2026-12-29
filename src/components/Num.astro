@@ -1,0 +1,11 @@
+---
+// A number, and a small drawing that says the same thing without words.
+const { v, l, k } = Astro.props;
+const r = (n: number) => { const x = Math.sin(n * 91.7 + 4.100) * 43758.5453; return x - Math.floor(x); };
+const D: Record<string, string> = {
+  hundred: `<span class="n-dots">${[...Array(100)].map((_, i) => `<i class="${r(i + 7) < .14 ? 'k' : ''}" style="--d:${(r(i) * 1.600).toFixed(2)}s"></i>`).join('')}</span>`,
+  coaches: ['ali', 'maya', 'omar', 'noor', 'zayn', 'ali2', 'jude', 'sana', 'kian', 'soma', 'rafi'].map((n, i) => `<img src="/play/goalden/${n}.svg" alt="" style="--i:${i};--x:${i < 6 ? i - 2.5 : i - 8};--r:${i < 6 ? 0 : 1}">`).join(''),
+  made: `<i class="n-m a"><img src="/img/work/gd-goalden-mark.svg" alt=""></i><i class="n-m b"><u></u><img src="/img/work/gd-goalden-site.webp" alt=""></i><i class="n-m c"><img src="/img/play/g-today.webp" alt=""></i>`,
+};
+---
+<div class={'num n-' + k}><div class="nv" aria-hidden="true"><Fragment set:html={D[k] || ''} /></div><b>{v}</b><span>{l}</span></div>

@@ -1,0 +1,20 @@
+---
+// Fun mode. The whole page is one scene, so it runs outside the normal layout.
+import '@fontsource-variable/inter'; import '@fontsource-variable/jetbrains-mono';
+import '../danfo/app.css'; import '../motion/motion.css'; import '../motion/switch.css';
+import body from '../danfo/body.html?raw'; import wall from '../motion/wall.inline.js?raw';
+import { SITE } from '../data/site'; import { ORIGIN, graph } from '../data/seo';
+const T = 'Ibraheem Oladele · design engineer in Lagos', D = 'Design engineer in Lagos. Apps, brands, mascots and motion, on a danfo you can spin.';
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>{T}</title><meta name="description" content={D} /><link rel="canonical" href={ORIGIN + '/fun'} /><meta property="og:url" content={ORIGIN + '/fun'} /><meta property="og:title" content={T} /><meta property="og:description" content={D} /><meta property="og:image" content={ORIGIN + '/og.png'} /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:site" content="@xbigbrainnx" /><script is:inline type="application/ld+json" set:html={graph('/fun', T, D)}></script><link rel="icon" href="/favicon.svg" />
+<link rel="preload" as="fetch" href="/danfo/model.bin" crossorigin="anonymous" /></head>
+<body data-photo={SITE.photo}><script is:inline set:html={wall}></script><Fragment set:html={body} />
+<script>
+  import { asset } from '../motion/site.js'; import { note, hold, still } from '../motion/ride.js';
+  import bc from '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url';
+  // Came over from classic: the drawn danfo is already parked here, waiting for its paint.
+  const w = window as any, r = w.__wall ? w.__wall.note : note.take('fun'); if (r && !still() && !w.__wall) w.__ride = hold(r.dark); else if (!w.__wall) document.documentElement.classList.remove('ride'); w.BCF = bc;
+  w.__danfo = { asset, photo: document.body.dataset.photo, links: { page: (p: string) => '/' + p }, home: '/', classic: (slug: string) => { location.href = slug ? '/work/' + slug : '/'; } };
+  import('../danfo/app.js');
+</script></body></html>

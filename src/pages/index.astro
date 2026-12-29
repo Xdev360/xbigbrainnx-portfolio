@@ -12,13 +12,13 @@ const radio = ['onlyflame', 'goalden', 'ded-agent', 'mylo', 'wincaly', 'win360',
 <Shell active="Home">
   <div class="statusline">
     <span class="st"><span class="dot"></span><span class="mono" style="color:var(--ink2)">Open for projects and roles</span></span>
-    <span class="mono st"><span data-clock>Lagos</span><span data-weather></span><span class="sep">·</span><a href="/playground" class="ink">6 people in the playground <Icon name="arrow" size={11} /></a></span>
+    <span class="mono st"><span data-clock>Lagos</span><span data-weather></span><span class="sep">·</span><a href="/playground" class="ink">Open the playground <Icon name="arrow" size={11} /></a></span>
   </div>
   <div class="home">
   <div class="hero">
     <div class="left">
-      <div class="mono"><span class="dsk">Product designer &nbsp;·&nbsp; Lagos, Nigeria</span><span class="mob">Product designer · Lagos</span></div>
-      <h1>Hi, I'm <span class="mk"><Logo h={34} sig={false} /></span> Ibraheem.<br /><span class="g">I design apps, brands<br />and mascots </span><mark>people stick with.</mark></h1>
+      <div class="mono"><span class="dsk">Design engineer &nbsp;·&nbsp; Lagos, Nigeria</span><span class="mob">Design engineer · Lagos</span></div>
+      <h1>Hi, I'm <span class="mk">{SITE.photo ? <img class="mk-p" src={SITE.photo} alt="" width="76" height="76" /> : <Logo h={34} sig={false} />}</span> Ibraheem.<br /><span class="g">I design apps, brands<br />and mascots </span><mark>people stick with.</mark></h1>
       <div class="worked"><span class="mono">Worked with</span>{['Tobel Pearls', 'Virelle Wellness', 'BlackGold Studio', 'Wintech Studio'].map((n) => <span>{n}</span>)}</div>
     </div>
     <div class="right">
@@ -29,7 +29,7 @@ const radio = ['onlyflame', 'goalden', 'ded-agent', 'mylo', 'wincaly', 'win360',
 
   <div class="stage">
     <div class="floats">
-    <a class="fl card f1" href="/playground"><span class="th" style="background:url(/img/village.webp) center/cover"></span><Icon name="arrow" size={12} class="go" /><span class="mono">Playground</span><b>6 in the village</b></a>
+    <a class="fl card f1" href="/playground"><span class="th" style="background:url(/img/village.svg) center/cover"></span><Icon name="arrow" size={12} class="go" /><span class="mono">Playground</span><b>Step into the village</b></a>
     <a class="fl card f2" href="/shop/lagos-at-3am"><span class="th pv-th"><Preview slug="lagos-at-3am" size={200} /></span><Icon name="arrow" size={12} class="go" /><span class="mono">Shop · New</span><b>Lagos at 3am</b></a>
     <a class="fl card f3" href="/writing"><span class="th pink"><Brainz size={56} /></span><Icon name="arrow" size={12} class="go" /><span class="mono">The Brain Room</span><b>Read my writing</b></a>
     <a class="fl card f4" href="/create"><span class="th gray"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="5"/><circle class="ring" cx="27" cy="27" r="22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="138" stroke-dashoffset="40" transform="rotate(-90 27 27)"/></svg></span><Icon name="arrow" size={12} class="go" /><span class="mono">Check if we fit</span><b>Five quick taps</b></a>
@@ -71,7 +71,9 @@ const radio = ['onlyflame', 'goalden', 'ded-agent', 'mylo', 'wincaly', 'win360',
     st.forEach((b, k) => b.addEventListener('click', () => { show(k); auto(); }));
     slides.forEach((s, k) => s.addEventListener('click', (e) => { if (k !== cur) { e.preventDefault(); show(k); auto(); } }));
     let sx = 0; R.addEventListener('pointerdown', (e) => (sx = e.clientX)); R.addEventListener('pointerup', (e) => { const dx = e.clientX - sx; if (Math.abs(dx) > 40) { show(cur + (dx < 0 ? 1 : -1)); auto(); } });
-    show(1); auto();
+    // the danfo just towed this page in with the radio already open, so don't deal the cards again
+    if ((window as any).__towed) { (window as any).__towed = 0; R.classList.add('set'); setTimeout(() => R.classList.remove('set'), 120); }
+    show((window as any).__fm ?? 1); (window as any).__fm = undefined; auto(); addEventListener('hold', (e: any) => { if (e.detail) clearInterval(timer); else if (R.isConnected) auto(); });
     // Lagos time and weather (Open-Meteo, no key).
     const clock = document.querySelector('[data-clock]');
     const tick = () => { if (clock) clock.textContent = 'Lagos ' + new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }).format(new Date()).toUpperCase().replace(/\s?([AP]M)/, ' $1'); };
@@ -85,12 +87,13 @@ const radio = ['onlyflame', 'goalden', 'ded-agent', 'mylo', 'wincaly', 'win360',
   .statusline{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line);margin:-16px 0 34px}
   .st{display:flex;align-items:center;gap:14px}
   .statusline .mono{font-size:10px}
+  @media(min-width:1024px){:global(html[data-panel="open"]) .statusline,:global(html:not([data-panel="closed"])) .statusline{padding-right:184px}}
   .ink{color:var(--ink);display:inline-flex;align-items:center;gap:6px}
   .hero{display:grid;grid-template-columns:1fr 380px;gap:40px;align-items:end}
   .hero h1{font-size:40px;line-height:44px;letter-spacing:-.03em;font-weight:600;margin:14px 0 16px}
   .hero .g{color:var(--ink2)}
   .hero mark{background:var(--hl);color:var(--ink);padding:0 6px;border-radius:8px;white-space:nowrap}
-  .mk{display:inline-flex;vertical-align:-4px}
+  .mk{display:inline-flex;vertical-align:-4px}.mk-p{width:38px;height:38px;border-radius:12px;object-fit:cover;object-position:50% 20%;vertical-align:-6px}
   .worked{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--ink2)}
   .worked .mono{font-size:9.5px}
   .right p{color:var(--ink2);font-size:16px;line-height:26px;margin:0 0 22px}
@@ -103,6 +106,7 @@ const radio = ['onlyflame', 'goalden', 'ded-agent', 'mylo', 'wincaly', 'win360',
   .reel{position:relative;height:150px;margin:12px -20px 0}
   .slide{position:absolute;top:0;left:50%;width:188px;height:150px;border-radius:18px;overflow:hidden;transition:transform .6s cubic-bezier(.2,0,0,1),opacity .5s,filter .5s;box-shadow:0 10px 30px rgba(0,0,0,.14);border:3px solid #fff}
   .slide img{width:100%;height:100%}
+  .radio:global(.set) .slide,.radio:global(.set) .stations{transition:none!important}
   .slide[data-d="0"]{transform:translateX(-50%) scale(1);z-index:3}
   .slide[data-d="-1"]{transform:translateX(-128%) scale(.7);z-index:2;filter:saturate(.8)}
   .slide[data-d="1"]{transform:translateX(28%) scale(.7);z-index:2;filter:saturate(.8)}

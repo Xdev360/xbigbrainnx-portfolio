@@ -99,7 +99,7 @@ html[data-sound="off"] .eq i{height:3px}
 .title{display:flex;flex-direction:column;gap:6px}
 .title h1,.title h2{margin:0;font-size:34px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
 .title .sub{color:var(--ink2)}
-.h2{font-size:40px;line-height:46px;font-weight:600;letter-spacing:-.03em;margin:0}
+.h2{font-size:32px;line-height:38px;font-weight:600;letter-spacing:-.03em;margin:0}
 .lead{font-size:17px;line-height:28px;color:var(--ink2);max-width:620px;margin:0}
 .muted{color:var(--ink2)}
 

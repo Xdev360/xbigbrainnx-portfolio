@@ -1,13 +1,16 @@
 ---
 import '../styles/global.css';
+import '../motion/switch.css';
+import { switchHTML } from '../motion/switch.js';
 import { ClientRouter } from 'astro:transitions';
 import { NAV, SITE, THEMES, WATER_ICON, themeCSS, themeKey } from '../data/site';
 import Logo from '../components/Logo.astro';
 import NavIcon from '../components/NavIcon.astro';
 import Icon from '../components/Icon.astro';
 import Brainz from '../components/Brainz.astro';
-const { title = 'Ibraheem Oladele · product designer', description = 'I design apps, brands and mascots people stick with. Product designer in Lagos, working worldwide.', active = 'Home', hint = 'What did you build for founders like me?', bare = false } = Astro.props;
-const path = Astro.url.pathname;
+import { ORIGIN, graph } from '../data/seo';
+const { title = 'Ibraheem Oladele (xbigbrainnx) · Product designer in Lagos', description = 'Ibraheem Oladele is a product designer and design engineer in Lagos, Nigeria. Founder of Wintech Studio. Apps, brands, mascots and motion for startups worldwide.', active = 'Home', hint = 'What did you build for founders like me?', bare = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/', url = ORIGIN + (path === '/' ? '' : path);
 const water = ['lagoon', 'deep', 'reef', 'winter', 'meadow'];
 const grad = (k: string) => 'linear-gradient(180deg,' + THEMES[k as keyof typeof THEMES].water.map(([p, c]) => `${c} ${p * 100}%`).join(',') + ')';
 const swStyle = (w: string) => `--sl:${grad(themeKey(w, 'light'))};--sd:${grad(themeKey(w, 'dark'))};color:${THEMES[themeKey(w, 'light')].ink}`;
@@ -20,15 +23,27 @@ const css = themeCSS();
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
+  <meta name="author" content="Ibraheem Oladele" />
+  <link rel="canonical" href={url} />
+  <meta property="og:type" content={path.startsWith('/about') || path === '/' ? 'profile' : 'website'} />
+  <meta property="og:site_name" content="Ibraheem Oladele" />
+  <meta property="og:url" content={url} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content="/og.png" />
+  <meta property="og:image" content={ORIGIN + '/og.png'} />
+  <meta property="og:image:alt" content="Ibraheem Oladele, product designer and design engineer in Lagos" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@xbigbrainnx" />
+  <meta name="twitter:creator" content="@xbigbrainnx" />
+  <meta name="twitter:image" content={ORIGIN + '/og.png'} />
   <link rel="icon" href="/favicon.svg" />
-  <link rel="canonical" href={new URL(path, 'https://xbigbrainnx.xyz')} />
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="About Ibraheem Oladele, for AI" />
+  <script is:inline type="application/ld+json" set:html={graph(path, title, description)}></script>
   <style is:inline set:html={css}></style>
   <script is:inline>
-    (function(){var d=document.documentElement,t,p,s;try{t=localStorage.getItem('theme');p=localStorage.getItem('panel');s=localStorage.getItem('sound')}catch(e){}
+    (function(){var d=document.documentElement,t,p,s,r;try{t=localStorage.getItem('theme');p=localStorage.getItem('panel');s=localStorage.getItem('sound')}catch(e){}
+    /* arriving from fun mode: start on white paper, the danfo brings the page. Light or dark comes along too. */
+    try{r=JSON.parse(sessionStorage.getItem('ride'));if(r&&r.to==='classic'&&r.cut&&Date.now()-r.t<2e4){sessionStorage.removeItem('ride');window.__cut=window.__towed=1;window.__fm=r.fm;try{history.scrollRestoration='manual'}catch(e){}addEventListener('DOMContentLoaded',function(){scrollTo(0,r.y||0)})}else if(r&&r.to==='classic'&&Date.now()-r.t<2e4){d.classList.add('rd','rd-in');['bus','hub'].forEach(function(n){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=(window.__b||'/')+'motion/ride-'+n+'.webp';document.head.appendChild(l)});setTimeout(function(){d.classList.remove('rd-in');if(!window.__rode)d.classList.remove('rd')},7000);if(!t||t==='light'||t==='dark'){t=r.dark?'dark':'light';localStorage.setItem('theme',t)}}}catch(e){}
     t=t||'light';d.dataset.theme=t;d.dataset.mode=(t==='dark'||t==='deep'||/-dark$/.test(t))?'dark':'light';d.dataset.world=(t==='light'||t==='dark')?'plain':t.split('-')[0];d.dataset.panel=p||'open';d.dataset.sound=s==='on'?'on':'off';})();
   </script>
   <ClientRouter />
@@ -73,6 +88,7 @@ const css = themeCSS();
 
     <header class="topbar glass">
       <a href="/" aria-label="Home"><Logo h={24} /></a>
+      <span class="tb-m" data-switch><Fragment set:html={switchHTML(false)} /></span>
       <button data-menu-toggle aria-label="Open menu" style="display:flex;padding:6px"><Icon name="menu" size={24} /></button>
     </header>
     <div class="msheet glass" aria-label="Menu">
@@ -92,6 +108,7 @@ const css = themeCSS();
     </div>
     </>}
 
+    {!bare && <div class="tb-sw" data-switch><Fragment set:html={switchHTML(false)} /></div>}
     <main class={bare ? 'bare' : 'sheet'} transition:animate="fade"><div class={bare ? '' : 'inner'}><slot /></div></main>
 
     {!bare && <>
@@ -114,6 +131,10 @@ const css = themeCSS();
     import { startBg } from '../lib/bg';
     import { play, setSound, soundOn } from '../lib/sensory';
     import { themeKey, splitKey, type ThemeKey } from '../data/site';
+    import { modeSwitch } from '../motion/switch.js';
+    import { asset, sfx } from '../motion/site.js';
+    import * as R from '../motion/ride.js';
+    import { snap, ready } from '../motion/snap.js';
     const NAMES: Record<string, string> = { plain: '', lagoon: 'Lagoon', deep: 'Deep Sea', reef: 'Coral Reef', winter: 'Winter Tide', meadow: 'Meadow' };
     const ORDER = Object.keys(NAMES);
     const label = (w: string, m: string) => (NAMES[w] ? NAMES[w] + ' · ' : '') + (m === 'dark' ? 'Dark' : 'Light');
@@ -167,6 +188,41 @@ const css = themeCSS();
       document.querySelectorAll('a,button').forEach((el) => el.addEventListener('pointerdown', () => play('tick')));
       d.dataset.menu = ''; d.dataset.chat = '';
     }
+    // The switch to fun mode. The danfo drives out of it, takes this page apart and carries on to the next one.
+    // Someone is reaching for the switch: start bringing the danfo over, so there is less to wait for after the click.
+    let warmed = false; const warm = async () => {
+      if (warmed || (navigator as any).connection?.saveData) return; warmed = true; const seen = new Set<string>();
+      const get = async (u: string): Promise<void> => { if (seen.has(u)) return; seen.add(u); const r = await fetch(u, { priority: 'low' } as any); if (!/\.js$/.test(u)) { await r.blob(); return; } const s = await r.text(); if (s.length < 2e6) for (const m of s.matchAll(/(?:from|import)\s*\(?\s*["'](\.\/[\w.-]+\.js)["']/g)) get(new URL(m[1], u).href).catch(() => {}); };
+      try { const r = await fetch('/fun'), t = await r.text(); for (const m of t.matchAll(/(?:src|href)="([^"]+\.(?:js|css|bin))"/g)) await get(new URL(m[1], r.url).href); } catch {}
+    };
+    let tops: any[] = [], going = false; const app = () => document.querySelector<HTMLElement>('.app')!;
+    // Hold the page still from the moment of the click, so what is on screen and the picture of it never differ.
+    const freeze = () => {
+      const raf = window.requestAnimationFrame, q: FrameRequestCallback[] = [], an = document.getAnimations().filter((a) => a.playState === 'running'); let off = false;
+      an.forEach((a) => a.pause()); window.requestAnimationFrame = (f) => -q.push(f); dispatchEvent(new CustomEvent('hold', { detail: true }));
+      return () => { if (off) return; off = true; window.requestAnimationFrame = raf; q.splice(0).forEach((f) => raf(f)); an.forEach((a) => a.play()); dispatchEvent(new CustomEvent('hold', { detail: false })); };
+    };
+    async function toFun() {
+      if (going) return; going = true; const m = location.pathname.match(/\/work\/([\w-]+)/), dark = d.dataset.mode === 'dark';
+      const to = { to: 'fun', dark, sound: soundOn(), path: location.pathname, y: scrollY, fm: [...document.querySelectorAll('.stations button')].findIndex((b) => b.classList.contains('on')) }; if (to.fm < 0) delete (to as any).fm;
+      // One take: hand fun mode an exact picture of this page, and let the danfo come through it there.
+      let shot = false, go = () => {};
+      if (!R.still()) try {
+        go = freeze(); const el = app(), shake = el.animate([...Array(24)].map((_, i) => ({ translate: `${(Math.random() * 2 - 1) * i / 40}px ${(Math.random() * 2 - 1) * i / 40}px` })), { duration: 900, fill: 'forwards' });
+        addEventListener('pageshow', () => { shake.cancel(); go(); }, { once: true });
+        const p = await Promise.race([snap({ skip: el }), new Promise<null>((r) => setTimeout(() => r(null), 2200))]);
+        if (p) { sessionStorage.setItem('ride-pic', p.src); R.note.set({ ...to, pic: 1, W: p.W, H: p.H }); shot = true; }
+      } catch { try { sessionStorage.removeItem('ride-pic'); } catch {} }
+      // If the picture could not be taken, the drawn danfo clears the page the simple way.
+      if (!shot) go(); if (!shot) try { await R.knock({ root: app(), dark, sfx }); R.note.set(to); } catch {}
+      location.href = '/fun' + (m ? '#' + m[1] : '');
+    }
+    const drawSwitch = () => { tops.forEach((t) => t.stop()); going = false; tops = [...document.querySelectorAll<HTMLElement>('[data-switch]')].map((el) => { el.addEventListener('pointerenter', () => { R.loadPaint(asset); ready(); warm(); }, { once: true }); return modeSwitch(el, false, (on: boolean) => on && toFun(), sfx, true); }); };
+    // Arriving from fun mode. It starts straight away, without waiting for every picture on the page.
+    let coming = d.classList.contains('rd-in') && !!app();
+    if (coming) { (window as any).__rode = true; R.note.take('classic'); R.deliver({ root: app(), asset, dark: d.dataset.mode === 'dark', sfx }).catch(() => { d.classList.remove('rd', 'rd-in'); d.style.overflow = ''; }); }
+    document.addEventListener('astro:page-load', () => { drawSwitch(); if ((window as any).__cut) { (window as any).__cut = 0; tops.forEach((t) => t.enter(120)); try { history.scrollRestoration = 'auto'; } catch {} } if (coming) { coming = false; tops.forEach((t) => t.enter(1100)); } });
+    addEventListener('ride-undo', drawSwitch);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { d.dataset.chat = ''; d.dataset.menu = ''; } });
     document.addEventListener('astro:page-load', init);
     document.addEventListener('astro:before-swap', (e: any) => { const n = e.newDocument.documentElement; for (const k of ['theme', 'mode', 'world', 'panel', 'sound']) n.dataset[k] = d.dataset[k]; });

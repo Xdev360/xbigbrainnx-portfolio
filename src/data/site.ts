@@ -1,6 +1,7 @@
 // One place for links and facts used across the site. Keep every line true.
 export const SITE = {
   name: 'Ibraheem Oladele',
+  photo: '/img/me.webp', // your photo on About, the home greeting and the top of fun mode
   email: 'xbigbrainnx@gmail.com',
   // Confirm this handle. Every "Chat on Telegram" button uses it.
   telegram: 'https://t.me/xbigbrainnx',
@@ -13,6 +14,7 @@ export const SITE = {
     ['GitHub', 'https://github.com/Xdev360'],
     ['X', 'https://x.com/xbigbrainnx'],
     ['LinkedIn', 'https://linkedin.com/in/ibraheem-oladele-302254333'],
+    ['Instagram', 'https://instagram.com/brainroomx'],
   ] as [string, string][],
 };
 
@@ -38,7 +40,7 @@ type Theme = {
   spr?: Record<string, string>;
 };
 export const THEMES: Record<ThemeKey, Theme> = {
-  light: { name: 'Light', plain: true, base: '#FFFFFF', ink: '#111111', ink2: '#7A7A7A', glass: '#FFFFFF', glassO: 0.74, stroke: '#E8E8E8', strokeO: 1, hl: '#111111', hlO: 0.07, acc: '#111111', accInk: '#FFFFFF', chip: '#FFFFFF', chipO: 1, navOn: '#F2F2F1', aiBg: '#111111', water: [[0, '#FFFFFF'], [1, '#EDEDED']], sh: 0.07, amb: '#111111', ambO: 0.12, ambC: '.·:+', ambD: 0.05 },
+  light: { name: 'Light', plain: true, base: '#FFFFFF', ink: '#111111', ink2: '#686868', glass: '#FFFFFF', glassO: 0.74, stroke: '#E8E8E8', strokeO: 1, hl: '#111111', hlO: 0.07, acc: '#111111', accInk: '#FFFFFF', chip: '#FFFFFF', chipO: 1, navOn: '#F2F2F1', aiBg: '#111111', water: [[0, '#FFFFFF'], [1, '#EDEDED']], sh: 0.07, amb: '#111111', ambO: 0.12, ambC: '.·:+', ambD: 0.05 },
   dark: { name: 'Dark', plain: true, dark: true, base: '#0A0A0A', ink: '#F4F4F4', ink2: '#8C8C8C', glass: '#181818', glassO: 0.72, stroke: '#262626', strokeO: 1, hl: '#FFFFFF', hlO: 0.1, acc: '#F4F4F4', accInk: '#0A0A0A', chip: '#1A1A1A', chipO: 1, navOn: '#242424', aiBg: '#1C1C1C', water: [[0, '#2A2A2A'], [1, '#0A0A0A']], sh: 0.4, amb: '#FFFFFF', ambO: 0.14, ambC: '.·:+', ambD: 0.05 },
   lagoon: { name: 'Lagoon', water: [[0, '#B9F3F1'], [0.55, '#6FD6DF'], [1, '#33AFC9']], amb: '#FFFFFF', ambO: 0.42, ambC: '..::~', ambD: 0.07, isl: ['#A8EEE8', '#EED9A0', '#A3D67C', '#6EB85C'], gly: '#24502F', glyO: 0.5, islC: 't%;:$S', spr: { S: '#F49AAB', s: '#D9607E', f: '#F7B7C3', h: '#F7B7C3', O: '#FFA24C', W: '#FFFFFF', k: '#2B2B2B' }, ink: '#0E3A48', ink2: '#5C8B96', glass: '#FFFFFF', glassO: 0.42, stroke: '#FFFFFF', strokeO: 0.75, hl: '#3DDBC6', hlO: 0.4, acc: '#0E3A48', accInk: '#FFFFFF', chip: '#FFFFFF', chipO: 0.7 },
   deep: { name: 'Deep Sea', dark: true, water: [[0, '#0D3B5E'], [0.6, '#06223D'], [1, '#020B18']], amb: '#7CF5E6', ambO: 0.28, ambC: '.·:°', ambD: 0.06, isl: ['#0F3550', '#164B66', '#1F6A7A', '#2E8F8C'], gly: '#8FFFE9', glyO: 0.55, islC: '#*%+:', spr: { J: '#C9A2FF', j: '#F2E4FF', t: '#B98CFF', L: '#FFE27A', A: '#2A4E6E', e: '#9BFFF1' }, ink: '#E8FBFF', ink2: '#86B4C6', glass: '#0A2A44', glassO: 0.42, stroke: '#9BFFF1', strokeO: 0.22, hl: '#6FF7E0', hlO: 0.28, acc: '#6FF7E0', accInk: '#04182B', chip: '#0E3352', chipO: 0.7 },

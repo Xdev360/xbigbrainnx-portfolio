@@ -1,0 +1,5 @@
+import type { APIRoute } from 'astro'; import { ORIGIN } from '../data/seo'; import { WORK } from '../data/projects';
+export const prerender = true;
+const PAGES: [string, string][] = [['', '1.0'], ['/about', '0.9'], ['/work', '0.9'], ['/fun', '0.8'], ['/services', '0.8'], ['/wintech', '0.7'], ['/create', '0.6'], ['/playground', '0.6'], ['/shop', '0.5'], ['/writing', '0.5'], ['/inquiry', '0.4']];
+export const GET: APIRoute = () => { const d = new Date().toISOString().slice(0, 10), u = (p: string, k: string, img = '') => `<url><loc>${ORIGIN}${p}</loc><lastmod>${d}</lastmod><priority>${k}</priority>${img ? `<image:image><image:loc>${ORIGIN}${img}</image:loc></image:image>` : ''}</url>`;
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${PAGES.map(([p, k]) => u(p, k, p === '/about' || p === '' ? '/img/me.webp' : '')).join('')}${WORK.map((w) => u('/work/' + w.slug, '0.8')).join('')}</urlset>`, { headers: { 'Content-Type': 'application/xml' } }); };

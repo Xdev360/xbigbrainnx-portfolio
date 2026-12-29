@@ -34,7 +34,12 @@ const GO: [string, string, string][] = [
     const fit = () => { const w = desk ? 1280 : 393, h = desk ? 832 : 852, k = view.clientWidth / w; view.style.height = `${Math.round(h * k)}px`; if (f) { f.style.width = `${w}px`; f.style.height = `${h}px`; f.style.transform = `scale(${k})`; } };
     const skin = () => { const t = root.dataset.mode === 'dark' ? 'dark' : 'light'; try { localStorage.setItem('mylo.world.theme.v1', JSON.stringify(t)); if (f?.contentDocument) f.contentDocument.documentElement.dataset.theme = t; } catch { /* storage blocked */ } };
     const url = (p: string, fresh = false) => `/mylo-app/${p}${fresh ? '?fresh=1' : ''}`;
-    const boot = () => { if (f) return; f = document.createElement('iframe'); f.title = 'Mylo app demo'; f.src = url(cur, true); f.addEventListener('load', () => { skin(); f!.classList.add('ok'); r.classList.add('ok'); mark(); }); view.append(f); fit(); };
+    const boot = () => { if (f) return; f = document.createElement('iframe'); f.title = 'Mylo app demo'; f.src = url(cur, true); f.addEventListener('load', () => { skin(); f!.classList.add('ok'); r.classList.add('ok'); mark(); wheel(); }); view.append(f); fit(); };
+    /* the app keeps its own scroll only after a tap inside it. Until then, and at the end of a list, the page moves on */
+    let inside = false; r.addEventListener('pointerleave', () => (inside = false));
+    const wheel = () => { try { const w = f!.contentWindow!, d = f!.contentDocument!; d.addEventListener('pointerdown', () => (inside = true), true);
+      w.addEventListener('wheel', (e) => { let n = e.target as HTMLElement | null, room = false; while (inside && n && n.nodeType === 1) { const o = w.getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll' || n === d.documentElement) && n.scrollHeight > n.clientHeight + 1 && (e.deltaY > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0)) { room = true; break; } n = n.parentElement; }
+        if (room || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); const go = f!.dispatchEvent(new WheelEvent('wheel', { deltaY: e.deltaY, deltaX: e.deltaX, deltaMode: e.deltaMode, bubbles: true, cancelable: true })); if (go) scrollBy(0, e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY); }, { passive: false }); } catch { /* not ours to read */ } };
     const mark = () => { try { const p = f!.contentWindow!.location.pathname.replace('/mylo-app/', '').replace(/\/$/, ''); r.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.classList.toggle('on', p === b.dataset.go || (p.startsWith(b.dataset.go!.split('/')[0] + '/') && !p.startsWith('games')))); } catch { /* not ready */ } };
     const go = (p: string) => { cur = p; if (!f) boot(); else f.contentWindow!.location.assign(url(p)); r.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === p)); };
     r.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return; play('tick');
@@ -50,9 +55,9 @@ const GO: [string, string, string][] = [
 </script>
 <style is:global>
   .ma{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:8px;padding:8px;border-radius:34px;text-align:left;scroll-margin-top:90px}
-  .ma .mstage{border-radius:26px;background:linear-gradient(180deg,#E9E3FF,#D9E9FF);display:grid;place-items:center;padding:28px 16px;min-width:0}
+  .ma .mstage{border-radius:26px;background:linear-gradient(180deg,#E9E3FF,#D9E9FF);display:grid;place-items:center;padding:20px 16px;min-width:0}
   html[data-mode="dark"] .ma .mstage{background:linear-gradient(180deg,#2A2440,#182338)}
-  .ma .mdev{width:min(340px,100%);padding:9px;border-radius:52px;background:#0B0B0E;box-shadow:0 34px 60px -26px rgba(20,10,60,.5);box-sizing:border-box}
+  .ma .mdev{width:min(340px,100%,max(236px,(100svh - 190px)*.461));padding:9px;border-radius:52px;background:#0B0B0E;box-shadow:0 34px 60px -26px rgba(20,10,60,.5);box-sizing:border-box}
   .ma .mview{position:relative;border-radius:43px;overflow:hidden;background:var(--chip);isolation:isolate}
   .ma .mpos{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
   .ma .mpos.dk,html[data-mode="dark"] .ma .mpos.lt{display:none}html[data-mode="dark"] .ma .mpos.dk{display:block}

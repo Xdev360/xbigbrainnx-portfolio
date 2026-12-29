@@ -106,7 +106,7 @@ export const PROJECTS: Project[] = [
       { t: 'beforeAfter' },
       { t: 'section', k: 'The app', h: 'Plan the day. Do one thing. Tell your coach the truth.', p: 'Today shows what is next. Focus locks you into one task. The coach checks in after, and if you missed it, tomorrow’s plan changes.' },
       { t: 'proto', k: 'goalden', label: 'The app, working' },
-      { t: 'section', k: 'What is next', h: 'V2 is in testing now.', p: 'The retention numbers go here the day they land. Until then, here is what is done: the brand, the website, the app and the coaches.' },
+      { t: 'section', k: 'What is next', h: 'V2 is in testing now.', p: 'Here is what is done: the brand, the website, the app and the coaches.' },
       { t: 'cta', h: 'Need people to come back to your app?' },
       { t: 'tools', items: ['Figma', 'Next.js', 'Supabase', 'Vercel', 'Paystack'] },
     ],
@@ -200,7 +200,7 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    slug: 'graphic-design', name: 'Brands and posts', kind: 'Graphic design', year: '2025', cats: ['Graphic design', 'Brands'], img: W + 'gd-goalden-logo.webp', cover: 'graphic',
+    slug: 'graphic-design', name: 'Brands and posts', kind: 'Graphic design', year: '2025', cats: ['Graphic design', 'Brands'], img: W + 'gd-goalden-logo.svg', cover: 'graphic',
     line: 'Logos, brand systems and the social posts that launch them.',
     meta: [['Role', 'Brand identity and social design'], ['Brands', 'Goalden, CrediGo, BlackGold Studio, CueAfrica'], ['Made for', 'Launches, promos and carousels'], ['Year', '2025 to 2026']],
     chapters: ['Goalden', 'CrediGo', 'BlackGold Studio', 'CueAfrica'],

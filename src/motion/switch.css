@@ -1,0 +1,18 @@
+.sws{display:inline-flex;align-items:center;gap:10px;user-select:none;-webkit-user-select:none}
+.sw-l{font:500 13px/1 'Inter Variable',Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--sw-m,#6b6b74);cursor:pointer;padding:12px 0;margin:-12px 0;transition:color .19s}.sw-l:hover,.sw-l.on{color:var(--sw-i,var(--ink,#111))}
+.swt-b{position:relative;width:86px;aspect-ratio:100/44;border-radius:99px;border:0;padding:0;background:var(--sw-b,#e4e5ea);cursor:pointer;touch-action:pan-y;overflow:hidden;-webkit-tap-highlight-color:transparent;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(20,20,40,.07),inset 0 1px 3px rgba(20,20,40,.10);transition:background .4s}
+.sw-s{position:absolute;inset:0;width:100%;height:100%;display:block}
+:root.n .swt-b,:root[data-mode="dark"] .swt-b{--sk1:#141a45;--sk2:#4a4c92;--sun:#f4f1d8;--ci1:#3a3f7d;--ci2:#262b5f;--rd:#14151c;--kb:#555a74;--pf:#8d90a6}
+
+/* the ride between the two modes: while it runs, the page is only its pieces on white paper */
+html.rd,html.rd body{background:#fff}html.rd[data-mode="dark"],html.rd[data-mode="dark"] body{background:#0c0d11}
+#bg{transition:opacity .45s}html.rd #bg{opacity:0}
+.side{transition:transform .45s cubic-bezier(.2,0,0,1),opacity .3s,background .45s,border-color .45s,box-shadow .45s}.sheet{transition:margin .45s cubic-bezier(.2,0,0,1),background .45s,border-color .45s,box-shadow .45s}
+html.rd :is(.side,.sheet,.topbar){background:none!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.rd .side{overflow:visible!important}
+html.rd-in .app{visibility:hidden}
+/* where the switch sits on the classic pages: in line with the page's own top row, never on top of it */
+.tb-sw{position:fixed;z-index:25;top:26px;right:40px;display:flex;align-items:center;height:48px;padding:0 8px 0 16px;border-radius:99px;background:color-mix(in srgb,var(--base) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tb-sw .sw-l:last-child{padding-right:8px}
+.tb-sw,.tb-m{--sw-b:color-mix(in srgb,var(--ink) 11%,var(--base));--sw-m:var(--ink2);--sw-i:var(--ink)}
+.tb-sw .swt-b{width:78px}.tb-m .swt-b{width:70px}.tb-m .sws{gap:8px}.tb-m .sw-l{font-size:12px}
+.tb-m{display:none}@media(max-width:1023px){.tb-sw{display:none}.tb-m{display:flex;margin-left:auto;margin-right:10px}}@media(max-width:380px){.tb-m .sw-l{display:none}}

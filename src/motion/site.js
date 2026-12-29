@@ -1,0 +1,9 @@
+// How the classic site gets its files and sounds.
+import LOGOS from './logos.js'; import { soundOn } from '../lib/sensory';
+export const asset = (p) => p; const texts = {}; asset.text = (p) => (texts[p] ||= fetch(p).then((r) => r.text())); asset.buf = (p) => fetch(p).then((r) => r.arrayBuffer()); asset.logos = LOGOS;
+const VOL = { horn: .5, boing: .45, pop: .4, pop2: .36, coin: .42, tick: .12, click: .2, switch: .4, paper: .4, swish: .35, bonk: .36, slide: .28, wh1: .2, wh2: .26, wh3: .26, thud: .3, run: .34, screech: .3, flute: .42 }; let ctx, out; const bufs = {};
+/** Ibraheem's own sound pack. Silent until the visitor turns sound on. */
+export function sfx(n, o = {}) { if (!soundOn() || !VOL[n]) return; ctx ||= new (window.AudioContext || window.webkitAudioContext)(); out ||= (() => { const g = ctx.createGain(); g.connect(ctx.destination); return g; })(); if (ctx.state === 'suspended') ctx.resume(); (bufs[n] ||= asset.buf(`/danfo/${n}.mp3`).then((b) => ctx.decodeAudioData(b))).then((b) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = (o.r || 1) * (1 + (Math.random() - .5) * .08); g.gain.value = VOL[n] * (o.v ?? 1); s.connect(g).connect(out); s.start(ctx.currentTime + (o.d || 0)); }).catch(() => {}); }
+/** Remember where a badge was, so the next page can pick it up from the same spot. */
+export const carry = { set(r) { try { sessionStorage.setItem('from', JSON.stringify({ ...r, t: Date.now() })); } catch {} }, get() { try { const v = JSON.parse(sessionStorage.getItem('from')); sessionStorage.removeItem('from'); return v && Date.now() - v.t < 2500 ? v : null; } catch { return null; } } };
+export const pinned = { get() { try { return localStorage.getItem('pinned') || ''; } catch { return ''; } }, set(v) { try { v ? localStorage.setItem('pinned', v) : localStorage.removeItem('pinned'); } catch {} } };

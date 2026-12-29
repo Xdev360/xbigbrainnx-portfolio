@@ -12,7 +12,6 @@ export const me = {
   experience: [
     { org: 'Wintech Studio', role: 'Founder · product designer and developer', when: '2020 to now', what: 'Design and build for businesses: apps, team tools, websites, brand identity, and AI automation for lead capture and scaling.' },
     { org: 'Virelle Wellness Hub', role: 'Product design, build and project management', when: '2026', what: 'The online store customers shop and the CRM three staff run it on, from Figma to launch.' },
-    { org: 'ChatGrow', role: 'Information architecture and product design', when: '2026', what: 'Structured a hotel management system so front desk, housekeeping and night audit each find their job in seconds.' },
     { org: 'Tobel Pearls · BlackGold Studio', role: 'Project manager', when: '', what: 'Running teams, timelines and client delivery alongside the design work.' },
   ],
   education: [{ org: 'Kwara State University', role: 'B.Sc. Computer Science', when: '2021 to 2025' }],
