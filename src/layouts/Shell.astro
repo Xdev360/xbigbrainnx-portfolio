@@ -30,13 +30,13 @@ const css = themeCSS();
   <meta property="og:url" content={url} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content={ORIGIN + '/share.png'} />
+  <meta property="og:image" content={ORIGIN + '/share-2.png'} />
   <meta property="og:image:alt" content="Ibraheem Oladele, product designer and design engineer in Lagos" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@xbigbrainnx" />
   <meta name="twitter:creator" content="@xbigbrainnx" />
-  <meta name="twitter:image" content={ORIGIN + '/share.png'} />
-  <link rel="icon" href="/favicon.svg" />
+  <meta name="twitter:image" content={ORIGIN + '/share-2.png'} />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" /><link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png" /><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="alternate" type="text/plain" href="/llms.txt" title="About Ibraheem Oladele, for AI" />
   <script is:inline type="application/ld+json" set:html={graph(path, title, description)}></script>
   <style is:inline set:html={css}></style>
@@ -54,7 +54,7 @@ const css = themeCSS();
   <div class="app">
     {!bare && <>
     <aside class="side" aria-label="Site">
-      <div class="brand"><a href="/" aria-label="Home"><Logo h={28} /></a><span class="push"></span>
+      <div class="brand"><a href="/" aria-label="Ibraheem Oladele, home"><Logo h={30} /></a><span class="push"></span>
         <button class="icon-btn" data-panel-toggle aria-label="Collapse the panel"><span style="transform:rotate(180deg);display:flex"><Icon name="arrow" size={14} /></span></button></div>
       {NAV.map(([ic, l, href]) => {
         const on = l === active;
@@ -87,12 +87,12 @@ const css = themeCSS();
     </nav>
 
     <header class="topbar glass">
-      <a href="/" aria-label="Home"><Logo h={24} /></a>
+      <a href="/" aria-label="Ibraheem Oladele, home"><Logo h={30} name="Ibraheem" /></a>
       <span class="tb-m" data-switch><Fragment set:html={switchHTML(false)} /></span>
       <button data-menu-toggle aria-label="Open menu" style="display:flex;padding:6px"><Icon name="menu" size={24} /></button>
     </header>
     <div class="msheet glass" aria-label="Menu">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><Logo h={24} /><button data-menu-toggle aria-label="Close menu" style="display:flex;padding:6px"><Icon name="x" size={24} /></button></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><Logo h={30} /><button data-menu-toggle aria-label="Close menu" style="display:flex;padding:6px"><Icon name="x" size={24} /></button></div>
       {NAV.map(([ic, l, href]) => <a class={'nav' + (l === active ? ' on' : '')} href={href}><NavIcon name={ic} size={24} duo={l === active} />{l}</a>)}
       <div class="h6 mono">Start a project</div>
       <a class="cta" href="/create"><NavIcon name="gauge" size={22} />Check if we fit</a>
